@@ -9,25 +9,25 @@
 'use strict';
 
 const RUT = {
-  koylu:    { name: 'Köylü', cost: { food: 50 }, hp: 50, dmg: 4, range: 14, cd: 1.2, speed: 64, t: 2.5, from: 'merkez' },
-  inf:      { name: 'Piyade', cost: { food: 40, gold: 15 }, hp: 100, dmg: 16, range: 22, cd: 0.9, speed: 58, t: 1.6, from: 'kisla' },
-  spear:    { name: 'Mızraklı', cost: { food: 35, wood: 20 }, hp: 95, dmg: 13, range: 36, cd: 1.0, speed: 54, t: 1.6, from: 'kisla' },
-  pike:     { name: 'Kargılı', cost: { food: 40, wood: 30 }, hp: 100, dmg: 14, range: 52, cd: 1.1, speed: 48, t: 1.8, from: 'kisla' },
-  axe:      { name: 'Baltalı', cost: { food: 50, gold: 25 }, hp: 120, dmg: 28, range: 24, cd: 1.3, speed: 58, t: 2, from: 'kisla' },
-  guard:    { name: 'Kalkanlı Mızrak', cost: { food: 60, gold: 40 }, hp: 170, dmg: 16, range: 48, cd: 1.0, speed: 46, t: 2.4, from: 'kisla' },
-  archer:   { name: 'Okçu', cost: { wood: 30, gold: 20 }, hp: 70, dmg: 12, range: 900, cd: 1.8, speed: 55, t: 1.8, from: 'okcu', ranged: 1 },
-  xbow:     { name: 'Arbaletli', cost: { wood: 40, gold: 35 }, hp: 85, dmg: 30, range: 650, cd: 3.0, speed: 48, t: 2.2, from: 'okcu', ranged: 1, bolt: 1 },
-  cav:      { name: 'Atlı', cost: { food: 70, gold: 50 }, hp: 175, dmg: 22, range: 26, cd: 1.1, speed: 120, t: 2.5, from: 'ahir' },
-  catapult: { name: 'Mancınık', cost: { wood: 200, gold: 100 }, hp: 320, dmg: 70, range: 1100, cd: 5, speed: 24, t: 5, from: 'tophane', siege: 1 },
-  cannon:   { name: 'Top', cost: { wood: 150, gold: 250 }, hp: 380, dmg: 120, range: 1300, cd: 4.5, speed: 22, t: 6, from: 'tophane', siege: 1 }
+  koylu:    { name: 'Köylü', cost: { food: 50 }, hp: 50, dmg: 4, range: 14, cd: 1.2, speed: 64, t: 0.62, from: 'merkez' },
+  inf:      { name: 'Piyade', cost: { food: 40, gold: 15 }, hp: 100, dmg: 16, range: 22, cd: 0.9, speed: 58, t: 0.4, from: 'kisla' },
+  spear:    { name: 'Mızraklı', cost: { food: 35, wood: 20 }, hp: 95, dmg: 13, range: 36, cd: 1.0, speed: 54, t: 0.4, from: 'kisla' },
+  pike:     { name: 'Kargılı', cost: { food: 40, wood: 30 }, hp: 100, dmg: 14, range: 52, cd: 1.1, speed: 48, t: 0.45, from: 'kisla' },
+  axe:      { name: 'Baltalı', cost: { food: 50, gold: 25 }, hp: 120, dmg: 28, range: 24, cd: 1.3, speed: 58, t: 0.5, from: 'kisla' },
+  guard:    { name: 'Kalkanlı Mızrak', cost: { food: 60, gold: 40 }, hp: 170, dmg: 16, range: 48, cd: 1.0, speed: 46, t: 0.6, from: 'kisla' },
+  archer:   { name: 'Okçu', cost: { wood: 30, gold: 20 }, hp: 70, dmg: 12, range: 900, cd: 1.8, speed: 55, t: 0.45, from: 'okcu', ranged: 1 },
+  xbow:     { name: 'Arbaletli', cost: { wood: 40, gold: 35 }, hp: 85, dmg: 30, range: 650, cd: 3.0, speed: 48, t: 0.55, from: 'okcu', ranged: 1, bolt: 1 },
+  cav:      { name: 'Atlı', cost: { food: 70, gold: 50 }, hp: 175, dmg: 22, range: 26, cd: 1.1, speed: 120, t: 0.62, from: 'ahir' },
+  catapult: { name: 'Mancınık', cost: { wood: 200, gold: 100 }, hp: 320, dmg: 70, range: 1100, cd: 5, speed: 24, t: 1.25, from: 'tophane', siege: 1 },
+  cannon:   { name: 'Top', cost: { wood: 150, gold: 250 }, hp: 380, dmg: 120, range: 1300, cd: 4.5, speed: 22, t: 1.5, from: 'tophane', siege: 1 }
 };
 const RBT = {
-  merkez:  { name: 'Merkez', cost: { wood: 400, gold: 200 }, hp: 2600, w: 140, h: 96, pop: 20, drop: ['wood', 'gold', 'food'], trains: ['koylu'], bt: 40, shoot: 450 },
-  ev:      { name: 'Ev', cost: { wood: 30 }, hp: 400, w: 58, h: 44, pop: 20, bt: 5 },
-  kisla:   { name: 'Kışla', cost: { wood: 150 }, hp: 1400, w: 112, h: 80, trains: ['inf', 'spear', 'pike', 'axe', 'guard'], bt: 12 },
-  okcu:    { name: 'Okçu Talimhanesi', cost: { wood: 150 }, hp: 1200, w: 104, h: 76, trains: ['archer', 'xbow'], bt: 12 },
-  ahir:    { name: 'Ahır', cost: { wood: 175 }, hp: 1200, w: 112, h: 80, trains: ['cav'], bt: 12 },
-  tophane: { name: 'Tophane', cost: { wood: 200, gold: 100 }, hp: 1500, w: 112, h: 80, trains: ['catapult', 'cannon'], bt: 16 },
+  merkez:  { name: 'Merkez', cost: { wood: 400, gold: 200 }, hp: 2600, w: 140, h: 96, pop: 500, drop: ['wood', 'gold', 'food'], trains: ['koylu'], bt: 40, shoot: 450 },
+  ev:      { name: 'Ev', cost: { wood: 30 }, hp: 400, w: 58, h: 44, pop: 150, bt: 5 },
+  kisla:   { name: 'Kışla', cost: { wood: 150 }, hp: 1400, w: 112, h: 80, pop: 100, trains: ['inf', 'spear', 'pike', 'axe', 'guard'], bt: 12 },
+  okcu:    { name: 'Okçu Talimhanesi', cost: { wood: 150 }, hp: 1200, w: 104, h: 76, pop: 100, trains: ['archer', 'xbow'], bt: 12 },
+  ahir:    { name: 'Ahır', cost: { wood: 175 }, hp: 1200, w: 112, h: 80, pop: 100, trains: ['cav'], bt: 12 },
+  tophane: { name: 'Tophane', cost: { wood: 200, gold: 100 }, hp: 1500, w: 112, h: 80, pop: 100, trains: ['catapult', 'cannon'], bt: 16 },
   oduncu:  { name: 'Kereste Deposu', cost: { wood: 80 }, hp: 600, w: 70, h: 50, drop: ['wood'], bt: 7 },
   madenci: { name: 'Maden Deposu', cost: { wood: 80 }, hp: 600, w: 70, h: 50, drop: ['gold'], bt: 7 },
   iskele:  { name: 'Balıkçı İskelesi', cost: { wood: 100 }, hp: 600, w: 80, h: 50, drop: ['food'], bt: 7 },
@@ -36,9 +36,9 @@ const RBT = {
 };
 const RWALL = { sur: { name: 'Ahşap Sur', cost: { wood: 4 }, hp: 12, lvl: 2 }, tsur: { name: 'Taş Sur', cost: { wood: 2, gold: 6 }, hp: 30, lvl: 3 } };
 const RRES = { tree: 'wood', gold: 'gold', fish: 'food', farm: 'food' };
-const RRATE = { wood: 1.1, gold: 0.9, food: 1.0 };
+const RRATE = { wood: 1.6, gold: 1.3, food: 1.5 };
 const RICON = { wood: '🪵', food: '🍖', gold: '💰' };
-const MAXPOP = 5000;
+const MAXPOP = 10000;
 
 const RTS = {
   active: false, cv: null, ctx: null, W: 0, H: 0, dpr: 1, cam: { x: 0, y: 0, z: 1 },
@@ -387,16 +387,20 @@ const RTS = {
       if (b.prog < 1) continue;
       if (b.queue.length) {
         const t = b.queue[0];
-        if (P.pop >= P.cap && b.p === 0 && !b.warned) { b.warned = true; toast('🏠 Nüfus dolu: ev yap.', 'bad'); }
+        if (P.pop >= P.cap && b.p === 0 && !b.warned) { b.warned = true; toast('🏠 Nüfus dolu: bir ev yap (her ev +150 kişi).', 'bad'); }
         if (P.pop < P.cap) {
           b.trainT += dt;
           if (b.trainT >= RUT[t].t) {
-            b.trainT = 0; b.queue.shift(); b.warned = false;
-            const sx = b.x + rand(-b.w / 3, b.w / 3), sy = b.y + b.h / 2 + 14;
-            const u = this.spawnUnit(b.p, t, sx, sy);
+            b.trainT = 0; b.warned = false;
             const r = b.rally || { x: b.x, y: b.y + b.h / 2 + 70 };
-            if (t === 'koylu' && b.p === 0 && r.res) u.order = { k: 'gather', r: r.res };
-            else u.order = { k: t === 'koylu' ? 'move' : 'amove', x: r.x + rand(-40, 40), y: r.y + rand(-30, 30) };
+            for (let k = 0; k < 5 && b.queue.length && P.pop < P.cap; k++) {
+              const tt = b.queue.shift();
+              const sx = b.x + rand(-b.w / 2.5, b.w / 2.5), sy = b.y + b.h / 2 + rand(10, 22);
+              const u = this.spawnUnit(b.p, tt, sx, sy);
+              const spr = 30 + Math.sqrt(b.queue.length + 1) * 6;
+              if (tt === 'koylu' && b.p === 0 && r.res) u.order = { k: 'gather', r: r.res };
+              else u.order = { k: tt === 'koylu' ? 'move' : 'amove', x: r.x + rand(-spr, spr), y: r.y + rand(-spr * 0.7, spr * 0.7) };
+            }
           }
         }
       }
@@ -1006,7 +1010,7 @@ const RTS = {
       const b = this.selB, B = RBT[b.type];
       h += `<div class="rp-h"><b>${B.name}</b> <small>❤${Math.round(b.hp)}/${b.maxhp}${b.prog < 1 ? ` · 🏗️ %${Math.round(b.prog * 100)}` : ''}</small></div>`;
       if (B.trains && b.prog >= 1) {
-        h += `<div class="rp-row scroll">` + B.trains.map(t => `<div class="rtr"><canvas width="44" height="44" data-u="${t}"></canvas><b>${RUT[t].name}</b><small>${this.costTxt(RUT[t].cost)}</small><span>${[1, 5, 25, 100].map(n => `<button onclick="RTS.train(RTS.selB,'${t}',${n})">×${n}</button>`).join('')}</span></div>`).join('') + `</div>`;
+        h += `<div class="rp-row scroll">` + B.trains.map(t => `<div class="rtr"><canvas width="44" height="44" data-u="${t}"></canvas><b>${RUT[t].name}</b><small>${this.costTxt(RUT[t].cost)}</small><span>${[1, 10, 100, 500].map(n => `<button onclick="RTS.train(RTS.selB,'${t}',${n})">×${n}</button>`).join('')}</span></div>`).join('') + `</div>`;
         h += `<div class="rp-row"><small id="rq">${this.queueTxt(b)}</small><button onclick="RTS.cancelTrain(RTS.selB)">↩ İptal</button><button onclick="RTS.rallyMode=true;toast('🚩 Toplanma noktası için haritaya dokun.')">🚩 Toplanma</button></div>`;
       }
       if (B.drop) h += `<small>Köylüler ${B.drop.map(k => RICON[k]).join(' ')} buraya taşır.</small>`;
