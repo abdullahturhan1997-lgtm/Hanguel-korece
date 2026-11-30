@@ -645,6 +645,32 @@ const UI = {
     this.lockModal = true;
   },
 
+  /* ================== STRATEJİ MODU KURULUMU ================== */
+  rtsSetup(color) {
+    const el = $('#start');
+    const nOpt = (id, from, to, def) => `<div class="seg" id="${id}">${Array.from({ length: to - from + 1 }, (_, i) => from + i).map(n => `<button data-n="${n}" class="${n === def ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    el.innerHTML = `<div class="st-box">
+      <h1 class="logo">⚔️ MEYDAN</h1><p class="sub">Gerçek zamanlı strateji: köyünü kur, ordunu bas, düşmanı yık</p>
+      <div class="form">
+        <label>Adın <input id="rs-name" value="Kayı Beyliği" maxlength="24"></label>
+        <label>Kültür <select id="rs-cul">${CULTURES.map(c => `<option>${c}</option>`).join('')}</select></label>
+        <div class="lbl">⚔ Düşman sayısı</div>${nOpt('rs-en', 1, 4, 2)}
+        <div class="lbl">🤝 Müttefik sayısı</div>${nOpt('rs-al', 0, 3, 1)}
+        <div class="lbl">🗺 Harita</div><div class="seg" id="rs-size"><button data-n="orta">Orta</button><button data-n="buyuk" class="on">Büyük</button><button data-n="dev">Dev</button></div>
+        <div class="lbl">💰 Başlangıç kaynağı</div><div class="seg" id="rs-res"><button data-n="300" class="on">Az</button><button data-n="1000">Orta</button><button data-n="5000">Bol</button></div>
+      </div>
+      <button class="big" id="rs-go">⚔️ Savaşa Başla</button>
+      <button class="big ghost" id="rs-back">↩ Geri</button></div>`;
+    el.classList.add('show');
+    el.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b))));
+    const val = id => el.querySelector(`#${id} .on`).dataset.n;
+    $('#rs-back').onclick = () => this.startScreen();
+    $('#rs-go').onclick = () => {
+      el.classList.remove('show');
+      RTS.start({ name: $('#rs-name').value.trim() || 'Sen', culture: $('#rs-cul').value, color, enemies: +val('rs-en'), allies: +val('rs-al'), size: val('rs-size'), start: +val('rs-res') });
+    };
+  },
+
   /* ================== BAŞLANGIÇ EKRANI ================== */
   startScreen() {
     const el = $('#start');
@@ -663,11 +689,15 @@ const UI = {
         <div class="sw" id="st-col">${colors.map((c, i) => `<button data-c="${c}" class="${i === 0 ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>
       </div>
       <button class="big" id="st-new">🏡 Yeni Oyuna Başla</button>
-      <p class="hint">Her oyuncu 40 kişilik bir halkla başlar.</p></div>`;
+      <p class="hint">Her oyuncu 40 kişilik bir halkla başlar.</p>
+      <div class="or">— ya da —</div>
+      <button class="big rtsbtn" id="st-rts">⚔️ Strateji Modu (Meydan)</button>
+      <p class="hint">Büyük harita: odun kes, altın kaz, balık tut, istediğin yere bina kur, binlerce asker bas.</p></div>`;
     el.classList.add('show');
     let color = colors[0];
     el.querySelectorAll('#st-col button').forEach(b => b.onclick = () => { color = b.dataset.c; el.querySelectorAll('#st-col button').forEach(x => x.classList.toggle('on', x === b)); });
     const go = () => { el.classList.remove('show'); Main.begin(); };
+    $('#st-rts').onclick = () => this.rtsSetup(color);
     if ($('#st-cont')) $('#st-cont').onclick = () => { if (Game.load()) go(); else toast('Kayıt okunamadı.', 'bad'); };
     $('#st-new').onclick = () => {
       Game.newGame({ realm: $('#st-realm').value.trim(), ruler: $('#st-ruler').value.trim(), start: $('#st-start').value, religion: $('#st-rel').value, culture: $('#st-cul').value, cry: $('#st-cry').value, color });

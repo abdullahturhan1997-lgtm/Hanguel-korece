@@ -1,0 +1,1026 @@
+/* ==========================================================
+   FETİH — Strateji Modu (Meydan): gerçek zamanlı strateji
+   - Büyük harita; ormanlar (kesilebilir), altın madenleri, balıklı göller
+   - Köylüler odun keser, altın kazar, balık tutar, tarla eker, bina kurar
+   - Binaları istediğin yere kur; askerleri binalardan bas, toplanma noktasına çıksın
+   - 1–4 düşman, 0–3 müttefik; yapay zekâ köy kurar, ordu basar, saldırır
+   - Binlerce asker: nüfus evlerle 5000'e kadar çıkar
+   ========================================================== */
+'use strict';
+
+const RUT = {
+  koylu:    { name: 'Köylü', cost: { food: 50 }, hp: 50, dmg: 4, range: 14, cd: 1.2, speed: 64, t: 2.5, from: 'merkez' },
+  inf:      { name: 'Piyade', cost: { food: 40, gold: 15 }, hp: 100, dmg: 16, range: 22, cd: 0.9, speed: 58, t: 1.6, from: 'kisla' },
+  spear:    { name: 'Mızraklı', cost: { food: 35, wood: 20 }, hp: 95, dmg: 13, range: 36, cd: 1.0, speed: 54, t: 1.6, from: 'kisla' },
+  pike:     { name: 'Kargılı', cost: { food: 40, wood: 30 }, hp: 100, dmg: 14, range: 52, cd: 1.1, speed: 48, t: 1.8, from: 'kisla' },
+  axe:      { name: 'Baltalı', cost: { food: 50, gold: 25 }, hp: 120, dmg: 28, range: 24, cd: 1.3, speed: 58, t: 2, from: 'kisla' },
+  guard:    { name: 'Kalkanlı Mızrak', cost: { food: 60, gold: 40 }, hp: 170, dmg: 16, range: 48, cd: 1.0, speed: 46, t: 2.4, from: 'kisla' },
+  archer:   { name: 'Okçu', cost: { wood: 30, gold: 20 }, hp: 70, dmg: 12, range: 900, cd: 1.8, speed: 55, t: 1.8, from: 'okcu', ranged: 1 },
+  xbow:     { name: 'Arbaletli', cost: { wood: 40, gold: 35 }, hp: 85, dmg: 30, range: 650, cd: 3.0, speed: 48, t: 2.2, from: 'okcu', ranged: 1, bolt: 1 },
+  cav:      { name: 'Atlı', cost: { food: 70, gold: 50 }, hp: 175, dmg: 22, range: 26, cd: 1.1, speed: 120, t: 2.5, from: 'ahir' },
+  catapult: { name: 'Mancınık', cost: { wood: 200, gold: 100 }, hp: 320, dmg: 70, range: 1100, cd: 5, speed: 24, t: 5, from: 'tophane', siege: 1 },
+  cannon:   { name: 'Top', cost: { wood: 150, gold: 250 }, hp: 380, dmg: 120, range: 1300, cd: 4.5, speed: 22, t: 6, from: 'tophane', siege: 1 }
+};
+const RBT = {
+  merkez:  { name: 'Merkez', cost: { wood: 400, gold: 200 }, hp: 2600, w: 140, h: 96, pop: 20, drop: ['wood', 'gold', 'food'], trains: ['koylu'], bt: 40, shoot: 450 },
+  ev:      { name: 'Ev', cost: { wood: 30 }, hp: 400, w: 58, h: 44, pop: 20, bt: 5 },
+  kisla:   { name: 'Kışla', cost: { wood: 150 }, hp: 1400, w: 112, h: 80, trains: ['inf', 'spear', 'pike', 'axe', 'guard'], bt: 12 },
+  okcu:    { name: 'Okçu Talimhanesi', cost: { wood: 150 }, hp: 1200, w: 104, h: 76, trains: ['archer', 'xbow'], bt: 12 },
+  ahir:    { name: 'Ahır', cost: { wood: 175 }, hp: 1200, w: 112, h: 80, trains: ['cav'], bt: 12 },
+  tophane: { name: 'Tophane', cost: { wood: 200, gold: 100 }, hp: 1500, w: 112, h: 80, trains: ['catapult', 'cannon'], bt: 16 },
+  oduncu:  { name: 'Kereste Deposu', cost: { wood: 80 }, hp: 600, w: 70, h: 50, drop: ['wood'], bt: 7 },
+  madenci: { name: 'Maden Deposu', cost: { wood: 80 }, hp: 600, w: 70, h: 50, drop: ['gold'], bt: 7 },
+  iskele:  { name: 'Balıkçı İskelesi', cost: { wood: 100 }, hp: 600, w: 80, h: 50, drop: ['food'], bt: 7 },
+  tarla:   { name: 'Tarla', cost: { wood: 60 }, hp: 250, w: 92, h: 62, farm: 1, walk: 1, bt: 5 },
+  kule:    { name: 'Gözcü Kulesi', cost: { wood: 120, gold: 40 }, hp: 900, w: 40, h: 40, shoot: 560, bt: 10 }
+};
+const RWALL = { sur: { name: 'Ahşap Sur', cost: { wood: 4 }, hp: 12, lvl: 2 }, tsur: { name: 'Taş Sur', cost: { wood: 2, gold: 6 }, hp: 30, lvl: 3 } };
+const RRES = { tree: 'wood', gold: 'gold', fish: 'food', farm: 'food' };
+const RRATE = { wood: 1.1, gold: 0.9, food: 1.0 };
+const RICON = { wood: '🪵', food: '🍖', gold: '💰' };
+const MAXPOP = 5000;
+
+const RTS = {
+  active: false, cv: null, ctx: null, W: 0, H: 0, dpr: 1, cam: { x: 0, y: 0, z: 1 },
+
+  /* ================== KURULUM ================== */
+  init(cv) {
+    this.cv = cv; this.ctx = cv.getContext('2d');
+    window.addEventListener('resize', () => { if (this.active) { this.resize(); this.clampCam(); } });
+    this.bindInput();
+  },
+  resize() {
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.W = this.cv.clientWidth * this.dpr; this.H = this.cv.clientHeight * this.dpr;
+    this.cv.width = this.W; this.cv.height = this.H;
+  },
+  start(o) {
+    const size = { orta: [5200, 3600], buyuk: [7200, 5000], dev: [9600, 6600] }[o.size || 'buyuk'];
+    this.MW = size[0]; this.MH = size[1];
+    this.t = 0; this.units = []; this.blds = []; this.res = []; this.proj = []; this.corpses = []; this.walls = []; this.fx = [];
+    this.sel = []; this.selB = null; this.tool = null; this.boxMode = false; this.amove = false; this.rallyMode = false;
+    this.nid = 1; this.over = false; this.speed = 1;
+    // Oyuncular
+    const nat = NATIONS.slice().sort(() => Math.random() - 0.5);
+    this.players = [{ id: 0, name: o.name || 'Sen', team: 0, color: o.color || '#c0392b', ai: false, hat: CULTURE_HAT[o.culture] || 'fes', culture: o.culture }];
+    const pick2 = (i) => (o.nations && o.nations[i]) ? NATIONS.find(n => n.id === o.nations[i]) : nat[i];
+    for (let i = 0; i < o.allies; i++) { const n = pick2(i); this.players.push({ id: this.players.length, name: n.name, team: 0, color: n.color, ai: true, hat: CULTURE_HAT[n.culture] || 'fes', nat: n.id }); }
+    for (let i = 0; i < o.enemies; i++) { const n = pick2(o.allies + i); this.players.push({ id: this.players.length, name: n.name, team: 1, color: n.color, ai: true, hat: CULTURE_HAT[n.culture] || 'fes', nat: n.id }); }
+    for (const p of this.players) Object.assign(p, { wood: o.start || 300, food: o.start || 300, gold: (o.start || 300) * 0.6, pop: 0, cap: 0, alive: true, aiT: rand(0, 2), wave: 18, attackT: 420 + rand(0, 120) });
+    // Rengi benzer olanları ayır
+    this.players.forEach((p, i) => { if (i && this.players.slice(0, i).some(q => this.colorDist(q.color, p.color) < 90)) p.color = ['#2f5d9e', '#2e8b57', '#6a4c93', '#d4ac0d', '#3d3d3d', '#16a085', '#a0522d'][i % 7]; });
+    this.genMap();
+    document.getElementById('rts').classList.add('show');
+    document.getElementById('rts-ui').classList.add('show');
+    this.resize();
+    const me = this.players[0], hq = this.blds.find(b => b.p === 0);
+    this.cam.z = this.H / 900; this.cam.x = hq.x; this.cam.y = hq.y + 60; this.clampCam();
+    this.active = true;
+    this.buildGround();
+    this.panel(); this.hud();
+    toast('⚔️ Köylülerini seç; ağaç, altın ya da balığa dokun. Bina kurmak için alttaki İnşa menüsü.');
+    SFX.horn();
+  },
+  colorDist(a, b) { const r = h => [0, 2, 4].map(i => parseInt(h.replace('#', '').slice(i, i + 2), 16)); const x = r(a), y = r(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); },
+  id() { return this.nid++; },
+  enemyOf(a, b) { return this.players[a].team !== this.players[b].team; },
+
+  /* ================== HARİTA ================== */
+  genMap() {
+    const W = this.MW, H = this.MH, n = this.players.length;
+    this.waters = [];
+    // Ortada büyük göl, bir kenarda deniz
+    this.waters.push({ x: W / 2, y: H / 2, rx: W * 0.07, ry: H * 0.08 });
+    this.waters.push({ x: W / 2, y: H + H * 0.06, rx: W * 0.6, ry: H * 0.13 });
+    // Üsler bir çember üstünde
+    const bases = [];
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + Math.PI * 2 * i / n + (n === 2 ? Math.PI / 2 : 0);
+      bases.push([W / 2 + Math.cos(a) * W * 0.37, H / 2 + Math.sin(a) * H * 0.33]);
+    }
+    // Takım arkadaşlarını yan yana koy
+    const order = this.players.slice().sort((a, b) => a.team - b.team);
+    order.forEach((p, i) => { p.base = bases[i]; });
+    for (const p of this.players) {
+      const [bx, by] = p.base;
+      const hq = this.addBld(p.id, 'merkez', bx, by, true);
+      hq.rally = { x: bx, y: by + 110 };
+      this.addBld(p.id, 'ev', bx - 130, by - 40, true); this.addBld(p.id, 'ev', bx + 130, by - 40, true);
+      for (let k = 0; k < 6; k++) this.spawnUnit(p.id, 'koylu', bx + rand(-70, 70), by + 80 + rand(0, 30));
+      for (let k = 0; k < 4; k++) this.spawnUnit(p.id, 'inf', bx + rand(-90, 90), by + 130 + rand(0, 20));
+      // Yakın kaynaklar: orman, altın, gölet ve balık
+      const ang = Math.atan2(H / 2 - by, W / 2 - bx);
+      this.forest(bx + Math.cos(ang + 1.6) * 420, by + Math.sin(ang + 1.6) * 330, 260, 70);
+      this.forest(bx + Math.cos(ang - 1.8) * 480, by + Math.sin(ang - 1.8) * 360, 200, 45);
+      for (let k = 0; k < 2; k++) this.addRes('gold', bx + Math.cos(ang - 0.6 + k * 1.2) * 330, by + Math.sin(ang - 0.6 + k * 1.2) * 260, 2500);
+      const px = bx + Math.cos(ang + 3.4) * 420, py = by + Math.sin(ang + 3.4) * 320;
+      this.waters.push({ x: px, y: py, rx: 130, ry: 80 });
+      for (let k = 0; k < 3; k++) this.addRes('fish', px + rand(-70, 70), py + rand(-35, 35), 600);
+    }
+    // Dağınık ormanlar ve madenler
+    for (let i = 0; i < 26 * (W * H) / (7200 * 5000); i++) this.forest(rand(200, W - 200), rand(200, H - 300), rand(140, 320), randi(30, 90));
+    for (let i = 0; i < 14 * (W * H) / (7200 * 5000); i++) this.addRes('gold', rand(300, W - 300), rand(300, H - 400), 3000);
+    for (const w of this.waters.slice(0, 2)) for (let i = 0; i < 18; i++) { const a = rand(0, 7), r = rand(0.55, 0.9); this.addRes('fish', w.x + Math.cos(a) * w.rx * r, w.y + Math.sin(a) * w.ry * r, 800); }
+    // Üslerin dibindeki ağaç ve madenleri temizle
+    this.res = this.res.filter(r => r.kind === 'fish' ? this.inWater(r.x, r.y) : !this.inWater(r.x, r.y, 20) && !this.players.some(p => Math.hypot(r.x - p.base[0], r.y - p.base[1]) < 230));
+    this.rebuildResGrid();
+  },
+  forest(cx, cy, R, n) {
+    for (let i = 0; i < n; i++) { const a = rand(0, 7), d = Math.sqrt(Math.random()) * R; this.addRes('tree', cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.75, 120, rand(11, 18)); }
+  },
+  addRes(kind, x, y, amount, s) {
+    if (x < 40 || y < 40 || x > this.MW - 40 || y > this.MH - 40) return;
+    this.res.push({ id: this.id(), kind, x, y, amount, max: amount, s: s || 0, pine: Math.random() < 0.5 });
+  },
+  inWater(x, y, m = 0) { for (const w of this.waters) { const dx = (x - w.x) / (w.rx + m), dy = (y - w.y) / (w.ry + m); if (dx * dx + dy * dy < 1) return true; } return false; },
+  rebuildResGrid() {
+    this.rgrid = new Map();
+    for (const r of this.res) { if (r.amount <= 0) continue; const k = this.gk(r.x, r.y, 160); let l = this.rgrid.get(k); if (!l) this.rgrid.set(k, l = []); l.push(r); }
+  },
+  gk(x, y, C) { return ((x / C) | 0) * 10000 + ((y / C) | 0); },
+
+  /* ================== BİRİM VE BİNA ================== */
+  spawnUnit(p, type, x, y) {
+    const U = RUT[type], P = this.players[p];
+    const u = { id: this.id(), p, type, x, y, hp: U.hp, maxhp: U.hp, dmg: U.dmg, range: U.range, cd: U.cd, cdT: rand(0, U.cd), speed: U.speed * rand(0.92, 1.08),
+      dir: 1, ph: rand(0, 6), atkT: 0, order: { k: 'idle' }, carry: { kind: null, n: 0 }, thinkT: rand(0, 0.5), color: P.color, hat: P.hat, armorTier: 0, stuck: [],
+      siege: !!U.siege, ranged: !!U.ranged, alive: true };
+    if (U.siege) { u.machine = true; u.type = type; }
+    this.units.push(u); P.pop++;
+    return u;
+  },
+  addBld(p, type, x, y, built) {
+    const B = RBT[type];
+    const b = { id: this.id(), p, type, x, y, w: B.w, h: B.h, hp: built ? B.hp : B.hp * 0.1, maxhp: B.hp, prog: built ? 1 : 0, queue: [], trainT: 0, rally: null, shootT: rand(0, 2), alive: true };
+    this.blds.push(b);
+    if (built) this.players[p].cap = Math.min(MAXPOP, this.players[p].cap + (B.pop || 0));
+    this.rebuildBGrid();
+    return b;
+  },
+  rebuildBGrid() {
+    this.bgrid = new Map();
+    for (const b of this.blds) {
+      if (!b.alive) continue;
+      for (let gx = ((b.x - b.w / 2) / 160) | 0; gx <= ((b.x + b.w / 2) / 160) | 0; gx++)
+        for (let gy = ((b.y - b.h / 2) / 160) | 0; gy <= ((b.y + b.h / 2) / 160) | 0; gy++) { const k = gx * 10000 + gy; let l = this.bgrid.get(k); if (!l) this.bgrid.set(k, l = []); l.push(b); }
+    }
+  },
+  inBld(x, y, pad = 2) {
+    const l = this.bgrid.get(this.gk(x, y, 160)); if (!l) return null;
+    for (const b of l) if (!RBT[b.type].walk && Math.abs(x - b.x) < b.w / 2 + pad && Math.abs(y - b.y) < b.h / 2 + pad) return b;
+    return null;
+  },
+  canPlace(type, x, y) {
+    const B = RBT[type];
+    if (x < B.w / 2 + 20 || y < B.h / 2 + 20 || x > this.MW - B.w / 2 - 20 || y > this.MH - B.h / 2 - 20) return false;
+    for (const b of this.blds) if (b.alive && Math.abs(x - b.x) < (b.w + B.w) / 2 + 6 && Math.abs(y - b.y) < (b.h + B.h) / 2 + 6) return false;
+    for (const r of this.nearRes(x, y, 160)) if (r.kind !== 'fish' && Math.abs(r.x - x) < B.w / 2 + 6 && Math.abs(r.y - y) < B.h / 2 + 6) return false;
+    if (type === 'iskele') return this.inWater(x, y + B.h / 2 + 30) && !this.inWater(x, y - 10);
+    if (this.inWater(x, y, Math.max(B.w, B.h) / 2)) return false;
+    return true;
+  },
+  nearRes(x, y, R, kind) {
+    const out = [], C = 160, gx = (x / C) | 0, gy = (y / C) | 0, n = Math.ceil(R / C);
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const l = this.rgrid.get((gx + i) * 10000 + gy + j); if (l) for (const r of l) if (r.amount > 0 && (!kind || r.kind === kind)) out.push(r); }
+    return out;
+  },
+  afford(p, cost, n = 1) { const P = this.players[p]; for (const k in cost) if (P[k] < cost[k] * n) return false; return true; },
+  pay(p, cost, n = 1) { const P = this.players[p]; for (const k in cost) P[k] -= cost[k] * n; },
+  costTxt(c) { return Object.entries(c).map(([k, v]) => `${RICON[k]}${v}`).join(' '); },
+
+  /* ================== KONTROLLER ================== */
+  minZ() { return Math.max(this.W / this.MW, this.H / this.MH); },
+  clampCam() { const c = this.cam; c.z = clamp(c.z, this.minZ(), this.H / 220); const hw = this.W / c.z / 2, hh = this.H / c.z / 2; c.x = clamp(c.x, hw, this.MW - hw); c.y = clamp(c.y, hh, this.MH - hh); },
+  toWorld(sx, sy) { const c = this.cam; return [(sx - this.W / 2) / c.z + c.x, (sy - this.H / 2) / c.z + c.y]; },
+  toScreen(x, y) { const c = this.cam; return [(x - c.x) * c.z + this.W / 2, (y - c.y) * c.z + this.H / 2]; },
+  bindInput() {
+    const cv = this.cv, pts = new Map();
+    let drag = null, pinch = null;
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * this.dpr, (e.clientY - r.top) * this.dpr]; };
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('pointerdown', e => {
+      if (!this.active) return;
+      cv.setPointerCapture(e.pointerId); const p = pos(e); pts.set(e.pointerId, p);
+      if (pts.size === 1) {
+        const w = this.toWorld(p[0], p[1]);
+        drag = { sx: p[0], sy: p[1], cx: this.cam.x, cy: this.cam.y, t: performance.now(), moved: false, wx: w[0], wy: w[1], btn: e.button,
+          box: this.boxMode || (e.pointerType === 'mouse' && e.button === 0 && !this.tool), wall: this.tool && RWALL[this.tool] };
+        if (drag.wall) this.wallDrag = { x1: w[0], y1: w[1], x2: w[0], y2: w[1] };
+      }
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: this.cam.z, wc: this.toWorld((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; drag = null; this.boxSel = null; this.wallDrag = null; }
+    });
+    cv.addEventListener('pointermove', e => {
+      const p = pos(e);
+      if (this.tool && RBT[this.tool]) this.ghost = this.toWorld(p[0], p[1]);
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, p);
+      if (pinch && pts.size >= 2) {
+        const [a, b] = [...pts.values()];
+        this.cam.z = pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(10, pinch.d); this.clampCam();
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        this.cam.x = pinch.wc[0] - (mx - this.W / 2) / this.cam.z; this.cam.y = pinch.wc[1] - (my - this.H / 2) / this.cam.z; this.clampCam();
+      } else if (drag) {
+        const dx = p[0] - drag.sx, dy = p[1] - drag.sy;
+        if (Math.abs(dx) + Math.abs(dy) > 12 * this.dpr) drag.moved = true;
+        if (!drag.moved) return;
+        const w = this.toWorld(p[0], p[1]);
+        if (drag.wall) { this.wallDrag.x2 = w[0]; this.wallDrag.y2 = w[1]; }
+        else if (drag.box && drag.btn === 0) this.boxSel = [drag.wx, drag.wy, w[0], w[1]];
+        else { this.cam.x = drag.cx - dx / this.cam.z; this.cam.y = drag.cy - dy / this.cam.z; this.clampCam(); }
+      }
+    });
+    const up = e => {
+      if (!pts.has(e.pointerId)) return; const p = pos(e); pts.delete(e.pointerId);
+      if (drag) {
+        const w = this.toWorld(p[0], p[1]);
+        if (drag.wall && this.wallDrag) { this.placeWall(this.wallDrag); this.wallDrag = null; }
+        else if (this.boxSel) { this.selectBox(this.boxSel); this.boxSel = null; }
+        else if (!drag.moved && performance.now() - drag.t < 600) this.tap(w[0], w[1], drag.btn === 2);
+      }
+      if (pts.size < 2) pinch = null; if (!pts.size) drag = null;
+    };
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', e => { pts.delete(e.pointerId); drag = null; pinch = null; this.boxSel = null; this.wallDrag = null; });
+    cv.addEventListener('wheel', e => { if (!this.active) return; e.preventDefault(); const p = pos(e), wc = this.toWorld(p[0], p[1]); this.cam.z *= e.deltaY < 0 ? 1.15 : 1 / 1.15; this.clampCam(); this.cam.x = wc[0] - (p[0] - this.W / 2) / this.cam.z; this.cam.y = wc[1] - (p[1] - this.H / 2) / this.cam.z; this.clampCam(); }, { passive: false });
+    const mm = document.getElementById('rmm');
+    mm.addEventListener('pointerdown', e => { const r = mm.getBoundingClientRect(); this.cam.x = (e.clientX - r.left) / r.width * this.MW; this.cam.y = (e.clientY - r.top) / r.height * this.MH; this.clampCam(); });
+    window.addEventListener('keydown', e => {
+      if (!this.active) return;
+      const k = e.key.toLowerCase();
+      if (k === 'escape') { this.tool = null; this.sel = []; this.selB = null; this.panel(); }
+      if (k === 'delete') this.cmd('kill');
+      if (k === 'h') this.focusHQ();
+      if (k === '.') this.idleVillager();
+      if (k === ',') this.allArmy();
+    });
+  },
+  pickAt(wx, wy) {
+    const R = 22 / Math.max(0.35, this.cam.z / this.dpr);
+    let best = null, bd = R;
+    for (const u of this.unitsNear(wx, wy, R + 10)) { const d = Math.hypot(u.x - wx, u.y - 12 - wy); if (d < bd) { bd = d; best = u; } }
+    if (best) return { u: best };
+    for (const b of this.blds) if (b.alive && Math.abs(wx - b.x) < b.w / 2 + 6 && Math.abs(wy - b.y + 10) < b.h / 2 + 16) return { b };
+    let rb = null, rd = 26;
+    for (const r of this.nearRes(wx, wy, 60)) { const d = Math.hypot(r.x - wx, r.y - 8 - wy); if (d < rd) { rd = d; rb = r; } }
+    if (rb) return { r: rb };
+    return {};
+  },
+  unitsNear(x, y, R) {
+    const out = [], C = 128, gx = (x / C) | 0, gy = (y / C) | 0, n = Math.ceil(R / C);
+    if (!this.ugrid) return this.units;
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const l = this.ugrid.get((gx + i) * 10000 + gy + j); if (l) for (const u of l) out.push(u); }
+    return out;
+  },
+  tap(wx, wy, right) {
+    // İnşa yeri seçimi
+    if (this.tool && RBT[this.tool]) {
+      if (!this.canPlace(this.tool, wx, wy)) { toast(this.tool === 'iskele' ? 'İskele kıyıya, suya bakacak şekilde kurulur.' : 'Buraya kurulamaz.', 'bad'); return; }
+      if (!this.afford(0, RBT[this.tool].cost)) { toast('Yeterli kaynak yok.', 'bad'); return; }
+      this.pay(0, RBT[this.tool].cost);
+      const b = this.addBld(0, this.tool, wx, wy, false);
+      for (const u of this.sel) if (u.type === 'koylu') u.order = { k: 'build', b };
+      SFX.drum(); this.marker = { x: wx, y: wy, t: 1 };
+      if (!this.keepTool) this.tool = null;
+      this.panel(); return;
+    }
+    const h = this.pickAt(wx, wy);
+    if (this.rallyMode && this.selB) { this.selB.rally = { x: wx, y: wy }; this.rallyMode = false; toast('🚩 Toplanma noktası belirlendi.'); this.panel(); return; }
+    const mine = h.u ? h.u.p === 0 : h.b ? h.b.p === 0 : false;
+    if (!right && (h.u || h.b) && mine && !(h.b && this.sel.some(u => u.type === 'koylu') && h.b.prog < 1)) {
+      // Seçim
+      if (h.u) {
+        const now = performance.now();
+        if (this.lastTap && this.lastTap.type === h.u.type && now - this.lastTap.t < 400) this.sel = this.units.filter(u => u.p === 0 && u.type === h.u.type && this.onScreen(u));
+        else this.sel = [h.u];
+        this.lastTap = { type: h.u.type, t: now }; this.selB = null;
+      } else { this.selB = h.b; this.sel = []; }
+      this.panel(); SFX.click(); return;
+    }
+    if (!this.sel.length) { this.selB = null; this.panel(); return; }
+    // Komut
+    this.command(wx, wy, h);
+  },
+  onScreen(u) { const [sx, sy] = this.toScreen(u.x, u.y); return sx > 0 && sy > 0 && sx < this.W && sy < this.H; },
+  command(wx, wy, h) {
+    const sel = this.sel.filter(u => u.alive);
+    const vills = sel.filter(u => u.type === 'koylu'), army = sel.filter(u => u.type !== 'koylu');
+    const enemy = (h.u && this.enemyOf(0, h.u.p)) ? h.u : (h.b && this.enemyOf(0, h.b.p)) ? h.b : null;
+    if (enemy) { for (const u of sel) u.order = { k: 'attack', t: enemy, isB: !!h.b }; this.marker = { x: wx, y: wy, t: 1, red: 1 }; SFX.horn(); return; }
+    if (h.r && vills.length) { for (const u of vills) u.order = { k: 'gather', r: h.r }; }
+    else if (h.b && h.b.p === 0 && vills.length) {
+      if (h.b.prog < 1) for (const u of vills) u.order = { k: 'build', b: h.b };
+      else if (RBT[h.b.type].farm) { let i = 0; for (const u of vills) { u.order = { k: 'farm', b: h.b }; i++; } }
+      else for (const u of vills) { if (u.carry.n > 0) u.order = { k: 'drop', back: null }; else u.order = { k: 'move', x: wx, y: wy }; }
+    } else this.formationMove(vills, wx, wy, 'move');
+    if (army.length) this.formationMove(army, wx, wy, this.amove ? 'amove' : 'move');
+    this.amove = false;
+    this.marker = { x: wx, y: wy, t: 1 };
+    SFX.click(); this.panel();
+  },
+  formationMove(list, wx, wy, k) {
+    const n = list.length; if (!n) return;
+    const cols = Math.ceil(Math.sqrt(n * 2)), sp = 18;
+    list.forEach((u, i) => { const r = Math.floor(i / cols), c = i % cols; u.order = { k, x: wx + (c - (cols - 1) / 2) * sp, y: wy + r * sp }; });
+  },
+  selectBox([x1, y1, x2, y2]) {
+    const a = Math.min(x1, x2), b = Math.max(x1, x2), c = Math.min(y1, y2), d = Math.max(y1, y2);
+    let l = this.units.filter(u => u.p === 0 && u.alive && u.x > a && u.x < b && u.y > c && u.y < d);
+    if (l.some(u => u.type !== 'koylu')) l = l.filter(u => u.type !== 'koylu');
+    this.sel = l; this.selB = null; this.panel();
+  },
+  cmd(c) {
+    if (c === 'stop') for (const u of this.sel) u.order = { k: 'idle' };
+    if (c === 'amove') { this.amove = true; toast('⚔ Saldırı yürüyüşü: haritada bir yere dokun.'); }
+    if (c === 'kill') { for (const u of this.sel) this.killUnit(u); this.sel = []; this.panel(); }
+    if (c === 'box') { this.boxMode = !this.boxMode; document.getElementById('r-box').classList.toggle('on', this.boxMode); toast(this.boxMode ? '▭ Kutu seçimi açık: parmakla kutu çiz.' : 'Kutu seçimi kapalı.'); }
+  },
+  idleVillager() {
+    const l = this.units.filter(u => u.p === 0 && u.type === 'koylu' && u.order.k === 'idle');
+    if (!l.length) { toast('Boşta köylü yok.'); return; }
+    this.vi = ((this.vi || 0) + 1) % l.length; const u = l[this.vi];
+    this.sel = [u]; this.selB = null; this.cam.x = u.x; this.cam.y = u.y; this.clampCam(); this.panel();
+  },
+  allArmy() { this.sel = this.units.filter(u => u.p === 0 && u.type !== 'koylu'); this.selB = null; this.panel(); if (this.sel.length) { this.cam.x = this.sel[0].x; this.cam.y = this.sel[0].y; this.clampCam(); } },
+  focusHQ() { const b = this.blds.find(b => b.p === 0 && b.type === 'merkez' && b.alive) || this.blds.find(b => b.p === 0 && b.alive); if (b) { this.cam.x = b.x; this.cam.y = b.y; this.clampCam(); this.selB = b; this.sel = []; this.panel(); } },
+  setTool(t) { this.tool = this.tool === t ? null : t; this.ghost = null; if (t && RWALL[t]) toast('Surun başlayacağı yere bas, bitireceğin yere sürükle.'); else if (t) toast('Binanın yerine dokun.'); this.panel(); },
+  placeWall(d) {
+    const W = RWALL[this.tool], len = Math.hypot(d.x2 - d.x1, d.y2 - d.y1);
+    if (len < 30) return;
+    const n = Math.ceil(len / 10);
+    const cost = {}; for (const k in W.cost) cost[k] = W.cost[k] * n;
+    if (!this.afford(0, cost)) { toast('Yeterli kaynak yok.', 'bad'); return; }
+    this.pay(0, cost);
+    const parts = Math.ceil(len / 200);
+    for (let k = 0; k < parts; k++) {
+      const a = k / parts, b = (k + 1) / parts;
+      const w = { p: 0, x1: lerp(d.x1, d.x2, a), y1: lerp(d.y1, d.y2, a), x2: lerp(d.x1, d.x2, b), y2: lerp(d.y1, d.y2, b), lvl: W.lvl };
+      w.maxhp = w.hp = Math.round(segLen(w) * W.hp);
+      this.walls.push(w);
+    }
+    SFX.drum();
+  },
+
+  /* Üretim (madde: askerini binadan bas) */
+  train(b, type, n) {
+    const U = RUT[type], P = this.players[b.p];
+    let k = 0;
+    while (k < n && this.afford(b.p, U.cost)) { this.pay(b.p, U.cost); b.queue.push(type); k++; }
+    if (!k && b.p === 0) toast('Yeterli kaynak yok.', 'bad');
+    if (b.p === 0) { this.panel(); SFX.coin(); }
+    return k;
+  },
+  cancelTrain(b) { const t = b.queue.pop(); if (!t) return; const P = this.players[b.p]; for (const k in RUT[t].cost) P[k] += RUT[t].cost[k]; this.panel(); },
+
+  /* ================== GÜNCELLEME ================== */
+  update(dt) {
+    if (!this.active) return;
+    dt = Math.min(dt, 0.05) * this.speed;
+    if (this.over || dt === 0) { this.hudT = (this.hudT || 0) - 0.02; if (this.hudT <= 0) { this.hud(); this.hudT = 0.5; } return; }
+    this.t += dt;
+    // Izgaralar
+    this.ugrid = new Map();
+    for (const u of this.units) { const k = this.gk(u.x, u.y, 128); let l = this.ugrid.get(k); if (!l) this.ugrid.set(k, l = []); l.push(u); }
+    // Binalar: inşa, üretim, ok atışı
+    for (const b of this.blds) {
+      if (!b.alive) continue;
+      const B = RBT[b.type], P = this.players[b.p];
+      if (b.prog < 1) continue;
+      if (b.queue.length) {
+        const t = b.queue[0];
+        if (P.pop >= P.cap && b.p === 0 && !b.warned) { b.warned = true; toast('🏠 Nüfus dolu: ev yap.', 'bad'); }
+        if (P.pop < P.cap) {
+          b.trainT += dt;
+          if (b.trainT >= RUT[t].t) {
+            b.trainT = 0; b.queue.shift(); b.warned = false;
+            const sx = b.x + rand(-b.w / 3, b.w / 3), sy = b.y + b.h / 2 + 14;
+            const u = this.spawnUnit(b.p, t, sx, sy);
+            const r = b.rally || { x: b.x, y: b.y + b.h / 2 + 70 };
+            if (t === 'koylu' && b.p === 0 && r.res) u.order = { k: 'gather', r: r.res };
+            else u.order = { k: t === 'koylu' ? 'move' : 'amove', x: r.x + rand(-40, 40), y: r.y + rand(-30, 30) };
+          }
+        }
+      }
+      if (B.shoot) {
+        b.shootT -= dt;
+        if (b.shootT <= 0) {
+          b.shootT = 1.6;
+          const t = this.nearestEnemyUnit(b.x, b.y, b.p, B.shoot);
+          if (t) this.launch(b.x, b.y - 30, 60, t.x, t.y, 'arrow', b.p, 12);
+        }
+      }
+    }
+    for (const u of this.units) if (u.alive) this.updUnit(u, dt);
+    this.separate();
+    for (const p of this.players) if (p.ai && p.alive) { p.aiT -= dt; if (p.aiT <= 0) { p.aiT = 1; this.ai(p); } }
+    this.updProj(dt);
+    for (const f of this.fx) { f.life -= dt; f.y -= dt * 10; }
+    this.fx = this.fx.filter(f => f.life > 0);
+    if (this.marker) { this.marker.t -= dt; if (this.marker.t <= 0) this.marker = null; }
+    // Ölüleri ayıkla
+    this.cleanT = (this.cleanT || 0) - dt;
+    if (this.cleanT <= 0) {
+      this.cleanT = 1;
+      this.units = this.units.filter(u => u.alive);
+      this.sel = this.sel.filter(u => u.alive);
+      if (this.blds.some(b => !b.alive)) { this.blds = this.blds.filter(b => b.alive); this.rebuildBGrid(); }
+      this.walls = this.walls.filter(w => w.hp > 0 || w.rubble);
+      this.rebuildResGrid();
+      if (this.corpses.length > 2500) this.corpses.splice(0, this.corpses.length - 2500);
+      this.checkEnd();
+    }
+    this.hudT = (this.hudT || 0) - dt; if (this.hudT <= 0) { this.hud(); this.hudT = 0.4; }
+  },
+
+  near(u, x, y, d) { return Math.hypot(u.x - x, u.y - y) < d; },
+  bldDist(u, b) { const dx = Math.max(0, Math.abs(u.x - b.x) - b.w / 2), dy = Math.max(0, Math.abs(u.y - b.y) - b.h / 2); return Math.hypot(dx, dy); },
+  moveTo(u, tx, ty, dt, sp) {
+    const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy);
+    if (d < 3) return true;
+    const st = Math.min(d, (sp || u.speed) * dt);
+    let nx = u.x + dx / d * st, ny = u.y + dy / d * st;
+    if (this.blocked(u, nx, ny)) {
+      // Engelin etrafından kay
+      const side = u.slide || (u.slide = Math.random() < 0.5 ? 1 : -1);
+      const px = u.x - dy / d * st * side, py = u.y + dx / d * st * side;
+      if (!this.blocked(u, px, py)) { nx = px; ny = py; }
+      else if (!this.blocked(u, nx, u.y)) ny = u.y;
+      else if (!this.blocked(u, u.x, ny)) nx = u.x;
+      else { u.slide = -side; return false; }
+    } else if (Math.random() < 0.01) u.slide = null;
+    u.x = nx; u.y = ny; u.ph += st * 0.12; if (Math.abs(dx) > 0.5) u.dir = Math.sign(dx);
+    return false;
+  },
+  blocked(u, x, y) {
+    if (x < 10 || y < 10 || x > this.MW - 10 || y > this.MH - 10) return true;
+    if (this.inWater(x, y)) return true;
+    const b = this.inBld(x, y, 2);
+    if (b && b !== u.ignoreB) return true;
+    for (const w of this.walls) if (w.hp > 0 && segCross(u.x, u.y, x, y, w)) { u.blockWall = w; return true; }
+    return false;
+  },
+  nearestEnemyUnit(x, y, p, R) {
+    let best = null, bd = R;
+    for (const e of this.unitsNear(x, y, R)) { if (!e.alive || !this.enemyOf(p, e.p)) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } }
+    return best;
+  },
+  nearestEnemyBld(x, y, p, R) {
+    let best = null, bd = R;
+    for (const b of this.blds) { if (!b.alive || !this.enemyOf(p, b.p)) continue; const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = b; } }
+    return best;
+  },
+  dropFor(u, kind) {
+    let best = null, bd = 1e9;
+    for (const b of this.blds) { if (!b.alive || b.p !== u.p || b.prog < 1) continue; const D = RBT[b.type].drop; if (!D || !D.includes(kind)) continue; const d = Math.hypot(b.x - u.x, b.y - u.y); if (d < bd) { bd = d; best = b; } }
+    return best;
+  },
+  updUnit(u, dt) {
+    if (u.atkT > 0) u.atkT -= dt;
+    u.cdT -= dt;
+    if (u.acro) { u.acro.t += dt; if (u.acro.t > u.acro.d) u.acro = null; }
+    const o = u.order;
+    u.ignoreB = null;
+    if (u.type === 'koylu') return this.updVillager(u, dt, o);
+    // Askerler: boştayken ya da saldırı yürüyüşünde yakındaki düşmanı bulur
+    u.thinkT -= dt;
+    if ((o.k === 'idle' || o.k === 'amove') && u.thinkT <= 0) {
+      u.thinkT = 0.4 + Math.random() * 0.3;
+      const R = u.ranged || u.siege ? Math.min(u.range, 700) : 320;
+      const e = this.nearestEnemyUnit(u.x, u.y, u.p, R) || (u.siege ? this.nearestEnemyBld(u.x, u.y, u.p, u.range) : this.nearestEnemyBld(u.x, u.y, u.p, 220));
+      if (e) { u.prevOrder = o.k === 'amove' ? o : null; u.order = { k: 'attack', t: e, isB: !!e.w }; return; }
+    }
+    if (o.k === 'move' || o.k === 'amove') { if (this.moveTo(u, o.x, o.y, dt)) u.order = { k: 'idle' }; if (u.blockWall && u.blockWall.p !== u.p && u.blockWall.hp > 0) this.hitWall(u, u.blockWall); u.blockWall = null; return; }
+    if (o.k === 'attack') {
+      const t = o.t;
+      if (!t.alive || (t.hp <= 0)) { u.order = u.prevOrder || { k: 'idle' }; u.prevOrder = null; return; }
+      const d = o.isB ? this.bldDist(u, t) : Math.hypot(t.x - u.x, t.y - u.y);
+      // Hedef değiştir: yakında daha uygun düşman varsa
+      if (!o.isB && !u.ranged && d > 120 && u.thinkT <= 0) { u.thinkT = 0.6; const e = this.nearestEnemyUnit(u.x, u.y, u.p, 100); if (e) { o.t = e; } }
+      if (d <= u.range + (o.isB ? 6 : 0)) {
+        u.dir = Math.sign(t.x - u.x) || u.dir;
+        if (u.cdT <= 0) {
+          u.cdT = u.cd * rand(0.85, 1.15); u.atkT = 0.3;
+          if (u.ranged || u.siege) this.shoot(u, t);
+          else this.strike(u, t, o.isB);
+        }
+        // Yakın dövüşte canlı hareket: geri sıçra, yana kaç
+        if (!u.ranged && !u.siege && !o.isB && u.type !== 'cav') {
+          if (!u.st || (u.st.t -= dt) <= 0) { const r = Math.random(); u.st = r < 0.55 ? { k: 'strike', t: rand(0.5, 1) } : r < 0.7 ? { k: 'guard', t: rand(0.4, 0.8) } : r < 0.8 ? { k: 'duck', t: rand(0.3, 0.5) } : r < 0.9 ? { k: 'back', t: rand(0.25, 0.4) } : { k: 'side', t: rand(0.3, 0.5), s: Math.random() < 0.5 ? -1 : 1 }; }
+          const ux = (t.x - u.x) / (d || 1), uy = (t.y - u.y) / (d || 1);
+          if (u.st.k === 'back') this.moveTo(u, u.x - ux * 30, u.y - uy * 30, dt, u.speed * 0.8);
+          else if (u.st.k === 'side') this.moveTo(u, u.x - uy * 30 * u.st.s, u.y + ux * 30 * u.st.s, dt, u.speed * 0.6);
+        }
+        return;
+      }
+      const tx = o.isB ? clamp(u.x, t.x - t.w / 2, t.x + t.w / 2) : t.x, ty = o.isB ? clamp(u.y, t.y - t.h / 2, t.y + t.h / 2) : t.y;
+      if (o.isB) u.ignoreB = t;
+      this.moveTo(u, tx, ty, dt);
+      if (u.blockWall && u.blockWall.p !== u.p && u.blockWall.hp > 0) this.hitWall(u, u.blockWall);
+      u.blockWall = null;
+      return;
+    }
+  },
+  updVillager(u, dt, o) {
+    const P = this.players[u.p];
+    if (o.k === 'move') { if (this.moveTo(u, o.x, o.y, dt)) u.order = { k: 'idle' }; return; }
+    if (o.k === 'idle') {
+      // Boştaki yapay zekâ köylüsü kendine iş bulur
+      if (P.ai) { u.thinkT -= dt; if (u.thinkT <= 0) { u.thinkT = 1.5; this.aiAssign(P, u); } }
+      return;
+    }
+    if (o.k === 'attack') { const t = o.t; if (!t.alive) { u.order = { k: 'idle' }; return; } const d = o.isB ? this.bldDist(u, t) : Math.hypot(t.x - u.x, t.y - u.y); if (d <= u.range + 4) { if (u.cdT <= 0) { u.cdT = u.cd; u.atkT = 0.3; this.strike(u, t, o.isB); } } else { if (o.isB) u.ignoreB = t; this.moveTo(u, t.x, t.y, dt); } return; }
+    if (o.k === 'build') {
+      const b = o.b;
+      if (!b.alive) { u.order = { k: 'idle' }; return; }
+      if (b.prog >= 1) { this.afterBuild(u, b); return; }
+      u.ignoreB = b;
+      if (this.bldDist(u, b) > 8) { this.moveTo(u, b.x, b.y, dt); return; }
+      u.tool = 'balta'; u.atkT = u.atkT > 0 ? u.atkT : 0.3; u.dir = Math.sign(b.x - u.x) || 1;
+      b.prog = Math.min(1, b.prog + dt / RBT[b.type].bt);
+      b.hp = Math.min(b.maxhp, b.hp + b.maxhp * 0.9 * dt / RBT[b.type].bt);
+      if (b.prog >= 1) { this.players[b.p].cap = Math.min(MAXPOP, this.players[b.p].cap + (RBT[b.type].pop || 0)); if (b.p === 0) toast(`🏗️ ${RBT[b.type].name} tamamlandı.`, 'good'); this.afterBuild(u, b); }
+      return;
+    }
+    if (o.k === 'farm') {
+      const b = o.b; if (!b.alive) { u.order = { k: 'idle' }; return; }
+      if (u.carry.kind !== 'food') u.carry = { kind: 'food', n: 0 };
+      if (u.carry.n >= 10) { u.order = { k: 'drop', back: { k: 'farm', b } }; return; }
+      u.ignoreB = b;
+      const fx = b.x + ((u.id % 5) - 2) * 14, fy = b.y + ((u.id % 3) - 1) * 12;
+      if (!this.moveTo(u, fx, fy, dt)) return;
+      u.tool = 'mizrak'; if (u.atkT <= 0) u.atkT = 0.3;
+      u.carry.n += RRATE.food * 0.75 * dt * (P.ai ? 1.2 : 1);
+      return;
+    }
+    if (o.k === 'gather') {
+      let r = o.r;
+      const kind = RRES[r.kind];
+      if (u.carry.kind && u.carry.kind !== kind) u.carry = { kind, n: 0 };
+      if (u.carry.n >= 10) { u.order = { k: 'drop', back: { k: 'gather', r } }; return; }
+      if (r.amount <= 0) {
+        const n = this.nearRes(u.x, u.y, 500, r.kind).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y))[0];
+        if (n) { o.r = n; return; }
+        if (u.carry.n > 0) u.order = { k: 'drop', back: null }; else u.order = { k: 'idle' };
+        return;
+      }
+      const reach = r.kind === 'fish' ? 40 : r.kind === 'gold' ? 26 : 18;
+      let tx = r.x, ty = r.y;
+      if (r.kind === 'fish') { // kıyıya git
+        const w = this.waters.find(w => ((r.x - w.x) / w.rx) ** 2 + ((r.y - w.y) / w.ry) ** 2 < 1.2);
+        if (w) { const a = Math.atan2((u.y - w.y) / w.ry, (u.x - w.x) / w.rx); const sx = w.x + Math.cos(a) * (w.rx + 14), sy = w.y + Math.sin(a) * (w.ry + 14); if (Math.hypot(sx - r.x, sy - r.y) < 260) { tx = sx; ty = sy; } }
+      }
+      const dd = Math.hypot(tx - u.x, ty - u.y);
+      if (r.kind === 'fish' ? dd > 6 && Math.hypot(r.x - u.x, r.y - u.y) > reach + 200 || dd > 6 && !this.inWaterNear(u) : Math.hypot(r.x - u.x, r.y - u.y) > reach) { this.moveTo(u, tx, ty, dt); return; }
+      u.carry.kind = kind;
+      u.tool = r.kind === 'tree' ? 'balta' : r.kind === 'gold' ? 'gurz' : 'mizrak';
+      u.dir = Math.sign(r.x - u.x) || 1; if (u.atkT <= 0) u.atkT = 0.3;
+      const g = RRATE[kind] * dt * (P.ai ? 1.2 : 1);
+      u.carry.n += g; r.amount -= g;
+      if (r.kind === 'tree' && r.amount <= 0) { r.stump = true; if (u.p === 0) SFX.crumble(); }
+      return;
+    }
+    if (o.k === 'drop') {
+      const kind = u.carry.kind;
+      const b = kind ? this.dropFor(u, kind) : null;
+      if (!b) { u.order = { k: 'idle' }; return; }
+      u.ignoreB = b;
+      if (this.bldDist(u, b) > 10) { this.moveTo(u, b.x, b.y, dt); return; }
+      P[kind] += u.carry.n; u.carry.n = 0;
+      if (u.p === 0 && Math.random() < 0.3) this.fx.push({ x: u.x, y: u.y - 30, text: '+' + RICON[kind], life: 1 });
+      u.order = o.back || { k: 'idle' };
+    }
+  },
+  inWaterNear(u) { return this.inWater(u.x, u.y, 30); },
+  afterBuild(u, b) {
+    const B = RBT[b.type];
+    if (B.farm) { u.order = { k: 'farm', b }; return; }
+    const kinds = B.drop || [];
+    const want = kinds.includes('wood') && !kinds.includes('gold') ? 'tree' : kinds.includes('gold') && !kinds.includes('wood') ? 'gold' : kinds.length === 1 && kinds[0] === 'food' ? 'fish' : null;
+    if (want) { const r = this.nearRes(b.x, b.y, 500, want).sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y))[0]; if (r) { u.order = { k: 'gather', r }; return; } }
+    u.order = { k: 'idle' };
+  },
+  separate() {
+    const C = 16, g = new Map();
+    for (const u of this.units) { if (!u.alive || u.machine) continue; const k = ((u.x / C) | 0) * 100000 + ((u.y / C) | 0); let l = g.get(k); if (!l) g.set(k, l = []); l.push(u); }
+    for (const a of this.units) {
+      if (!a.alive || a.machine) continue;
+      const gx = (a.x / C) | 0, gy = (a.y / C) | 0;
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        const l = g.get((gx + i) * 100000 + gy + j); if (!l) continue;
+        for (const b of l) {
+          if (b.id <= a.id) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01;
+          if (d < 11) { const pu = (11 - d) * 0.3; const ax = a.x - dx / d * pu, ay = a.y - dy / d * pu, bx = b.x + dx / d * pu, by = b.y + dy / d * pu; if (!this.inWater(ax, ay) && !this.inBld(ax, ay)) { a.x = ax; a.y = ay; } if (!this.inWater(bx, by) && !this.inBld(bx, by)) { b.x = bx; b.y = by; } }
+        }
+      }
+    }
+  },
+
+  /* ================== SAVAŞ ================== */
+  strike(u, t, isB) {
+    let dmg = u.dmg * rand(0.85, 1.15);
+    if (!isB) {
+      if ((u.type === 'spear' || u.type === 'guard') && t.type === 'cav') dmg *= 2.5;
+      if (u.type === 'pike' && t.type === 'cav') dmg *= 3;
+      if (!u.acro && Math.random() < 0.25 && u.type !== 'cav') u.acro = { k: Math.random() < 0.6 ? 'jump' : 'spin', t: 0, d: 0.4 };
+      if (t.st && t.st.k === 'guard') dmg *= 0.3;
+      if (t.st && t.st.k === 'duck' && Math.random() < 0.4) return;
+      this.hurt(t, dmg, u, u.type === 'axe' ? 'axe' : u.type === 'cav' || u.type === 'inf' ? 'sword' : 'spear');
+    } else this.hurtB(t, dmg * (u.type === 'koylu' ? 0.3 : 0.6));
+    if (u.p === 0 || t.p === 0) SFX.clash();
+  },
+  shoot(u, t) {
+    const d = Math.hypot(t.x - u.x, t.y - u.y);
+    if (u.siege) {
+      const kind = u.type === 'cannon' ? 'ball' : 'rock';
+      this.launch(u.x, u.y, 24, t.x + rand(-20, 20), t.y + rand(-20, 20), kind, u.p, u.dmg, kind === 'ball' ? clamp(d / 900, 0.4, 1.6) : clamp(d / 500, 0.8, 2.6));
+      if (u.type === 'cannon') SFX.boom();
+      return;
+    }
+    const bolt = RUT[u.type].bolt, sp = bolt ? 4 + d * 0.012 : 5 + d * 0.022;
+    this.launch(u.x + u.dir * 5, u.y, 16, t.x + rand(-sp, sp), t.y + rand(-sp, sp), bolt ? 'bolt' : 'arrow', u.p, u.dmg, bolt ? clamp(d / 1000, 0.2, 1.5) : clamp(d / 470, 0.4, 4));
+    if (u.p === 0) SFX.arrow();
+  },
+  launch(x, y, z, tx, ty, kind, p, dmg, T) {
+    T = T || clamp(Math.hypot(tx - x, ty - y) / 470, 0.4, 4);
+    const tz = 8;
+    this.proj.push({ x, y, z, vx: (tx - x) / T, vy: (ty - y) / T, vz: (tz - z + 0.5 * GRAV * T * T) / T, t: 0, T, kind, p, dmg });
+  },
+  updProj(dt) {
+    for (const q of this.proj) {
+      q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vz -= GRAV * dt;
+      if (q.t < q.T) continue;
+      q.dead = true;
+      if (q.kind === 'arrow' || q.kind === 'bolt') {
+        let hit = null, hd = 11;
+        for (const e of this.unitsNear(q.x, q.y, 20)) { if (!e.alive || !this.enemyOf(q.p, e.p)) continue; const d = Math.hypot(e.x - q.x, e.y - q.y); if (d < hd + (e.machine ? 16 : 0)) { hd = d; hit = e; } }
+        if (hit) {
+          if (hit.machine) { this.hurt(hit, q.dmg * 0.4, null, 'arrow'); continue; }
+          if (hit.st && hit.st.k === 'duck' && Math.random() < 0.5) continue;
+          if (hit.type === 'guard' && Math.random() < 0.5) continue;
+          hit.stuck.push({ p: pick(['head', 'body', 'body', 'arm', 'leg']), o: rand(-1, 1), tx: -(Math.sign(q.vx) || 1) * (hit.dir || 1), a: rand(0.15, 0.7) });
+          this.hurt(hit, 1e6, null, 'arrow'); // tek ok öldürür
+        } else {
+          const b = this.inBld(q.x, q.y, 0); if (b && this.enemyOf(q.p, b.p)) this.hurtB(b, q.dmg * 0.25);
+        }
+      } else {
+        for (const e of this.unitsNear(q.x, q.y, 50)) if (e.alive && this.enemyOf(q.p, e.p) && Math.hypot(e.x - q.x, e.y - q.y) < 34) this.hurt(e, q.dmg, { x: q.x, y: q.y }, q.kind);
+        const b = this.inBld(q.x, q.y, 12); if (b && this.enemyOf(q.p, b.p)) this.hurtB(b, q.dmg * 4);
+        for (const w of this.walls) if (w.hp > 0 && w.p !== undefined && this.enemyOf(q.p, w.p) && distToSeg(q.x, q.y, w) < 26) this.hurtWall(w, q.dmg * 4);
+        this.fx.push({ x: q.x, y: q.y, smoke: 1, life: 0.8 });
+        if (Math.hypot(q.x - this.cam.x, q.y - this.cam.y) < 900) SFX.boom();
+      }
+    }
+    this.proj = this.proj.filter(q => !q.dead);
+  },
+  hurt(u, dmg, src, wk) {
+    if (!u.alive) return;
+    u.hp -= dmg;
+    if (u.hp <= 0) this.killUnit(u, src, wk);
+  },
+  killUnit(u, src, wk) {
+    if (!u.alive) return;
+    u.alive = false; this.players[u.p].pop--;
+    if (u.machine) { this.fx.push({ x: u.x, y: u.y, smoke: 1, life: 1.2 }); return; }
+    const dir = src ? (Math.sign(u.x - src.x) || 1) : (Math.random() < 0.5 ? 1 : -1);
+    const r = Math.random();
+    let parts = ['whole'];
+    if (wk === 'axe') parts = r < 0.5 ? ['headless', 'head'] : r < 0.8 ? ['upper', 'lower'] : ['head', 'torso', 'lower'];
+    else if (wk === 'sword') parts = r < 0.3 ? ['headless', 'head'] : r < 0.55 ? ['upper', 'lower'] : ['whole'];
+    else if (wk === 'ball' || wk === 'rock') parts = r < 0.6 ? ['head', 'torso', 'lower'] : ['upper', 'lower'];
+    for (const part of parts) {
+      const fly = part === 'head' ? 40 : part === 'upper' || part === 'torso' ? 18 : 6;
+      this.corpses.push({ part, x: u.x + dir * rand(0, fly), y: u.y + rand(-fly / 3, fly / 3), z: 0, vz: 0, rot: dir * (part === 'whole' || part === 'headless' ? Math.PI / 2 : rand(1, 3)), dir: u.dir, color: u.color, hat: u.hat, type: u.type === 'koylu' ? 'inf' : u.type, stuck: u.stuck });
+    }
+  },
+  hurtB(b, dmg) {
+    if (!b.alive) return;
+    b.hp -= dmg;
+    if (b.hp <= 0) {
+      b.alive = false; const P = this.players[b.p];
+      if (b.prog >= 1) P.cap = Math.max(0, P.cap - (RBT[b.type].pop || 0));
+      for (let i = 0; i < 4; i++) this.fx.push({ x: b.x + rand(-b.w / 3, b.w / 3), y: b.y + rand(-b.h / 3, b.h / 3), smoke: 1, life: rand(1, 2) });
+      this.ruins = this.ruins || []; this.ruins.push({ x: b.x, y: b.y, w: b.w, h: b.h });
+      if (b.p === 0) toast(`🔥 ${RBT[b.type].name} yıkıldı!`, 'bad');
+      SFX.crumble();
+    }
+  },
+  hitWall(u, w) { if (u.cdT <= 0) { u.cdT = u.cd; u.atkT = 0.3; this.hurtWall(w, u.dmg * (w.lvl === 3 ? 0.15 : 0.35)); } },
+  hurtWall(w, dmg) { w.hp -= dmg; if (w.hp <= 0) { w.hp = 0; w.rubble = true; SFX.crumble(); } },
+
+  /* ================== YAPAY ZEKÂ ================== */
+  aiAssign(P, u) {
+    const vills = this.units.filter(x => x.p === P.id && x.type === 'koylu');
+    const cnt = k => vills.filter(x => x.order.r && RRES[x.order.r.kind] === k || (k === 'food' && x.order.k === 'farm')).length;
+    const want = [['wood', 0.35], ['food', 0.45], ['gold', 0.2]].map(([k, w]) => [k, cnt(k) - w * vills.length]).sort((a, b) => a[1] - b[1])[0][0];
+    if (want === 'food') { const farm = this.blds.find(b => b.p === P.id && b.type === 'tarla' && b.prog >= 1 && this.units.filter(x => x.order.b === b && x.order.k === 'farm').length < 3); if (farm) { u.order = { k: 'farm', b: farm }; return; } }
+    const kind = want === 'wood' ? 'tree' : want === 'gold' ? 'gold' : 'fish';
+    const r = this.nearRes(u.x, u.y, 1200, kind).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y))[0];
+    if (r) { u.order = { k: 'gather', r }; return; }
+    const farm = this.blds.find(b => b.p === P.id && b.type === 'tarla' && b.prog >= 1);
+    if (farm) u.order = { k: 'farm', b: farm };
+  },
+  aiPlace(P, type) {
+    const [bx, by] = P.base;
+    for (let k = 0; k < 40; k++) {
+      const a = rand(0, 7), d = rand(150, 520);
+      const x = bx + Math.cos(a) * d, y = by + Math.sin(a) * d * 0.8;
+      if (this.canPlace(type, x, y)) return [x, y];
+    }
+    return null;
+  },
+  aiBuild(P, type) {
+    if (!this.afford(P.id, RBT[type].cost)) return false;
+    const pos = this.aiPlace(P, type); if (!pos) return false;
+    this.pay(P.id, RBT[type].cost);
+    const b = this.addBld(P.id, type, pos[0], pos[1], false);
+    const vills = this.units.filter(x => x.p === P.id && x.type === 'koylu').sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y)).slice(0, type === 'ev' ? 1 : 3);
+    for (const v of vills) v.order = { k: 'build', b };
+    return true;
+  },
+  ai(P) {
+    const my = this.blds.filter(b => b.p === P.id && b.alive);
+    const has = t => my.some(b => b.type === t);
+    const vills = this.units.filter(u => u.p === P.id && u.type === 'koylu');
+    const army = this.units.filter(u => u.p === P.id && u.type !== 'koylu');
+    const hq = my.find(b => b.type === 'merkez' && b.prog >= 1);
+    // Ekonomi
+    if (hq && vills.length < 45 && hq.queue.length < 2) this.train(hq, 'koylu', 1);
+    if (P.pop >= P.cap - 6 && P.cap < MAXPOP && !my.some(b => b.type === 'ev' && b.prog < 1)) this.aiBuild(P, 'ev');
+    else if (my.filter(b => b.type === 'tarla').length < Math.min(8, Math.floor(vills.length / 5)) && P.food < 300) this.aiBuild(P, 'tarla');
+    else if (!has('kisla')) this.aiBuild(P, 'kisla');
+    else if (!has('oduncu') && vills.length > 10) this.aiBuild(P, 'oduncu');
+    else if (!has('madenci') && vills.length > 14) this.aiBuild(P, 'madenci');
+    else if (!has('okcu') && vills.length > 16) this.aiBuild(P, 'okcu');
+    else if (!has('ahir') && vills.length > 22) this.aiBuild(P, 'ahir');
+    else if (my.filter(b => b.type === 'tarla').length < 4 && vills.length > 20) this.aiBuild(P, 'tarla');
+    else if (!has('tophane') && vills.length > 30 && this.t > 420) this.aiBuild(P, 'tophane');
+    else if (my.filter(b => b.type === 'kisla').length < 1 + Math.floor(this.t / 400) && this.t > 300) this.aiBuild(P, 'kisla');
+    else if (my.filter(b => b.type === 'kule').length < 2 && this.t > 200) this.aiBuild(P, 'kule');
+    // Ordu üretimi: kaynak oldukça
+    const ecoOk = vills.length >= Math.min(40, 12 + this.t / 20) || P.food > 400;
+    for (const b of my) {
+      if (!ecoOk && P.food < 120) break;
+      if (b.prog < 1 || !RBT[b.type].trains || b.type === 'merkez' || b.queue.length > 3) continue;
+      const opts = RBT[b.type].trains.filter(t => this.afford(P.id, RUT[t].cost));
+      if (opts.length) this.train(b, pick(opts), 2);
+    }
+    // Saldırı dalgası
+    P.attackT -= 1;
+    if (P.attackT <= 0 && army.length >= P.wave) {
+      P.attackT = 140 + rand(0, 80); P.wave = Math.round(P.wave * 1.35 + 6);
+      const foes = this.blds.filter(b => b.alive && this.enemyOf(P.id, b.p));
+      if (foes.length) {
+        const t = foes.sort((a, b) => Math.hypot(a.x - P.base[0], a.y - P.base[1]) - Math.hypot(b.x - P.base[0], b.y - P.base[1]))[0];
+        for (const u of army) u.order = { k: 'amove', x: t.x + rand(-60, 60), y: t.y + rand(-60, 60) };
+        if (this.enemyOf(0, P.id)) { toast(`⚔️ ${P.name} ${army.length} askerle saldırıya geçti!`, 'bad'); SFX.horn(); }
+      }
+    }
+    // Üssüne saldırı varsa savun
+    const threat = hq && this.nearestEnemyUnit(hq.x, hq.y, P.id, 500);
+    if (threat) for (const u of army) if (u.order.k === 'idle') u.order = { k: 'amove', x: threat.x, y: threat.y };
+  },
+  checkEnd() {
+    for (const p of this.players) {
+      const alive = this.blds.some(b => b.p === p.id && b.alive) || this.units.some(u => u.p === p.id && u.alive && u.type !== 'koylu');
+      if (p.alive && !alive) { p.alive = false; toast(`📜 ${p.name} yok edildi!`, p.team === 0 ? 'bad' : 'good'); }
+    }
+    if (this.over) return;
+    const foes = this.players.filter(p => p.team === 1 && p.alive).length, me = this.players[0].alive;
+    if (!me) this.finish(false); else if (!foes) this.finish(true);
+  },
+  finish(won) {
+    this.over = true;
+    if (won) { SFX.horn(); Voice.speak('Zafer bizimdir!', { pitch: 0.8 }); }
+    const el = document.getElementById('bover');
+    el.innerHTML = `<div class="bo-box ${won ? 'win' : 'lose'}"><h1>${won ? '🏆 ZAFER!' : '💀 YENİLGİ'}</h1><p>${won ? 'Bütün düşmanlar yok edildi.' : 'Köyün düştü.'}</p><p class="hint">Süre: ${Math.floor(this.t / 60)} dk</p><button class="big">Ana Menü</button></div>`;
+    el.classList.add('show');
+    el.querySelector('button').onclick = () => { el.classList.remove('show'); this.quit(); };
+  },
+  quit() {
+    this.active = false;
+    document.getElementById('rts').classList.remove('show');
+    document.getElementById('rts-ui').classList.remove('show');
+    UI.startScreen();
+  },
+
+  /* ================== ÇİZİM ================== */
+  buildGround() {
+    const W = this.MW, H = this.MH, r = Math.min(1, 2800 / W);
+    const c = document.createElement('canvas'); c.width = Math.round(W * r); c.height = Math.round(H * r);
+    const x = c.getContext('2d'); x.scale(r, r);
+    const g = x.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, W * 0.7);
+    g.addColorStop(0, '#ecdcb2'); g.addColorStop(1, '#d4ba86');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 26000; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '90,60,30' : '255,250,235'},${rand(0.03, 0.08)})`; x.fillRect(rand(0, W), rand(0, H), rand(2, 5), rand(2, 5)); }
+    x.strokeStyle = 'rgba(43,32,24,0.35)'; x.lineWidth = 1.2; x.lineCap = 'round';
+    for (let i = 0; i < 2600; i++) { const px = rand(0, W), py = rand(0, H); x.beginPath(); x.moveTo(px, py); x.lineTo(px - 3, py - 7); x.moveTo(px, py); x.lineTo(px + 3, py - 8); x.stroke(); }
+    for (let i = 0; i < 30; i++) Battle.hill.call(Battle, x, rand(0, W), rand(0, H), rand(90, 200));
+    for (const w of this.waters) {
+      x.fillStyle = 'rgba(150,180,190,0.85)'; x.strokeStyle = '#2b2018'; x.lineWidth = 2.4;
+      x.beginPath(); x.ellipse(w.x, w.y, w.rx, w.ry, 0, 0, 7); x.fill(); x.stroke();
+      x.strokeStyle = 'rgba(43,32,24,0.35)'; x.lineWidth = 1.2;
+      for (let i = 0; i < w.rx / 20; i++) { const a = rand(0, 7), d = rand(0.1, 0.85), px = w.x + Math.cos(a) * w.rx * d, py = w.y + Math.sin(a) * w.ry * d; x.beginPath(); x.moveTo(px - 8, py); x.quadraticCurveTo(px, py - 4, px + 8, py); x.stroke(); }
+    }
+    this.ground = c;
+    const m = document.getElementById('rmm');
+    m.width = 220; m.height = Math.round(220 * H / W);
+    this.mmBase = document.createElement('canvas'); this.mmBase.width = m.width; this.mmBase.height = m.height;
+    this.mmBase.getContext('2d').drawImage(c, 0, 0, m.width, m.height);
+  },
+  draw() {
+    if (!this.active) return;
+    const x = this.ctx, c = this.cam, W = this.W, H = this.H, k = this.dpr;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#cdb78a'; x.fillRect(0, 0, W, H);
+    x.setTransform(c.z, 0, 0, c.z, W / 2 - c.x * c.z, H / 2 - c.y * c.z);
+    x.drawImage(this.ground, 0, 0, this.MW, this.MH);
+    const vx0 = c.x - W / c.z / 2 - 80, vx1 = c.x + W / c.z / 2 + 80, vy0 = c.y - H / c.z / 2 - 80, vy1 = c.y + H / c.z / 2 + 120;
+    const inV = (px, py) => px > vx0 && px < vx1 && py > vy0 && py < vy1;
+    let nVis = 0; for (const u of this.units) if (u.alive && inV(u.x, u.y)) nVis++;
+    const detail = c.z / k > 0.5 && nVis < 450;
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    // Yıkıntılar, cesetler
+    for (const r of this.ruins || []) if (inV(r.x, r.y)) { x.fillStyle = 'rgba(60,45,30,0.35)'; x.beginPath(); x.ellipse(r.x, r.y, r.w / 2, r.h / 2.5, 0, 0, 7); x.fill(); }
+    for (const b of this.blds) if (b.alive && RBT[b.type].farm && inV(b.x, b.y)) this.drawBld(x, b);
+    if (detail) for (const cp of this.corpses) { if (inV(cp.x, cp.y)) Battle.drawCorpse(x, cp); }
+    else { x.fillStyle = 'rgba(43,32,24,0.45)'; x.beginPath(); for (const cp of this.corpses) if (inV(cp.x, cp.y)) { x.moveTo(cp.x + 5, cp.y); x.ellipse(cp.x, cp.y, 5, 1.8, 0, 0, 7); } x.fill(); }
+    // Derinliğe göre nesneler
+    const list = [];
+    for (const r of this.res) {
+      if (!inV(r.x, r.y)) continue;
+      if (r.kind === 'tree') { if (r.amount <= 0) { list.push({ y: r.y, d: () => { x.fillStyle = '#9b7a52'; x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.ellipse(r.x, r.y, 4, 2, 0, 0, 7); x.fill(); x.stroke(); } }); continue; } list.push({ y: r.y, d: () => r.pine ? Battle.pine(x, r.x, r.y, r.s) : Battle.tree(x, r.x, r.y, r.s * 0.8) }); }
+      else if (r.kind === 'gold' && r.amount > 0) list.push({ y: r.y, d: () => this.drawGold(x, r) });
+      else if (r.kind === 'fish' && r.amount > 0) this.drawFish(x, r);
+    }
+    for (const b of this.blds) if (b.alive && !RBT[b.type].farm && inV(b.x, b.y)) list.push({ y: b.y + b.h / 2, d: () => this.drawBld(x, b) });
+    Village.wallItems(x, this.walls.filter(w => inV((w.x1 + w.x2) / 2, (w.y1 + w.y2) / 2)), list);
+    const selSet = new Set(this.sel);
+    if (detail) for (const u of this.units) if (u.alive && inV(u.x, u.y)) list.push({ y: u.y, d: () => this.drawUnit(x, u, detail, selSet.has(u)) });
+    list.sort((a, b) => a.y - b.y);
+    for (const o of list) o.d();
+    if (!detail) this.drawCrowd(x, inV, selSet);
+    // Mermiler
+    x.strokeStyle = INK; x.lineWidth = 1.3;
+    for (const q of this.proj) {
+      if (!inV(q.x, q.y)) continue;
+      const py = q.y - q.z * 0.6;
+      if (q.kind === 'arrow' || q.kind === 'bolt') { const a = Math.atan2(q.vy - q.vz * 0.6, q.vx); x.beginPath(); x.moveTo(q.x, py); x.lineTo(q.x - Math.cos(a) * 11, py - Math.sin(a) * 11); x.stroke(); }
+      else { x.fillStyle = q.kind === 'ball' ? '#2d2d2d' : '#9a8b70'; x.beginPath(); x.arc(q.x, py, q.kind === 'ball' ? 5 : 7, 0, 7); x.fill(); x.stroke(); }
+    }
+    for (const f of this.fx) {
+      if (f.smoke) { x.fillStyle = `rgba(120,110,100,${0.4 * f.life})`; x.beginPath(); x.arc(f.x, f.y - (1.2 - f.life) * 40, 16 + (1.2 - f.life) * 20, 0, 7); x.fill(); }
+      else { x.globalAlpha = clamp(f.life, 0, 1); x.font = 'bold 13px Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#2b2018'; x.fillText(f.text, f.x, f.y); x.globalAlpha = 1; }
+    }
+    // Seçili bina
+    if (this.selB && this.selB.alive) { const b = this.selB; x.strokeStyle = '#fff'; x.lineWidth = 2.5 / c.z * k; x.setLineDash([6, 4]); x.strokeRect(b.x - b.w / 2 - 6, b.y - b.h / 2 - 6, b.w + 12, b.h + 12); x.setLineDash([]); if (b.rally) { x.strokeStyle = 'rgba(192,40,30,0.8)'; x.beginPath(); x.moveTo(b.x, b.y); x.lineTo(b.rally.x, b.rally.y); x.stroke(); x.fillStyle = '#c0281e'; x.beginPath(); x.moveTo(b.rally.x, b.rally.y); x.lineTo(b.rally.x, b.rally.y - 24); x.lineTo(b.rally.x + 14, b.rally.y - 18); x.lineTo(b.rally.x, b.rally.y - 12); x.fill(); } }
+    // Hayalet bina / sur
+    if (this.tool && RBT[this.tool] && this.ghost) { const [gx, gy] = this.ghost, B = RBT[this.tool], ok = this.canPlace(this.tool, gx, gy); x.globalAlpha = 0.55; this.drawBld(x, { type: this.tool, x: gx, y: gy, w: B.w, h: B.h, prog: 1, p: 0, hp: 1, maxhp: 1 }); x.globalAlpha = 1; x.strokeStyle = ok ? '#2e8b3a' : '#c0281e'; x.lineWidth = 2; x.strokeRect(gx - B.w / 2, gy - B.h / 2, B.w, B.h); }
+    if (this.wallDrag) { const d = this.wallDrag; x.globalAlpha = 0.6; Village.wallItems(x, [{ x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, lvl: RWALL[this.tool].lvl, hp: 1, maxhp: 1 }], null); x.globalAlpha = 1; }
+    if (this.marker) { const m = this.marker; x.strokeStyle = m.red ? 'rgba(192,40,30,0.9)' : 'rgba(43,32,24,0.8)'; x.lineWidth = 2; x.beginPath(); x.arc(m.x, m.y, 10 + (1 - m.t) * 14, 0, 7); x.stroke(); }
+    if (this.boxSel) { const [a, b2, cc, d] = this.boxSel; x.strokeStyle = '#fff'; x.lineWidth = 1.5 / c.z * k; x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(a, b2, cc - a, d - b2); x.strokeRect(a, b2, cc - a, d - b2); }
+    // Kenar karartması
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    const vg = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.max(W, H) * 0.75);
+    vg.addColorStop(0, 'rgba(60,40,20,0)'); vg.addColorStop(1, 'rgba(60,40,20,0.3)');
+    x.fillStyle = vg; x.fillRect(0, 0, W, H);
+    this.mmT = (this.mmT || 0) - 1; if (this.mmT <= 0) { this.mmT = 8; this.drawMinimap(); }
+  },
+  drawUnit(x, u, detail, sel) {
+    if (sel) { x.strokeStyle = '#fff'; x.lineWidth = 1.6; x.beginPath(); x.ellipse(u.x, u.y, u.machine ? 26 : 9, u.machine ? 9 : 3.6, 0, 0, 7); x.stroke(); }
+    if (!detail) {
+      // Uzaktan: basit çizgi figür
+      x.strokeStyle = INK; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(u.x, u.y); x.lineTo(u.x, u.y - 14); x.stroke();
+      x.fillStyle = u.color; x.beginPath(); x.arc(u.x, u.y - 18, u.machine ? 7 : 4, 0, 7); x.fill();
+      return;
+    }
+    x.save(); x.translate(u.x, u.y);
+    if (!u.machine) { x.fillStyle = 'rgba(43,32,24,0.18)'; x.beginPath(); x.ellipse(0, 0, u.type === 'cav' ? 13 : 6, 2.4, 0, 0, 7); x.fill(); }
+    x.scale(FS, FS);
+    if (u.machine) {
+      const f = { id: u.id, type: u.type, dir: u.dir, atkT: u.atkT, color: u.color, hat: u.hat, team: 0 };
+      Battle.drawCrew.call(Battle, x, f, 0); x.save(); x.scale(1.9, 1.9); Battle.drawMachineShape(x, f); x.restore(); Battle.drawCrew.call(Battle, x, f, 1);
+    } else {
+      if (u.acro) { const p = u.acro.t / u.acro.d; if (u.acro.k === 'jump') x.translate(0, -Math.sin(p * Math.PI) * 40); else x.scale(Math.cos(p * Math.PI * 2) || 0.05, 1); }
+      if (u.st && u.st.k === 'duck') { x.translate(0, 10); x.scale(1, 0.72); }
+      const f = u.type === 'koylu' ? Object.assign({}, u, { type: 'inf', tool: u.tool || null, armorTier: 0 }) : u;
+      if (u.type === 'koylu' && u.carry.n > 3) { x.fillStyle = u.carry.kind === 'wood' ? '#b38d60' : u.carry.kind === 'gold' ? '#e8b923' : '#c9a877'; x.strokeStyle = INK; x.lineWidth = 1.2; x.fillRect(-10, -58, 14, 8); x.strokeRect(-10, -58, 14, 8); }
+      Battle.drawBody(x, f);
+    }
+    x.restore();
+    if ((sel || u.hp < u.maxhp) && u.hp > 0) { const w = u.machine ? 30 : 12, pct = u.hp / u.maxhp; x.fillStyle = 'rgba(43,32,24,0.5)'; x.fillRect(u.x - w / 2, u.y - (u.machine ? 50 : 36), w, 2.6); x.fillStyle = u.p === 0 ? '#5f8f3a' : this.enemyOf(0, u.p) ? '#b8382c' : '#2f6fa8'; x.fillRect(u.x - w / 2, u.y - (u.machine ? 50 : 36), w * pct, 2.6); }
+  },
+  // Kalabalık / uzak görünüm: renk başına tek yol, hızlı çöp adamlar
+  drawCrowd(x, inV, selSet) {
+    const vis = this.units.filter(u => u.alive && inV(u.x, u.y));
+    x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath();
+    for (const u of vis) if (selSet.has(u)) { x.moveTo(u.x + 8, u.y); x.ellipse(u.x, u.y, 8, 3, 0, 0, 7); }
+    x.stroke();
+    x.strokeStyle = INK; x.lineWidth = 1.8; x.beginPath();
+    for (const u of vis) {
+      const w = Math.sin(u.ph) * 3, h = u.type === 'cav' ? 20 : 14, s = u.machine ? 2 : 1;
+      if (u.type === 'cav') { x.moveTo(u.x - 8, u.y - 8); x.lineTo(u.x + 8, u.y - 8); x.moveTo(u.x - 6, u.y - 8); x.lineTo(u.x - 6 + w, u.y); x.moveTo(u.x + 6, u.y - 8); x.lineTo(u.x + 6 - w, u.y); }
+      else if (u.machine) { x.moveTo(u.x - 14, u.y - 4); x.lineTo(u.x + 14, u.y - 4); x.moveTo(u.x, u.y - 4); x.lineTo(u.x + 10 * u.dir, u.y - 22); }
+      else { x.moveTo(u.x + w, u.y); x.lineTo(u.x, u.y - 7); x.lineTo(u.x - w, u.y); }
+      x.moveTo(u.x, u.y - (u.type === 'cav' ? 8 : 7)); x.lineTo(u.x, u.y - h * s);
+      if (u.type !== 'koylu' && !u.machine) { const a = u.atkT > 0 ? -0.6 : 0.4; x.moveTo(u.x, u.y - h + 3); x.lineTo(u.x + u.dir * 9 * Math.cos(a), u.y - h + 3 + 9 * Math.sin(a) - (u.ranged ? 0 : 5)); }
+    }
+    x.stroke();
+    const byC = new Map();
+    for (const u of vis) { let l = byC.get(u.color); if (!l) byC.set(u.color, l = []); l.push(u); }
+    x.lineWidth = 1;
+    for (const [col, l] of byC) {
+      x.fillStyle = col; x.beginPath();
+      for (const u of l) { const hy = u.y - (u.type === 'cav' ? 24 : 18); x.moveTo(u.x + 4, hy); x.arc(u.x, hy, 4, 0, 7); }
+      x.fill(); x.stroke();
+    }
+  },
+  drawGold(x, r) {
+    x.strokeStyle = INK; x.lineWidth = 1.3;
+    for (const [dx, dy, s] of [[-14, 0, 12], [8, 3, 14], [-2, -8, 11], [16, -6, 9]]) {
+      x.fillStyle = '#cfc2a2'; x.beginPath(); x.moveTo(r.x + dx - s, r.y + dy); x.lineTo(r.x + dx - s * 0.6, r.y + dy - s * 0.9); x.lineTo(r.x + dx + s * 0.4, r.y + dy - s); x.lineTo(r.x + dx + s, r.y + dy); x.closePath(); x.fill(); x.stroke();
+    }
+    const n = Math.ceil(6 * r.amount / r.max);
+    x.fillStyle = '#e8b923';
+    for (let i = 0; i < n; i++) { x.beginPath(); x.arc(r.x - 12 + i * 5, r.y - 6 - (i % 2) * 6, 2.4, 0, 7); x.fill(); x.stroke(); }
+  },
+  drawFish(x, r) {
+    const t = this.t + r.id;
+    x.strokeStyle = 'rgba(255,255,255,0.8)'; x.lineWidth = 1.2;
+    for (let i = 0; i < 2; i++) { const k = (t * 0.6 + i * 0.5) % 1; x.beginPath(); x.ellipse(r.x, r.y, 6 + k * 18, 3 + k * 8, 0, 0, 7); x.stroke(); }
+    x.fillStyle = '#5b6670'; x.strokeStyle = INK; x.lineWidth = 1;
+    const fx = r.x + Math.sin(t * 1.3) * 8;
+    x.beginPath(); x.ellipse(fx, r.y, 7, 3, 0, 0, 7); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(fx - 7, r.y); x.lineTo(fx - 12, r.y - 3); x.lineTo(fx - 12, r.y + 3); x.closePath(); x.fill(); x.stroke();
+  },
+  drawBld(x, b) {
+    const P = this.players[b.p], s = b.w / 100;
+    x.save();
+    if (b.prog < 1) x.globalAlpha *= 0.55 + b.prog * 0.45;
+    const bx = b.x, by = b.y + b.h / 2;
+    switch (b.type) {
+      case 'merkez': Town.draw(x, 'saray', bx, by, 3.4, 0, 'islam'); break;
+      case 'ev': Village.drawTent(x, bx, by - 4, 54, 36); break;
+      case 'kisla': Town.draw(x, 'kisla', bx, by, 2.8); Village.drawTent(x, bx - 34, by - 6, 40, 26); break;
+      case 'okcu': Town.draw(x, 'ev', bx - 20, by, 2.2); for (const tx of [26, 44]) { x.strokeStyle = INK; x.lineWidth = 1.4; x.fillStyle = '#efe2c4'; x.beginPath(); x.arc(bx + tx, by - 20, 8, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#c0281e'; x.beginPath(); x.arc(bx + tx, by - 20, 3, 0, 7); x.fill(); } break;
+      case 'ahir': x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); for (const [a, c] of [[[-50, -30], [50, -30]], [[50, -30], [50, 0]], [[50, 0], [-50, 0]], [[-50, 0], [-50, -30]]]) { x.moveTo(bx + a[0], by + a[1]); x.lineTo(bx + c[0], by + c[1]); x.moveTo(bx + a[0], by + a[1] - 6); x.lineTo(bx + c[0], by + c[1] - 6); } x.stroke(); Village.horse(x, bx - 18, by - 8, 1); Village.horse(x, bx + 16, by - 4, -1); Town.draw(x, 'ev', bx, by - 34, 1.6); break;
+      case 'tophane': Town.draw(x, 'demirci', bx, by, 2.6); x.save(); x.translate(bx + 30, by - 4); x.scale(1.2, 1.2); Battle.drawMachineShape(x, { type: 'cannon', dir: -1, atkT: 0, color: P.color }); x.restore(); break;
+      case 'oduncu': Town.draw(x, 'ev', bx - 12, by, 1.6); Village.drawProp(x, { type: 'logs', x: bx + 22, y: by - 4 }, true); break;
+      case 'madenci': Town.draw(x, 'ev', bx - 12, by, 1.6); Village.drawProp(x, { type: 'crates', x: bx + 22, y: by - 6 }, true); break;
+      case 'iskele': x.fillStyle = '#c9a877'; x.strokeStyle = INK; x.lineWidth = 1.4; x.fillRect(bx - 40, by - 20, 80, 30); x.strokeRect(bx - 40, by - 20, 80, 30); for (let i = -36; i < 40; i += 8) { x.beginPath(); x.moveTo(bx + i, by - 20); x.lineTo(bx + i, by + 10); x.stroke(); } Town.draw(x, 'ev', bx, by - 20, 1.3); break;
+      case 'tarla': Village.drawField(x, b.x, b.y); break;
+      case 'kule': Village.drawTower(x, bx, by, false); break;
+    }
+    // Sahip bayrağı
+    if (b.type !== 'tarla') { const fx = bx + b.w / 2 - 6, fy = by - b.h - 10; x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(fx, fy + 30); x.lineTo(fx, fy); x.stroke(); x.fillStyle = P.color; x.beginPath(); x.moveTo(fx, fy); x.lineTo(fx + 16, fy + 4); x.lineTo(fx, fy + 10); x.closePath(); x.fill(); x.stroke(); }
+    x.restore();
+    if (b.prog < 1) { x.strokeStyle = 'rgba(43,32,24,0.7)'; x.lineWidth = 1; for (let i = -b.w / 2; i < b.w / 2; i += 14) { x.beginPath(); x.moveTo(b.x + i, b.y + b.h / 2); x.lineTo(b.x + i + 10, b.y - b.h / 2); x.stroke(); } x.fillStyle = 'rgba(43,32,24,0.5)'; x.fillRect(b.x - 30, b.y - b.h / 2 - 22, 60, 5); x.fillStyle = '#d0a032'; x.fillRect(b.x - 30, b.y - b.h / 2 - 22, 60 * b.prog, 5); }
+    else if (b.hp < b.maxhp) { x.fillStyle = 'rgba(43,32,24,0.5)'; x.fillRect(b.x - 30, b.y - b.h / 2 - 22, 60, 5); x.fillStyle = b.p === 0 ? '#5f8f3a' : '#b8382c'; x.fillRect(b.x - 30, b.y - b.h / 2 - 22, 60 * b.hp / b.maxhp, 5); }
+    if (b.queue && b.queue.length && b.p === 0) { x.fillStyle = '#2b2018'; x.font = 'bold 12px Georgia, serif'; x.textAlign = 'center'; x.fillText(`⏳${b.queue.length}`, b.x, b.y - b.h / 2 - 28); }
+  },
+  drawMinimap() {
+    const m = document.getElementById('rmm'); if (!m || !this.mmBase) return;
+    const x = m.getContext('2d'), sx = m.width / this.MW, sy = m.height / this.MH;
+    x.drawImage(this.mmBase, 0, 0);
+    x.fillStyle = '#4f6b3a'; for (const r of this.res) if (r.kind === 'tree' && r.amount > 0 && r.id % 3 === 0) x.fillRect(r.x * sx, r.y * sy, 1.2, 1.2);
+    x.fillStyle = '#e8b923'; for (const r of this.res) if (r.kind === 'gold' && r.amount > 0) x.fillRect(r.x * sx - 1.5, r.y * sy - 1.5, 3, 3);
+    for (const b of this.blds) { if (!b.alive) continue; x.fillStyle = this.players[b.p].color; x.fillRect((b.x - b.w / 2) * sx, (b.y - b.h / 2) * sy, Math.max(3, b.w * sx), Math.max(3, b.h * sy)); }
+    for (const u of this.units) { if (!u.alive) continue; x.fillStyle = this.players[u.p].color; x.fillRect(u.x * sx - 0.8, u.y * sy - 0.8, 1.6, 1.6); }
+    const c = this.cam, vw = this.W / c.z, vh = this.H / c.z;
+    x.strokeStyle = '#fff'; x.lineWidth = 1.2; x.strokeRect((c.x - vw / 2) * sx, (c.y - vh / 2) * sy, vw * sx, vh * sy);
+  },
+
+  /* ================== ARAYÜZ ================== */
+  hud() {
+    const P = this.players[0];
+    const idle = this.units.filter(u => u.p === 0 && u.type === 'koylu' && u.order.k === 'idle').length;
+    document.getElementById('rres').innerHTML = `<i class="flag" style="--c:${P.color}">☪</i><span>🪵<b>${fmt(P.wood)}</b></span><span>🍖<b>${fmt(P.food)}</b></span><span>💰<b>${fmt(P.gold)}</b></span><span>👥<b>${fmt(P.pop)}/${fmt(P.cap)}</b></span><span>👷<b>${idle}</b></span>`;
+    document.getElementById('rtime').innerHTML = `⏱ ${Math.floor(this.t / 60)}:${String(Math.floor(this.t % 60)).padStart(2, '0')} ` + this.players.slice(1).map(p => `<i class="pdot" style="background:${p.color};opacity:${p.alive ? 1 : 0.3}" title="${esc(p.name)}">${p.team === 0 ? '🤝' : '⚔'}</i>`).join('');
+    if (this.selB || this.sel.length) this.panelRefresh();
+  },
+  panelRefresh() { const q = document.getElementById('rq'); if (q && this.selB) q.innerHTML = this.queueTxt(this.selB); },
+  queueTxt(b) { return b.queue.length ? `Kuyruk: ${b.queue.length} · ${RUT[b.queue[0]].name} %${Math.round(b.trainT / RUT[b.queue[0]].t * 100)}` : 'Kuyruk boş'; },
+  panel() {
+    const el = document.getElementById('rpanel');
+    let h = '';
+    if (this.selB && this.selB.alive) {
+      const b = this.selB, B = RBT[b.type];
+      h += `<div class="rp-h"><b>${B.name}</b> <small>❤${Math.round(b.hp)}/${b.maxhp}${b.prog < 1 ? ` · 🏗️ %${Math.round(b.prog * 100)}` : ''}</small></div>`;
+      if (B.trains && b.prog >= 1) {
+        h += `<div class="rp-row scroll">` + B.trains.map(t => `<div class="rtr"><canvas width="44" height="44" data-u="${t}"></canvas><b>${RUT[t].name}</b><small>${this.costTxt(RUT[t].cost)}</small><span>${[1, 5, 25, 100].map(n => `<button onclick="RTS.train(RTS.selB,'${t}',${n})">×${n}</button>`).join('')}</span></div>`).join('') + `</div>`;
+        h += `<div class="rp-row"><small id="rq">${this.queueTxt(b)}</small><button onclick="RTS.cancelTrain(RTS.selB)">↩ İptal</button><button onclick="RTS.rallyMode=true;toast('🚩 Toplanma noktası için haritaya dokun.')">🚩 Toplanma</button></div>`;
+      }
+      if (B.drop) h += `<small>Köylüler ${B.drop.map(k => RICON[k]).join(' ')} buraya taşır.</small>`;
+    } else if (this.sel.length) {
+      const cnt = {}; for (const u of this.sel) cnt[u.type] = (cnt[u.type] || 0) + 1;
+      h += `<div class="rp-h"><b>${this.sel.length} seçili</b> <small>${Object.entries(cnt).map(([t, n]) => `${RUT[t].name} ${n}`).join(' · ')}</small></div>`;
+      if (cnt.koylu) {
+        h += `<div class="rp-row scroll">` + Object.keys(RBT).filter(t => t !== 'merkez' || true).map(t => `<button class="rb ${this.tool === t ? 'on' : ''}" onclick="RTS.setTool('${t}')"><canvas width="44" height="38" data-b="${t}"></canvas><b>${RBT[t].name}</b><small>${this.costTxt(RBT[t].cost)}</small></button>`).join('')
+          + Object.keys(RWALL).map(t => `<button class="rb ${this.tool === t ? 'on' : ''}" onclick="RTS.setTool('${t}')"><span class="vi">${RWALL[t].lvl === 3 ? '🧱' : '🪵'}</span><b>${RWALL[t].name}</b><small>${this.costTxt(RWALL[t].cost)}/10</small></button>`).join('') + `</div>`;
+      }
+      h += `<div class="rp-row"><button onclick="RTS.cmd('stop')">✋ Dur</button><button onclick="RTS.cmd('amove')">⚔ Saldırı yürüyüşü</button><button onclick="RTS.cmd('kill')">✖ Kov</button></div>`;
+    } else h = '<small>Birime ya da binaya dokun. Çift dokunuş: ekrandaki aynı türü seç. ▭ ile kutu seçimi.</small>';
+    el.innerHTML = `<button class="rp-min" onclick="RTS.panelMin=!RTS.panelMin;RTS.panel()">${this.panelMin ? '▴' : '▾'}</button>` + h;
+    el.classList.toggle('min', !!this.panelMin);
+    el.querySelectorAll('canvas[data-u]').forEach(cv => { const x = cv.getContext('2d'); x.save(); x.translate(22, 40); x.scale(0.62, 0.62); const t = cv.dataset.u, P = this.players[0]; if (RUT[t].siege) { x.scale(0.8, 0.8); Battle.drawMachineShape(x, { type: t, dir: 1, atkT: 0, color: P.color }); } else Battle.drawBody(x, { id: 3, type: t === 'koylu' ? 'inf' : t, tool: t === 'koylu' ? 'balta' : null, dir: 1, ph: 0.6, atkT: 0, color: P.color, hat: P.hat, armorTier: 0, stuck: [] }); x.restore(); });
+    el.querySelectorAll('canvas[data-b]').forEach(cv => { const x = cv.getContext('2d'), t = cv.dataset.b, B = RBT[t], k = Math.min(40 / B.w, 30 / B.h) * 0.9; x.save(); x.translate(22, 20); x.scale(k, k); this.drawBld(x, { type: t, x: 0, y: 0, w: B.w, h: B.h, prog: 1, p: 0, hp: 1, maxhp: 1 }); x.restore(); });
+  }
+};

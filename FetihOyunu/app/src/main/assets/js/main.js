@@ -9,6 +9,7 @@ const Main = {
     MapView.init(document.getElementById('map'));
     Battle.init(document.getElementById('battle'));
     Village.init(document.getElementById('village'));
+    RTS.init(document.getElementById('rts'));
     UI.init();
     UI.startScreen();
     requestAnimationFrame(t => this.loop(t));
@@ -27,7 +28,8 @@ const Main = {
     const dt = Math.min(0.1, (t - this.last) / 1000 || 0);
     this.last = t;
     try {
-      if (this.started) {
+      if (RTS.active) { RTS.update(dt); RTS.draw(); }
+      else if (this.started) {
         if (Battle.active) { Battle.update(dt); Battle.draw(); }
         else if (Village.active) {
           if (!UI.isOpen() || UI.live) Game.update(dt);
@@ -50,6 +52,11 @@ window.addEventListener('load', () => Main.boot());
 
 // Android geri tuşu: açık pencereyi kapat; harita açıksa uygulamadan çık
 window.onAndroidBack = () => {
+  if (RTS.active) {
+    if (RTS.tool || RTS.sel.length || RTS.selB) { RTS.tool = null; RTS.sel = []; RTS.selB = null; RTS.panel(); return true; }
+    if (confirm('Meydan oyunundan çıkılsın mı?')) RTS.quit();
+    return true;
+  }
   if (Battle.active) return true;
   if (Village.active && !UI.isOpen()) { Village.close(); return true; }
   if (UI.isOpen() && !UI.lockModal) { UI.close(); return true; }

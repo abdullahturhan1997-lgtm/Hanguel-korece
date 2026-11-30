@@ -1768,6 +1768,7 @@ const Battle = {
   drawWeapon(x, f, hx, hy, armA, swing) {
     let w = { spear: 'mizrak', archer: 'yay', cleric: 'asa', pike: 'karg', guard: 'uzunMizrak', axe: 'balta', xbow: 'arbalet' }[f.type] || 'kilic';
     if (f.isCmd && f.outfit) w = f.outfit.weapon;
+    if (f.tool) w = f.tool;
     x.save(); x.translate(hx, hy);
     if (w === 'yay') {
       x.rotate(-0.1); x.strokeStyle = '#5a3d22'; x.lineWidth = 2;
