@@ -36,7 +36,9 @@ const RBT = {
 };
 const RWALL = { sur: { name: 'Ahşap Sur', cost: { wood: 4 }, hp: 12, lvl: 2 }, tsur: { name: 'Taş Sur', cost: { wood: 2, gold: 6 }, hp: 30, lvl: 3 } };
 const RRES = { tree: 'wood', gold: 'gold', fish: 'food', farm: 'food' };
-const RRATE = { wood: 1.6, gold: 1.3, food: 1.5 };
+const RRATE = { wood: 5, gold: 4.5, food: 5 };
+const CARRY = 30;
+const INCOME = 6; // her merkez saniyede her kaynaktan bu kadar verir
 const RICON = { wood: '🪵', food: '🍖', gold: '💰' };
 const MAXPOP = 10000;
 
@@ -113,21 +115,21 @@ const RTS = {
       const ang = Math.atan2(H / 2 - by, W / 2 - bx);
       this.forest(bx + Math.cos(ang + 1.6) * 420, by + Math.sin(ang + 1.6) * 330, 260, 70);
       this.forest(bx + Math.cos(ang - 1.8) * 480, by + Math.sin(ang - 1.8) * 360, 200, 45);
-      for (let k = 0; k < 2; k++) this.addRes('gold', bx + Math.cos(ang - 0.6 + k * 1.2) * 330, by + Math.sin(ang - 0.6 + k * 1.2) * 260, 2500);
+      for (let k = 0; k < 2; k++) this.addRes('gold', bx + Math.cos(ang - 0.6 + k * 1.2) * 330, by + Math.sin(ang - 0.6 + k * 1.2) * 260, 12000);
       const px = bx + Math.cos(ang + 3.4) * 420, py = by + Math.sin(ang + 3.4) * 320;
       this.waters.push({ x: px, y: py, rx: 130, ry: 80 });
-      for (let k = 0; k < 3; k++) this.addRes('fish', px + rand(-70, 70), py + rand(-35, 35), 600);
+      for (let k = 0; k < 3; k++) this.addRes('fish', px + rand(-70, 70), py + rand(-35, 35), 4000);
     }
     // Dağınık ormanlar ve madenler
     for (let i = 0; i < 26 * (W * H) / (7200 * 5000); i++) this.forest(rand(200, W - 200), rand(200, H - 300), rand(140, 320), randi(30, 90));
-    for (let i = 0; i < 14 * (W * H) / (7200 * 5000); i++) this.addRes('gold', rand(300, W - 300), rand(300, H - 400), 3000);
-    for (const w of this.waters.slice(0, 2)) for (let i = 0; i < 18; i++) { const a = rand(0, 7), r = rand(0.55, 0.9); this.addRes('fish', w.x + Math.cos(a) * w.rx * r, w.y + Math.sin(a) * w.ry * r, 800); }
+    for (let i = 0; i < 14 * (W * H) / (7200 * 5000); i++) this.addRes('gold', rand(300, W - 300), rand(300, H - 400), 15000);
+    for (const w of this.waters.slice(0, 2)) for (let i = 0; i < 18; i++) { const a = rand(0, 7), r = rand(0.55, 0.9); this.addRes('fish', w.x + Math.cos(a) * w.rx * r, w.y + Math.sin(a) * w.ry * r, 5000); }
     // Üslerin dibindeki ağaç ve madenleri temizle
     this.res = this.res.filter(r => r.kind === 'fish' ? this.inWater(r.x, r.y) : !this.inWater(r.x, r.y, 20) && !this.players.some(p => Math.hypot(r.x - p.base[0], r.y - p.base[1]) < 230));
     this.rebuildResGrid();
   },
   forest(cx, cy, R, n) {
-    for (let i = 0; i < n; i++) { const a = rand(0, 7), d = Math.sqrt(Math.random()) * R; this.addRes('tree', cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.75, 120, rand(11, 18)); }
+    for (let i = 0; i < n; i++) { const a = rand(0, 7), d = Math.sqrt(Math.random()) * R; this.addRes('tree', cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.75, 400, rand(11, 18)); }
   },
   addRes(kind, x, y, amount, s) {
     if (x < 40 || y < 40 || x > this.MW - 40 || y > this.MH - 40) return;
@@ -385,6 +387,7 @@ const RTS = {
       if (!b.alive) continue;
       const B = RBT[b.type], P = this.players[b.p];
       if (b.prog < 1) continue;
+      if (b.type === 'merkez') { const g = INCOME * dt; P.wood += g; P.food += g; P.gold += g; }
       if (b.queue.length) {
         const t = b.queue[0];
         if (P.pop >= P.cap && b.p === 0 && !b.warned) { b.warned = true; toast('🏠 Nüfus dolu: bir ev yap (her ev +150 kişi).', 'bad'); }
@@ -547,19 +550,19 @@ const RTS = {
     if (o.k === 'farm') {
       const b = o.b; if (!b.alive) { u.order = { k: 'idle' }; return; }
       if (u.carry.kind !== 'food') u.carry = { kind: 'food', n: 0 };
-      if (u.carry.n >= 10) { u.order = { k: 'drop', back: { k: 'farm', b } }; return; }
+      if (u.carry.n >= CARRY) { u.order = { k: 'drop', back: { k: 'farm', b } }; return; }
       u.ignoreB = b;
       const fx = b.x + ((u.id % 5) - 2) * 14, fy = b.y + ((u.id % 3) - 1) * 12;
       if (!this.moveTo(u, fx, fy, dt)) return;
       u.tool = 'mizrak'; if (u.atkT <= 0) u.atkT = 0.3;
-      u.carry.n += RRATE.food * 0.75 * dt * (P.ai ? 1.2 : 1);
+      u.carry.n += RRATE.food * 0.9 * dt * (P.ai ? 1.2 : 1);
       return;
     }
     if (o.k === 'gather') {
       let r = o.r;
       const kind = RRES[r.kind];
       if (u.carry.kind && u.carry.kind !== kind) u.carry = { kind, n: 0 };
-      if (u.carry.n >= 10) { u.order = { k: 'drop', back: { k: 'gather', r } }; return; }
+      if (u.carry.n >= CARRY) { u.order = { k: 'drop', back: { k: 'gather', r } }; return; }
       if (r.amount <= 0) {
         const n = this.nearRes(u.x, u.y, 500, r.kind).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y))[0];
         if (n) { o.r = n; return; }
