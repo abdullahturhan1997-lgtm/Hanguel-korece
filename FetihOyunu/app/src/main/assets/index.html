@@ -265,63 +265,9 @@ label{display:block;font-size:13px;font-weight:600;margin:7px 0}
 </style>
 </head>
 <body>
-<canvas id="map"></canvas>
-<canvas id="battle"></canvas>
-<canvas id="village"></canvas>
-<div id="village-ui"><div id="vtl" class="vpar"></div><div id="vtr" class="vpar"></div><div id="vbanner"></div><div id="vhint" style="display:none"></div><div id="vbuild"></div>
-  <div class="vbar"><button onclick="Village.showPalette('tent')"><i>⛺</i>Çadır</button><button onclick="Village.showPalette('prod')"><i>⚒</i>Üretim</button><button onclick="Village.showPalette('farm')"><i>🌾</i>Tarım</button><button onclick="Village.showPalette('store')"><i>🪵</i>Depo</button><button onclick="Village.showPalette('def')"><i>🧱</i>Sur &amp; Kule</button><button onclick="UI.city(Village.sid,'army')"><i>👥</i>Asker</button></div></div>
-
-<div id="hud">
-  <div class="top">
-    <button class="pill" id="t-gold" onclick="UI.treasury()">💰</button>
-    <button class="pill" id="t-pop" onclick="UI.population()">👪</button>
-    <span class="pill" id="t-day">📅</span>
-    <span class="pill" id="t-pres">⭐</span>
-    <div class="speed">
-      <button class="spd" data-s="0" onclick="UI.setSpeed(0)">⏸</button>
-      <button class="spd" data-s="1" onclick="UI.setSpeed(1)">▶</button>
-      <button class="spd" data-s="3" onclick="UI.setSpeed(3)">⏩</button>
-    </div>
-  </div>
-  <div class="bottom">
-    <button class="bb" onclick="UI.cities()">🏰<small>Şehir</small></button>
-    <button class="bb" onclick="UI.armies()">⚔️<small>Ordu</small></button>
-    <button class="bb" onclick="UI.diplomacy()">🤝<small>Diplomasi</small></button>
-    <button class="bb" id="b-mail" onclick="UI.mail()">📜<small>Ulak</small><span class="badge" style="display:none"></span></button>
-    <button class="bb" onclick="UI.character()">👑<small>Kral</small></button>
-    <button class="bb" onclick="UI.journal()">📖<small>Günlük</small></button>
-    <button class="bb" onclick="UI.settings()">⚙️<small>Ayar</small></button>
-  </div>
-  <div id="rot">📱↻ Yatay çevirirsen daha rahat oynarsın</div>
-</div>
-
-<div id="card"></div>
-
-<div id="modal"><div class="sheet"><div class="sheet-head"><div class="sheet-title"></div><button class="x" onclick="UI.lockModal||UI.close()">✕</button></div><div class="sheet-body"></div></div></div>
-
-<div id="battle-ui">
-  <div id="bh"><div class="l bh-side"></div><div class="m"></div><div class="r bh-side en"></div></div>
-  <canvas id="mm" width="200" height="92"></canvas>
-  <div id="b-ratio"></div>
-  <div id="bgroups"></div>
-  <div id="bdeploy">
-    <div class="dep-t">⚑ Konuşlanma: birlik seç → bölgende sahaya dokun</div>
-    <div class="dep-amt">Adet <button data-n="10">10</button><button data-n="25">25</button><button data-n="50">50</button><button data-n="0" class="on">Hepsi</button></div>
-    <div class="dep-acts"><button data-d="auto">Otomatik diz</button><button data-d="undo">Geri al</button><button data-d="start" class="go">⚔ Savaşı Başlat</button></div>
-  </div>
-  <div id="bcmds">
-    <button data-c="advance"><i>↑</i>İleri</button>
-    <button data-c="attack"><i>⚔</i>Saldır</button>
-    <button data-c="defend"><i>⛨</i>Savun</button>
-    <button data-c="wait"><i>◎</i>Bekle</button>
-    <button data-c="retreat"><i>↶</i>Geri Çekil</button>
-    <button data-c="form"><i>⁂</i>Formasyon</button>
-    <button data-c="cry"><i>📣</i>Nida</button>
-  </div>
-</div>
 <div id="bover"></div>
 <canvas id="rts"></canvas>
-<div id="rts-ui"><div id="rtop"><div id="rres"></div><button onclick="RTS.speed=RTS.speed===1?2:RTS.speed===2?0:1;this.textContent=RTS.speed?('⏩'+RTS.speed+'x'):'⏸'">⏩1x</button><div id="rtime"></div><button onclick="if(confirm('Meydan oyunundan çıkılsın mı?'))RTS.quit()">✖</button></div>
+<div id="rts-ui"><div id="rtop"><div id="rres"></div><button onclick="RTS.speed=RTS.speed===1?2:RTS.speed===2?0:1;this.textContent=RTS.speed?('⏩'+RTS.speed+'x'):'⏸'">⏩1x</button><div id="rtime"></div><button onclick="if(confirm('Oyundan çıkılsın mı?'))RTS.quit()">✖</button></div>
 <div id="rside"><button id="r-box" onclick="RTS.cmd('box')" title="Kutu seçimi">▭</button><button onclick="RTS.idleVillager()" title="Boştaki köylü">👷</button><button onclick="RTS.allArmy()" title="Tüm ordu">⚔️</button><button onclick="RTS.focusHQ()" title="Merkez">🏰</button><button onclick="RTS.cam.z*=1.25;RTS.clampCam()">＋</button><button onclick="RTS.cam.z/=1.25;RTS.clampCam()">－</button></div>
 <div id="rpanel"></div><canvas id="rmm"></canvas></div>
 <div id="start"></div>
@@ -330,11 +276,8 @@ label{display:block;font-size:13px;font-weight:600;margin:7px 0}
 <script src="js/data.js"></script>
 <script src="js/hats.js"></script>
 <script src="js/town.js"></script>
-<script src="js/village.js"></script>
 <script src="js/util.js"></script>
-<script src="js/game.js"></script>
-<script src="js/map.js"></script>
-<script src="js/battle.js"></script>
+<script src="js/art.js"></script>
 <script src="js/rts.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>

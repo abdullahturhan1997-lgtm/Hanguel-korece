@@ -1,5 +1,5 @@
 /* ==========================================================
-   FETİH — Yardımcılar: projeksiyon, matematik, ses, konuşma
+   FETİH — Yardımcılar: matematik, ses, konuşma
    ========================================================== */
 'use strict';
 
@@ -19,34 +19,6 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 let _uid = 1;
 const uid = () => (Date.now() % 1e7) * 100 + (_uid++ % 100);
 
-/* ---------- Projeksiyon: Anadolu/Avrupa/Orta Doğu büyütülmüş mini dünya ---------- */
-const Proj = (() => {
-  const LON0 = -170, LON1 = 190, LAT0 = 80, LAT1 = -58, STEP = 0.25;
-  function table(from, to, center, sigma, amp) {
-    const n = Math.round(Math.abs(to - from) / STEP);
-    const cum = new Float32Array(n + 1);
-    let acc = 0;
-    for (let i = 0; i < n; i++) {
-      const v = from + (to - from) * (i + 0.5) / n;
-      acc += 1 + amp * Math.exp(-(((v - center) / sigma) ** 2));
-      cum[i + 1] = acc;
-    }
-    for (let i = 0; i <= n; i++) cum[i] /= acc;
-    return { cum, n, from, to };
-  }
-  const TX = table(LON0, LON1, 28, 30, 2.4);
-  const TY = table(LAT0, LAT1, 40, 16, 1.5);
-  function look(t, v) {
-    const f = clamp((v - t.from) / (t.to - t.from), 0, 1) * t.n;
-    const i = Math.min(t.n - 1, Math.floor(f));
-    return lerp(t.cum[i], t.cum[i + 1], f - i);
-  }
-  return {
-    p(lon, lat) { return [look(TX, lon) * MAP_W, look(TY, lat) * MAP_H]; }
-  };
-})();
-
-/* Yuvarlak, sevimli kıyı şeritleri için yumuşatılmış yol */
 function smoothPath(ctx, pts, closed = true) {
   const n = pts.length;
   if (n < 3) return;

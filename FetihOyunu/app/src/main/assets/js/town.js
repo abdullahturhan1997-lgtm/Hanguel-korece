@@ -116,26 +116,5 @@ const Town = {
         for (const [gx, gy] of [[-10, -4], [6, -12], [12, 2], [-4, 6]]) { x.beginPath(); x.moveTo(gx, gy); x.lineTo(gx - 2, gy - 4); x.moveTo(gx, gy); x.lineTo(gx + 2, gy - 5); x.stroke(); }
     }
     x.restore();
-  },
-
-  // Haritada kendi köyün/şehrin: binalarına göre ev ev çizilir
-  drawSettlementTown(x, s, sx, sy, k) {
-    const houses = [];
-    s.grid.forEach((b, i) => { if (b && b !== 'saray') houses.push([b, i]); });
-    const rel = Game.S.player.religion;
-    const maxN = s.big ? 18 : 12;
-    const list = houses.slice(0, maxN);
-    x.save();
-    x.fillStyle = 'rgba(60,40,20,0.18)'; x.beginPath(); x.ellipse(sx, sy + 6 * k, (14 + Math.sqrt(list.length) * 6) * k, (6 + Math.sqrt(list.length) * 2.5) * k, 0, 0, 7); x.fill();
-    // Grid düzenine göre konum (gerçek şehir planını küçültülmüş haliyle yansıtır)
-    const items = list.map(([b, i]) => ({ b, gx: i % GRID_W - 4, gy: Math.floor(i / GRID_W) - 3 })).sort((p, q) => p.gy - q.gy);
-    const sp = 7.5 * k;
-    let drewSaray = false;
-    for (const it of items) {
-      if (!drewSaray && it.gy >= 0) { this.draw(x, 'saray', sx, sy + 2 * k, 0.42 * k, 0, rel); drewSaray = true; }
-      this.draw(x, it.b, sx + it.gx * sp, sy + it.gy * sp * 0.75, 0.3 * k, 0.6, rel, it.gx + it.gy);
-    }
-    if (!drewSaray) this.draw(x, 'saray', sx, sy + 2 * k, 0.42 * k, 0, rel);
-    x.restore();
   }
 };

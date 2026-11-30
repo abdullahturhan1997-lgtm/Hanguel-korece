@@ -69,6 +69,7 @@ const RTS = {
     for (const p of this.players) Object.assign(p, { wood: o.start || 300, food: o.start || 300, gold: (o.start || 300) * 0.6, pop: 0, cap: 0, alive: true, aiT: rand(0, 2), wave: 18, attackT: 420 + rand(0, 120) });
     // Rengi benzer olanları ayır
     this.players.forEach((p, i) => { if (i && this.players.slice(0, i).some(q => this.colorDist(q.color, p.color) < 90)) p.color = ['#2f5d9e', '#2e8b57', '#6a4c93', '#d4ac0d', '#3d3d3d', '#16a085', '#a0522d'][i % 7]; });
+    Art.flagColor = this.players[0].color;
     this.genMap();
     document.getElementById('rts').classList.add('show');
     document.getElementById('rts-ui').classList.add('show');
@@ -375,7 +376,7 @@ const RTS = {
     if (!this.active) return;
     dt = Math.min(dt, 0.05) * this.speed;
     if (this.over || dt === 0) { this.hudT = (this.hudT || 0) - 0.02; if (this.hudT <= 0) { this.hud(); this.hudT = 0.5; } return; }
-    this.t += dt;
+    this.t += dt; Art.t = this.t;
     // Izgaralar
     this.ugrid = new Map();
     for (const u of this.units) { const k = this.gk(u.x, u.y, 128); let l = this.ugrid.get(k); if (!l) this.ugrid.set(k, l = []); l.push(u); }
@@ -813,7 +814,7 @@ const RTS = {
     for (let i = 0; i < 26000; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '90,60,30' : '255,250,235'},${rand(0.03, 0.08)})`; x.fillRect(rand(0, W), rand(0, H), rand(2, 5), rand(2, 5)); }
     x.strokeStyle = 'rgba(43,32,24,0.35)'; x.lineWidth = 1.2; x.lineCap = 'round';
     for (let i = 0; i < 2600; i++) { const px = rand(0, W), py = rand(0, H); x.beginPath(); x.moveTo(px, py); x.lineTo(px - 3, py - 7); x.moveTo(px, py); x.lineTo(px + 3, py - 8); x.stroke(); }
-    for (let i = 0; i < 30; i++) Battle.hill.call(Battle, x, rand(0, W), rand(0, H), rand(90, 200));
+    for (let i = 0; i < 30; i++) Art.hill(x, rand(0, W), rand(0, H), rand(90, 200));
     for (const w of this.waters) {
       x.fillStyle = 'rgba(150,180,190,0.85)'; x.strokeStyle = '#2b2018'; x.lineWidth = 2.4;
       x.beginPath(); x.ellipse(w.x, w.y, w.rx, w.ry, 0, 0, 7); x.fill(); x.stroke();
@@ -840,18 +841,18 @@ const RTS = {
     // Yıkıntılar, cesetler
     for (const r of this.ruins || []) if (inV(r.x, r.y)) { x.fillStyle = 'rgba(60,45,30,0.35)'; x.beginPath(); x.ellipse(r.x, r.y, r.w / 2, r.h / 2.5, 0, 0, 7); x.fill(); }
     for (const b of this.blds) if (b.alive && RBT[b.type].farm && inV(b.x, b.y)) this.drawBld(x, b);
-    if (detail) for (const cp of this.corpses) { if (inV(cp.x, cp.y)) Battle.drawCorpse(x, cp); }
+    if (detail) for (const cp of this.corpses) { if (inV(cp.x, cp.y)) Art.drawCorpse(x, cp); }
     else { x.fillStyle = 'rgba(43,32,24,0.45)'; x.beginPath(); for (const cp of this.corpses) if (inV(cp.x, cp.y)) { x.moveTo(cp.x + 5, cp.y); x.ellipse(cp.x, cp.y, 5, 1.8, 0, 0, 7); } x.fill(); }
     // Derinliğe göre nesneler
     const list = [];
     for (const r of this.res) {
       if (!inV(r.x, r.y)) continue;
-      if (r.kind === 'tree') { if (r.amount <= 0) { list.push({ y: r.y, d: () => { x.fillStyle = '#9b7a52'; x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.ellipse(r.x, r.y, 4, 2, 0, 0, 7); x.fill(); x.stroke(); } }); continue; } list.push({ y: r.y, d: () => r.pine ? Battle.pine(x, r.x, r.y, r.s) : Battle.tree(x, r.x, r.y, r.s * 0.8) }); }
+      if (r.kind === 'tree') { if (r.amount <= 0) { list.push({ y: r.y, d: () => { x.fillStyle = '#9b7a52'; x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.ellipse(r.x, r.y, 4, 2, 0, 0, 7); x.fill(); x.stroke(); } }); continue; } list.push({ y: r.y, d: () => r.pine ? Art.pine(x, r.x, r.y, r.s) : Art.tree(x, r.x, r.y, r.s * 0.8) }); }
       else if (r.kind === 'gold' && r.amount > 0) list.push({ y: r.y, d: () => this.drawGold(x, r) });
       else if (r.kind === 'fish' && r.amount > 0) this.drawFish(x, r);
     }
     for (const b of this.blds) if (b.alive && !RBT[b.type].farm && inV(b.x, b.y)) list.push({ y: b.y + b.h / 2, d: () => this.drawBld(x, b) });
-    Village.wallItems(x, this.walls.filter(w => inV((w.x1 + w.x2) / 2, (w.y1 + w.y2) / 2)), list);
+    Art.wallItems(x, this.walls.filter(w => inV((w.x1 + w.x2) / 2, (w.y1 + w.y2) / 2)), list);
     const selSet = new Set(this.sel);
     if (detail) for (const u of this.units) if (u.alive && inV(u.x, u.y)) list.push({ y: u.y, d: () => this.drawUnit(x, u, detail, selSet.has(u)) });
     list.sort((a, b) => a.y - b.y);
@@ -873,7 +874,7 @@ const RTS = {
     if (this.selB && this.selB.alive) { const b = this.selB; x.strokeStyle = '#fff'; x.lineWidth = 2.5 / c.z * k; x.setLineDash([6, 4]); x.strokeRect(b.x - b.w / 2 - 6, b.y - b.h / 2 - 6, b.w + 12, b.h + 12); x.setLineDash([]); if (b.rally) { x.strokeStyle = 'rgba(192,40,30,0.8)'; x.beginPath(); x.moveTo(b.x, b.y); x.lineTo(b.rally.x, b.rally.y); x.stroke(); x.fillStyle = '#c0281e'; x.beginPath(); x.moveTo(b.rally.x, b.rally.y); x.lineTo(b.rally.x, b.rally.y - 24); x.lineTo(b.rally.x + 14, b.rally.y - 18); x.lineTo(b.rally.x, b.rally.y - 12); x.fill(); } }
     // Hayalet bina / sur
     if (this.tool && RBT[this.tool] && this.ghost) { const [gx, gy] = this.ghost, B = RBT[this.tool], ok = this.canPlace(this.tool, gx, gy); x.globalAlpha = 0.55; this.drawBld(x, { type: this.tool, x: gx, y: gy, w: B.w, h: B.h, prog: 1, p: 0, hp: 1, maxhp: 1 }); x.globalAlpha = 1; x.strokeStyle = ok ? '#2e8b3a' : '#c0281e'; x.lineWidth = 2; x.strokeRect(gx - B.w / 2, gy - B.h / 2, B.w, B.h); }
-    if (this.wallDrag) { const d = this.wallDrag; x.globalAlpha = 0.6; Village.wallItems(x, [{ x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, lvl: RWALL[this.tool].lvl, hp: 1, maxhp: 1 }], null); x.globalAlpha = 1; }
+    if (this.wallDrag) { const d = this.wallDrag; x.globalAlpha = 0.6; Art.wallItems(x, [{ x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, lvl: RWALL[this.tool].lvl, hp: 1, maxhp: 1 }], null); x.globalAlpha = 1; }
     if (this.marker) { const m = this.marker; x.strokeStyle = m.red ? 'rgba(192,40,30,0.9)' : 'rgba(43,32,24,0.8)'; x.lineWidth = 2; x.beginPath(); x.arc(m.x, m.y, 10 + (1 - m.t) * 14, 0, 7); x.stroke(); }
     if (this.boxSel) { const [a, b2, cc, d] = this.boxSel; x.strokeStyle = '#fff'; x.lineWidth = 1.5 / c.z * k; x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(a, b2, cc - a, d - b2); x.strokeRect(a, b2, cc - a, d - b2); }
     // Kenar karartması
@@ -897,13 +898,13 @@ const RTS = {
     x.scale(FS, FS);
     if (u.machine) {
       const f = { id: u.id, type: u.type, dir: u.dir, atkT: u.atkT, color: u.color, hat: u.hat, team: 0 };
-      Battle.drawCrew.call(Battle, x, f, 0); x.save(); x.scale(1.9, 1.9); Battle.drawMachineShape(x, f); x.restore(); Battle.drawCrew.call(Battle, x, f, 1);
+      Art.drawCrew(x, f, 0); x.save(); x.scale(1.9, 1.9); Art.drawMachineShape(x, f); x.restore(); Art.drawCrew(x, f, 1);
     } else {
       if (u.acro) { const p = u.acro.t / u.acro.d; if (u.acro.k === 'jump') x.translate(0, -Math.sin(p * Math.PI) * 40); else x.scale(Math.cos(p * Math.PI * 2) || 0.05, 1); }
       if (u.st && u.st.k === 'duck') { x.translate(0, 10); x.scale(1, 0.72); }
       const f = u.type === 'koylu' ? Object.assign({}, u, { type: 'inf', tool: u.tool || null, armorTier: 0 }) : u;
       if (u.type === 'koylu' && u.carry.n > 3) { x.fillStyle = u.carry.kind === 'wood' ? '#b38d60' : u.carry.kind === 'gold' ? '#e8b923' : '#c9a877'; x.strokeStyle = INK; x.lineWidth = 1.2; x.fillRect(-10, -58, 14, 8); x.strokeRect(-10, -58, 14, 8); }
-      Battle.drawBody(x, f);
+      Art.drawBody(x, f);
     }
     x.restore();
     if ((sel || u.hp < u.maxhp) && u.hp > 0) { const w = u.machine ? 30 : 12, pct = u.hp / u.maxhp; x.fillStyle = 'rgba(43,32,24,0.5)'; x.fillRect(u.x - w / 2, u.y - (u.machine ? 50 : 36), w, 2.6); x.fillStyle = u.p === 0 ? '#5f8f3a' : this.enemyOf(0, u.p) ? '#b8382c' : '#2f6fa8'; x.fillRect(u.x - w / 2, u.y - (u.machine ? 50 : 36), w * pct, 2.6); }
@@ -958,16 +959,16 @@ const RTS = {
     const bx = b.x, by = b.y + b.h / 2;
     switch (b.type) {
       case 'merkez': Town.draw(x, 'saray', bx, by, 3.4, 0, 'islam'); break;
-      case 'ev': Village.drawTent(x, bx, by - 4, 54, 36); break;
-      case 'kisla': Town.draw(x, 'kisla', bx, by, 2.8); Village.drawTent(x, bx - 34, by - 6, 40, 26); break;
+      case 'ev': Art.drawTent(x, bx, by - 4, 54, 36); break;
+      case 'kisla': Town.draw(x, 'kisla', bx, by, 2.8); Art.drawTent(x, bx - 34, by - 6, 40, 26); break;
       case 'okcu': Town.draw(x, 'ev', bx - 20, by, 2.2); for (const tx of [26, 44]) { x.strokeStyle = INK; x.lineWidth = 1.4; x.fillStyle = '#efe2c4'; x.beginPath(); x.arc(bx + tx, by - 20, 8, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#c0281e'; x.beginPath(); x.arc(bx + tx, by - 20, 3, 0, 7); x.fill(); } break;
-      case 'ahir': x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); for (const [a, c] of [[[-50, -30], [50, -30]], [[50, -30], [50, 0]], [[50, 0], [-50, 0]], [[-50, 0], [-50, -30]]]) { x.moveTo(bx + a[0], by + a[1]); x.lineTo(bx + c[0], by + c[1]); x.moveTo(bx + a[0], by + a[1] - 6); x.lineTo(bx + c[0], by + c[1] - 6); } x.stroke(); Village.horse(x, bx - 18, by - 8, 1); Village.horse(x, bx + 16, by - 4, -1); Town.draw(x, 'ev', bx, by - 34, 1.6); break;
-      case 'tophane': Town.draw(x, 'demirci', bx, by, 2.6); x.save(); x.translate(bx + 30, by - 4); x.scale(1.2, 1.2); Battle.drawMachineShape(x, { type: 'cannon', dir: -1, atkT: 0, color: P.color }); x.restore(); break;
-      case 'oduncu': Town.draw(x, 'ev', bx - 12, by, 1.6); Village.drawProp(x, { type: 'logs', x: bx + 22, y: by - 4 }, true); break;
-      case 'madenci': Town.draw(x, 'ev', bx - 12, by, 1.6); Village.drawProp(x, { type: 'crates', x: bx + 22, y: by - 6 }, true); break;
+      case 'ahir': x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); for (const [a, c] of [[[-50, -30], [50, -30]], [[50, -30], [50, 0]], [[50, 0], [-50, 0]], [[-50, 0], [-50, -30]]]) { x.moveTo(bx + a[0], by + a[1]); x.lineTo(bx + c[0], by + c[1]); x.moveTo(bx + a[0], by + a[1] - 6); x.lineTo(bx + c[0], by + c[1] - 6); } x.stroke(); Art.horse(x, bx - 18, by - 8, 1); Art.horse(x, bx + 16, by - 4, -1); Town.draw(x, 'ev', bx, by - 34, 1.6); break;
+      case 'tophane': Town.draw(x, 'demirci', bx, by, 2.6); x.save(); x.translate(bx + 30, by - 4); x.scale(1.2, 1.2); Art.drawMachineShape(x, { type: 'cannon', dir: -1, atkT: 0, color: P.color }); x.restore(); break;
+      case 'oduncu': Town.draw(x, 'ev', bx - 12, by, 1.6); Art.drawProp(x, { type: 'logs', x: bx + 22, y: by - 4 }, true); break;
+      case 'madenci': Town.draw(x, 'ev', bx - 12, by, 1.6); Art.drawProp(x, { type: 'crates', x: bx + 22, y: by - 6 }, true); break;
       case 'iskele': x.fillStyle = '#c9a877'; x.strokeStyle = INK; x.lineWidth = 1.4; x.fillRect(bx - 40, by - 20, 80, 30); x.strokeRect(bx - 40, by - 20, 80, 30); for (let i = -36; i < 40; i += 8) { x.beginPath(); x.moveTo(bx + i, by - 20); x.lineTo(bx + i, by + 10); x.stroke(); } Town.draw(x, 'ev', bx, by - 20, 1.3); break;
-      case 'tarla': Village.drawField(x, b.x, b.y); break;
-      case 'kule': Village.drawTower(x, bx, by, false); break;
+      case 'tarla': Art.drawField(x, b.x, b.y); break;
+      case 'kule': Art.drawTower(x, bx, by, false); break;
     }
     // Sahip bayrağı
     if (b.type !== 'tarla') { const fx = bx + b.w / 2 - 6, fy = by - b.h - 10; x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(fx, fy + 30); x.lineTo(fx, fy); x.stroke(); x.fillStyle = P.color; x.beginPath(); x.moveTo(fx, fy); x.lineTo(fx + 16, fy + 4); x.lineTo(fx, fy + 10); x.closePath(); x.fill(); x.stroke(); }
@@ -1020,7 +1021,7 @@ const RTS = {
     } else h = '<small>Birime ya da binaya dokun. Çift dokunuş: ekrandaki aynı türü seç. ▭ ile kutu seçimi.</small>';
     el.innerHTML = `<button class="rp-min" onclick="RTS.panelMin=!RTS.panelMin;RTS.panel()">${this.panelMin ? '▴' : '▾'}</button>` + h;
     el.classList.toggle('min', !!this.panelMin);
-    el.querySelectorAll('canvas[data-u]').forEach(cv => { const x = cv.getContext('2d'); x.save(); x.translate(22, 40); x.scale(0.62, 0.62); const t = cv.dataset.u, P = this.players[0]; if (RUT[t].siege) { x.scale(0.8, 0.8); Battle.drawMachineShape(x, { type: t, dir: 1, atkT: 0, color: P.color }); } else Battle.drawBody(x, { id: 3, type: t === 'koylu' ? 'inf' : t, tool: t === 'koylu' ? 'balta' : null, dir: 1, ph: 0.6, atkT: 0, color: P.color, hat: P.hat, armorTier: 0, stuck: [] }); x.restore(); });
+    el.querySelectorAll('canvas[data-u]').forEach(cv => { const x = cv.getContext('2d'); x.save(); x.translate(22, 40); x.scale(0.62, 0.62); const t = cv.dataset.u, P = this.players[0]; if (RUT[t].siege) { x.scale(0.8, 0.8); Art.drawMachineShape(x, { type: t, dir: 1, atkT: 0, color: P.color }); } else Art.drawBody(x, { id: 3, type: t === 'koylu' ? 'inf' : t, tool: t === 'koylu' ? 'balta' : null, dir: 1, ph: 0.6, atkT: 0, color: P.color, hat: P.hat, armorTier: 0, stuck: [] }); x.restore(); });
     el.querySelectorAll('canvas[data-b]').forEach(cv => { const x = cv.getContext('2d'), t = cv.dataset.b, B = RBT[t], k = Math.min(40 / B.w, 30 / B.h) * 0.9; x.save(); x.translate(22, 20); x.scale(k, k); this.drawBld(x, { type: t, x: 0, y: 0, w: B.w, h: B.h, prog: 1, p: 0, hp: 1, maxhp: 1 }); x.restore(); });
   }
 };
