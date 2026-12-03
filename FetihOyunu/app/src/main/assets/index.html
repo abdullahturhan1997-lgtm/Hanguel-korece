@@ -267,7 +267,7 @@ label{display:block;font-size:13px;font-weight:600;margin:7px 0}
 <body>
 <div id="bover"></div>
 <canvas id="rts"></canvas>
-<div id="rts-ui"><div id="rtop"><div id="rres"></div><button onclick="RTS.speed=RTS.speed===1?2:RTS.speed===2?0:1;this.textContent=RTS.speed?('⏩'+RTS.speed+'x'):'⏸'">⏩1x</button><div id="rtime"></div><button onclick="if(confirm('Oyundan çıkılsın mı?'))RTS.quit()">✖</button></div>
+<div id="rts-ui"><div id="rtop"><div id="rres"></div><button onclick="RTS.speed=RTS.speed===1?2:RTS.speed===2?4:RTS.speed===4?0:1;this.textContent=RTS.speed?('⏩'+RTS.speed+'x'):'⏸'">⏩1x</button><div id="rtime"></div><button onclick="if(confirm('Oyundan çıkılsın mı?'))RTS.quit()">✖</button></div>
 <div id="rside"><button id="r-box" onclick="RTS.cmd('box')" title="Kutu seçimi">▭</button><button onclick="RTS.idleVillager()" title="Boştaki köylü">👷</button><button onclick="RTS.allArmy()" title="Tüm ordu">⚔️</button><button onclick="RTS.focusHQ()" title="Merkez">🏰</button><button onclick="RTS.cam.z*=1.25;RTS.clampCam()">＋</button><button onclick="RTS.cam.z/=1.25;RTS.clampCam()">－</button></div>
 <div id="rpanel"></div><canvas id="rmm"></canvas></div>
 <div id="start"></div>

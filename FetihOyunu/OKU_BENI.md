@@ -9,7 +9,7 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 
 ## Oyun
 - Başlangıçta 1–4 düşman, 0–3 müttefik, harita (Kıta Haritası ya da rastgele Orta/Büyük/Dev), keşif sisi ve başlangıç kaynağı seçilir.
-- **Kıta Haritası:** resimdeki dünya (9216×6144) oyun alanıdır. Deniz geçilmez; kıyılar, boğazlar ve delta sığ sudur, yürünerek (yavaş) geçilir.
+- **Kıta Haritası:** resimdeki dünya gerçek ölçekte oyun alanıdır (30720×20480). Uzaklaşınca resim ve üstünde kale/ordu işaretleri görünür; yaklaşınca zemin (çimen, orman, dağ, kıyı, nehir) maskeden çizilir ve adamların yürür. Deniz geçilmez; kıyılar, boğazlar ve delta sığ sudur, yürünerek (yavaş) geçilir.
   Askerler uzak hedefe kıyıları dolanarak gider (yol bulma). Ormanlar, dağ eteğindeki altın madenleri ve kıyıdaki balıklar resme göre yerleşir.
 - **Keşif sisi:** sadece gittiğin yerler açılır; keşfedilmemiş yer boş parşömendir, görüş dışında kalan yerde düşman askerleri görünmez.
   Merkezden basılan **Elçi** çok uzağı görür, "Keşfe çık" ile kendiliğinden gezer; düşman elçiye saldırmaz. Müttefiklerin gördüğünü sen de görürsün.

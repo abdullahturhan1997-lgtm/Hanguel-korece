@@ -7,6 +7,7 @@
    - Binlerce asker: nüfus evlerle 5000'e kadar çıkar
    ========================================================== */
 'use strict';
+const rand2 = (rnd, a, b) => a + rnd() * (b - a);
 
 const RUT = {
   koylu:    { name: 'Köylü', cost: { food: 50 }, hp: 50, dmg: 4, range: 14, cd: 1.2, speed: 64, t: 0.62, from: 'merkez' },
@@ -66,7 +67,7 @@ const RTS = {
   start(o) {
     this.kita = (o.size || 'kita') === 'kita';
     if (this.kita && !(this.kitaImg.complete && this.kitaImg.naturalWidth)) { toast('🗺 Harita yükleniyor…'); this.kitaImg.onload = () => { this.kitaImg.onload = null; this.start(o); }; return; }
-    const size = { kita: [9216, 6144], orta: [5200, 3600], buyuk: [7200, 5000], dev: [9600, 6600] }[o.size || 'kita'];
+    const size = { kita: [30720, 20480], orta: [5200, 3600], buyuk: [7200, 5000], dev: [9600, 6600] }[o.size || 'kita'];
     this.MW = size[0]; this.MH = size[1];
     this.fogOn = o.fog !== false;
     if (this.kita) this.loadTerrain();
@@ -95,7 +96,8 @@ const RTS = {
     this.initFog(); this.updFog();
     this.panel(); this.hud();
     toast('⚔️ Köylülerini seç; ağaç, altın ya da balığa dokun. Bina kurmak için alttaki İnşa menüsü.');
-    if (this.fogOn) setTimeout(() => toast('🗺 Sadece gittiğin yerler görünür. Merkezden 📜 Elçi basıp keşfe gönder.'), 2500);
+      setTimeout(() => toast(this.kita ? '🗺 İki parmakla uzaklaşıp bütün dünyayı gör; kendi bölgene yaklaşınca adamların yürür.' : '🗺 İki parmakla yakınlaş/uzaklaş.'), 2500);
+    if (this.fogOn) setTimeout(() => toast('🌫 Sadece gittiğin yerler görünür. Merkezden 📜 Elçi basıp keşfe gönder.'), 6000);
     SFX.horn();
   },
   colorDist(a, b) { const r = h => [0, 2, 4].map(i => parseInt(h.replace('#', '').slice(i, i + 2), 16)); const x = r(a), y = r(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); },
@@ -149,19 +151,28 @@ const RTS = {
       const M = KITA_MASK, T = new Uint8Array(M.w * M.h); let i = 0;
       for (let k = 0; k < M.rle.length; k += 3) { const v = +M.rle[k], n = parseInt(M.rle.substr(k + 1, 2), 36); T.fill(v, i, i + n); i += n; }
       this.T = T; this.TW = M.w; this.TH = M.h;
+      // Yol bulma için kaba ızgara (2x2 ince hücre): yarısından azı yürünürse geçilmez
+      const PW = M.w >> 1, PH = M.h >> 1, PT = new Uint8Array(PW * PH);
+      for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+        const cs = [T[2 * y * M.w + 2 * x], T[2 * y * M.w + 2 * x + 1], T[(2 * y + 1) * M.w + 2 * x], T[(2 * y + 1) * M.w + 2 * x + 1]];
+        const walk = cs.filter(v => v !== 4); PT[y * PW + x] = walk.length < 2 ? 4 : walk.filter(v => v >= 5).length >= 2 ? 5 : walk.find(v => v < 4) ?? 0;
+      }
+      this.PT = PT; this.PTW = PW; this.PTH = PH;
       // Ana kara bileşeni (her yere yürüyerek ulaşılabilen bölge)
-      const comp = new Int32Array(T.length).fill(-1); let best = -1, bestN = 0, id = 0;
-      for (let s0 = 0; s0 < T.length; s0++) {
-        if (T[s0] === 4 || comp[s0] >= 0) continue;
+      const comp = new Int32Array(PT.length).fill(-1); let best = -1, bestN = 0, id = 0;
+      for (let s0 = 0; s0 < PT.length; s0++) {
+        if (PT[s0] === 4 || comp[s0] >= 0) continue;
         const q = [s0]; comp[s0] = id; let n = 0;
-        while (q.length) { const c = q.pop(); n++; const cx = c % M.w, cy = (c / M.w) | 0;
-          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= M.w || ny >= M.h) continue; const j = ny * M.w + nx; if (T[j] !== 4 && comp[j] < 0) { comp[j] = id; q.push(j); } } }
+        while (q.length) { const c = q.pop(); n++; const cx = c % PW, cy = (c / PW) | 0;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= PW || ny >= PH) continue; const j = ny * PW + nx; if (PT[j] !== 4 && comp[j] < 0) { comp[j] = id; q.push(j); } } }
         if (n > bestN) { bestN = n; best = id; } id++;
       }
       this.comp = comp; this.mainComp = best;
     }
-    this.tc = this.MW / this.TW;
+    this.tc = this.MW / this.TW; this.ptc = this.MW / this.PTW;
+    this.chunks = new Map(); this.frame = 0;
   },
+  pterr(x, y) { const cx = (x / this.ptc) | 0, cy = (y / this.ptc) | 0; return cx < 0 || cy < 0 || cx >= this.PTW || cy >= this.PTH ? 4 : this.PT[cy * this.PTW + cx]; },
   terr(x, y) { const cx = (x / this.tc) | 0, cy = (y / this.tc) | 0; return cx < 0 || cy < 0 || cx >= this.TW || cy >= this.TH ? 4 : this.T[cy * this.TW + cx]; },
   wet(x, y, m = 0) {
     if (!this.kita) return this.inWater(x, y, m);
@@ -173,13 +184,15 @@ const RTS = {
     const TW = this.TW, TH = this.TH, T = this.T, tc = this.tc, n = this.players.length;
     this.waters = [];
     const at = (cx, cy) => cx < 0 || cy < 0 || cx >= TW || cy >= TH ? 4 : T[cy * TW + cx];
-    // Üs adayları: çevresi geniş kara olan, ana karadaki düzlükler
+    // Üs adayları: çevresi geniş kara olan, ana karadaki düzlükler (kaba ızgara)
+    const PW = this.PTW, PH = this.PTH, PT = this.PT, ptc = this.ptc;
+    const pat = (cx, cy) => cx < 0 || cy < 0 || cx >= PW || cy >= PH ? 4 : PT[cy * PW + cx];
     const cand = [];
-    for (let cy = 14; cy < TH - 14; cy += 3) for (let cx = 14; cx < TW - 14; cx += 3) {
-      const c0 = T[cy * TW + cx]; if (c0 >= 2 || this.comp[cy * TW + cx] !== this.mainComp) continue;
+    for (let cy = 10; cy < PH - 10; cy += 2) for (let cx = 10; cx < PW - 10; cx += 2) {
+      const c0 = PT[cy * PW + cx]; if (c0 === 2 || c0 >= 4 || this.comp[cy * PW + cx] !== this.mainComp) continue;
       let ok = true;
-      for (let a = 0; a < 16 && ok; a++) for (const r of [5, 9, 12]) { const v = at(cx + Math.round(Math.cos(a / 16 * 6.283) * r), cy + Math.round(Math.sin(a / 16 * 6.283) * r)); if (v >= 4) { ok = false; break; } }
-      if (ok) cand.push([(cx + 0.5) * tc, (cy + 0.5) * tc]);
+      for (let a = 0; a < 16 && ok; a++) for (const r of [2, 4, 6]) { const v = pat(cx + Math.round(Math.cos(a / 16 * 6.283) * r), cy + Math.round(Math.sin(a / 16 * 6.283) * r)); if (v >= 4) { ok = false; break; } }
+      if (ok) cand.push([(cx + 0.5) * ptc, (cy + 0.5) * ptc]);
     }
     const chosen = [pick(cand)];
     while (chosen.length < n) { let b = null, bd = -1; for (const c of cand) { const d = Math.min(...chosen.map(q => Math.hypot(q[0] - c[0], q[1] - c[1]))); if (d > bd) { bd = d; b = c; } } chosen.push(b); }
@@ -209,14 +222,14 @@ const RTS = {
     const golds = [], fishes = [];
     for (let cy = 0; cy < TH; cy++) for (let cx = 0; cx < TW; cx++) {
       const v = T[cy * TW + cx], x = (cx + Math.random()) * tc, y = (cy + Math.random()) * tc;
-      if (v === 1 && Math.random() < 0.2) this.addRes('tree', x, y, 400, rand(11, 18));
-      else if (v === 0 && Math.random() < 0.006) this.addRes('tree', x, y, 400, rand(11, 18));
+      if (v === 1) { if (Math.random() < 0.85) this.addRes('tree', x, y, 400, rand(11, 18)); }
+      else if (v === 0 && Math.random() < 0.025) this.addRes('tree', x, y, 400, rand(11, 18));
       else if (v === 2 && Math.random() < 0.05 && (near(cx, cy, 0, 1) || near(cx, cy, 3, 1))) golds.push([x, y]);
       else if (v >= 4 && Math.random() < 0.08 && nearLand(cx, cy, 2)) fishes.push([x, y]);
     }
     const spaced = (list, sp, max) => { const out = []; for (const c of list.sort(() => Math.random() - 0.5)) { if (out.length >= max) break; if (out.every(o => Math.hypot(o[0] - c[0], o[1] - c[1]) > sp)) out.push(c); } return out; };
-    for (const [x, y] of spaced(golds, 420, 70)) this.addRes('gold', x, y, 15000);
-    for (const [x, y] of spaced(fishes, 240, 260)) this.addRes('fish', x, y, 5000);
+    for (const [x, y] of spaced(golds, 900, 240)) this.addRes('gold', x, y, 15000);
+    for (const [x, y] of spaced(fishes, 450, 700)) this.addRes('fish', x, y, 5000);
     this.res = this.res.filter(r => r.kind === 'fish' ? this.terr(r.x, r.y) >= 4 : !this.wet(r.x, r.y, 14) && !this.players.some(p => Math.hypot(r.x - p.base[0], r.y - p.base[1]) < 230));
     this.rebuildResGrid();
   },
@@ -229,13 +242,13 @@ const RTS = {
 
   /* ---------- Yol bulma (kıta haritası) ---------- */
   losClear(x0, y0, x1, y1) {
-    const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / (this.tc * 0.5));
-    for (let i = 1; i <= n; i++) if (this.terr(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) === 4) return false;
+    const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / (this.ptc * 0.5));
+    for (let i = 1; i <= n; i++) if (this.pterr(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) === 4) return false;
     return true;
   },
   findPath(x0, y0, x1, y1) {
     if (!this.kita || this.losClear(x0, y0, x1, y1)) return [];
-    const TW = this.TW, TH = this.TH, T = this.T, tc = this.tc;
+    const TW = this.PTW, TH = this.PTH, T = this.PT, tc = this.ptc;
     const cell = (x, y) => clamp((y / tc) | 0, 0, TH - 1) * TW + clamp((x / tc) | 0, 0, TW - 1);
     const fixC = c => { if (T[c] !== 4) return c; const cx = c % TW, cy = (c / TW) | 0; for (let r = 1; r < 30; r++) for (let i = -r; i <= r; i++) for (const [a, b] of [[i, -r], [i, r], [-r, i], [r, i]]) { const nx = cx + a, ny = cy + b; if (nx >= 0 && ny >= 0 && nx < TW && ny < TH && T[ny * TW + nx] !== 4) return ny * TW + nx; } return c; };
     const s0 = fixC(cell(x0, y0)), g = fixC(cell(x1, y1));
@@ -622,7 +635,7 @@ const RTS = {
     const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy);
     if (d < 3) { u.blk = 0; return true; }
     let st = Math.min(d, (sp || u.speed) * dt);
-    if (this.kita && this.terr(u.x, u.y) === 5) st *= 0.6;
+    if (this.kita && this.terr(u.x, u.y) >= 5) st *= 0.6;
     let nx = u.x + dx / d * st, ny = u.y + dy / d * st;
     if (this.blocked(u, nx, ny)) {
       // Engelin etrafından kay
@@ -727,7 +740,7 @@ const RTS = {
     for (let k = 0; k < 160; k++) {
       const c = (Math.random() * fw * fh) | 0; if (this.explored[c]) continue;
       const px = (c % fw + 0.5) * FC, py = (((c / fw) | 0) + 0.5) * FC;
-      if (this.kita && (this.terr(px, py) === 4 || this.comp[((py / this.tc) | 0) * this.TW + ((px / this.tc) | 0)] !== this.mainComp)) continue;
+      if (this.kita && (this.terr(px, py) === 4 || this.comp[((py / this.ptc) | 0) * this.PTW + ((px / this.ptc) | 0)] !== this.mainComp)) continue;
       if (!this.kita && this.inWater(px, py)) continue;
       const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = [px, py]; }
     }
@@ -1091,7 +1104,7 @@ const RTS = {
       // Yakın bakışta resmin bulanıklığını örten parşömen dokusu
       const t = document.createElement('canvas'); t.width = t.height = 128; const tx = t.getContext('2d');
       for (let i = 0; i < 900; i++) { tx.fillStyle = `rgba(${Math.random() < 0.5 ? '60,40,20' : '255,248,230'},${rand(0.04, 0.1)})`; tx.fillRect(rand(0, 128), rand(0, 128), rand(1, 3), rand(1, 3)); }
-      this.grain = this.ctx.createPattern(t, 'repeat');
+      this.grain = null;
       return;
     }
     this.grain = null;
@@ -1125,11 +1138,13 @@ const RTS = {
     x.drawImage(this.ground, 0, 0, this.MW, this.MH);
     const vx0 = c.x - W / c.z / 2 - 80, vx1 = c.x + W / c.z / 2 + 80, vy0 = c.y - H / c.z / 2 - 80, vy1 = c.y + H / c.z / 2 + 120;
     const inV0 = (px, py) => px > vx0 && px < vx1 && py > vy0 && py < vy1;
-    if (this.grain && c.z / k > 0.35) { x.fillStyle = this.grain; x.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0); }
+    const zf = c.z / k, over = this.kita && zf < 0.2;
+    if (this.kita && zf > 0.15) this.drawChunks(x, vx0, vy0, vx1, vy1, clamp((zf - 0.15) / 0.08, 0, 1));
     let nVis = 0; for (const u of this.units) if (u.alive && inV0(u.x, u.y) && this.seenU(u)) nVis++;
     const inV = inV0;
     const detail = c.z / k > 0.5 && nVis < 450;
     x.lineCap = 'round'; x.lineJoin = 'round';
+    if (over) this.drawOverview(x, inV0, k / c.z); else {
     // Yıkıntılar, cesetler
     for (const r of this.ruins || []) if (inV(r.x, r.y)) { x.fillStyle = 'rgba(60,45,30,0.35)'; x.beginPath(); x.ellipse(r.x, r.y, r.w / 2, r.h / 2.5, 0, 0, 7); x.fill(); }
     for (const b of this.blds) if (b.alive && RBT[b.type].farm && inV(b.x, b.y) && this.seenB(b)) this.drawBld(x, b);
@@ -1137,7 +1152,7 @@ const RTS = {
     else { x.fillStyle = 'rgba(43,32,24,0.45)'; x.beginPath(); for (const cp of this.corpses) if (inV(cp.x, cp.y)) { x.moveTo(cp.x + 5, cp.y); x.ellipse(cp.x, cp.y, 5, 1.8, 0, 0, 7); } x.fill(); }
     // Derinliğe göre nesneler
     const list = [];
-    for (const r of this.res) {
+    for (const r of this.kita ? this.resIn(vx0, vy0, vx1, vy1) : this.res) {
       if (!inV(r.x, r.y)) continue;
       if (r.kind === 'tree') { if (r.amount <= 0) { list.push({ y: r.y, d: () => { x.fillStyle = '#9b7a52'; x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.ellipse(r.x, r.y, 4, 2, 0, 0, 7); x.fill(); x.stroke(); } }); continue; } list.push({ y: r.y, d: () => r.pine ? Art.pine(x, r.x, r.y, r.s) : Art.tree(x, r.x, r.y, r.s * 0.8) }); }
       else if (r.kind === 'gold' && r.amount > 0) list.push({ y: r.y, d: () => this.drawGold(x, r) });
@@ -1161,6 +1176,7 @@ const RTS = {
     for (const f of this.fx) {
       if (f.smoke) { x.fillStyle = `rgba(120,110,100,${0.4 * f.life})`; x.beginPath(); x.arc(f.x, f.y - (1.2 - f.life) * 40, 16 + (1.2 - f.life) * 20, 0, 7); x.fill(); }
       else { x.globalAlpha = clamp(f.life, 0, 1); x.font = 'bold 13px Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#2b2018'; x.fillText(f.text, f.x, f.y); x.globalAlpha = 1; }
+    }
     }
     // Sis: keşfedilmemiş yer boş parşömen, görüş dışı yer karanlık
     if (this.fogOn) { x.imageSmoothingEnabled = true; x.drawImage(this.fogCv, 0, 0, this.fw * FC, this.fh * FC); }
@@ -1229,6 +1245,112 @@ const RTS = {
       for (const u of l) { const hy = u.y - (u.type === 'cav' ? 24 : 18); x.moveTo(u.x + 4, hy); x.arc(u.x, hy, 4, 0, 7); }
       x.fill(); x.stroke();
     }
+  },
+  resIn(x0, y0, x1, y1) {
+    const out = [], C = 160;
+    for (let gx = Math.max(0, (x0 / C) | 0); gx <= (x1 / C) | 0; gx++) for (let gy = Math.max(0, (y0 / C) | 0); gy <= (y1 / C) | 0; gy++) { const l = this.rgrid.get(gx * 10000 + gy); if (l) for (const r of l) out.push(r); }
+    return out;
+  },
+  // Uzaktan bakış: haritanın resmi üstünde kaleler ve ordular işaret olarak
+  drawOverview(x, inV, s) {
+    for (const b of this.blds) {
+      if (!b.alive || !inV(b.x, b.y) || !this.seenB(b) || RBT[b.type].farm) continue;
+      const big = b.type === 'merkez', r = (big ? 9 : 4) * s;
+      x.fillStyle = this.players[b.p].color; x.strokeStyle = INK; x.lineWidth = 1.4 * s;
+      if (big) {
+        x.fillStyle = '#efe2c4'; x.fillRect(b.x - r, b.y - r, 2 * r, 1.6 * r); x.strokeRect(b.x - r, b.y - r, 2 * r, 1.6 * r);
+        for (const tx of [-r, r * 0.6]) { x.fillRect(b.x + tx - 0.2 * r, b.y - 1.5 * r, 0.6 * r, 0.6 * r); x.strokeRect(b.x + tx - 0.2 * r, b.y - 1.5 * r, 0.6 * r, 0.6 * r); }
+        x.beginPath(); x.moveTo(b.x, b.y - r); x.lineTo(b.x, b.y - 2.6 * r); x.stroke();
+        x.fillStyle = this.players[b.p].color; x.beginPath(); x.moveTo(b.x, b.y - 2.6 * r); x.lineTo(b.x + 1.3 * r, b.y - 2.3 * r); x.lineTo(b.x, b.y - 2 * r); x.fill(); x.stroke();
+      } else { x.fillRect(b.x - r, b.y - r, 2 * r, 2 * r); x.strokeRect(b.x - r, b.y - r, 2 * r, 2 * r); }
+    }
+    // Askerleri yakınlığa göre öbekle: her öbek bir yuvarlak, içinde sayı
+    const G = 36 * s, groups = new Map();
+    for (const u of this.units) {
+      if (!u.alive || !inV(u.x, u.y) || !this.seenU(u)) continue;
+      const key = (((u.x / G) | 0) * 100000 + ((u.y / G) | 0)) * 8 + u.p;
+      let g = groups.get(key); if (!g) groups.set(key, g = { n: 0, x: 0, y: 0, p: u.p, sel: false });
+      g.n++; g.x += u.x; g.y += u.y; if (this.sel.includes(u)) g.sel = true;
+    }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `bold ${9 * s}px Georgia, serif`;
+    for (const g of groups.values()) {
+      const gx = g.x / g.n, gy = g.y / g.n, r = (3 + Math.sqrt(g.n) * 0.9) * s;
+      x.fillStyle = this.players[g.p].color; x.strokeStyle = g.sel ? '#fff' : INK; x.lineWidth = (g.sel ? 2.4 : 1.3) * s;
+      x.beginPath(); x.arc(gx, gy, r, 0, 7); x.fill(); x.stroke();
+      if (g.n >= 5) { x.fillStyle = '#fff'; x.fillText(g.n, gx, gy + 0.5 * s); }
+    }
+  },
+  /* ---------- Yakın bakış: haritadan üretilen gerçek ölçekli zemin ---------- */
+  drawChunks(x, x0, y0, x1, y1, alpha) {
+    const CS = 1024; this.frame++; this.chunkBudget = 3;
+    const i0 = Math.max(0, (x0 / CS) | 0), i1 = Math.min(Math.ceil(this.MW / CS) - 1, (x1 / CS) | 0), j0 = Math.max(0, (y0 / CS) | 0), j1 = Math.min(Math.ceil(this.MH / CS) - 1, (y1 / CS) | 0);
+    x.globalAlpha = alpha;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const key = i * 1000 + j; let c = this.chunks.get(key);
+      if (!c && this.chunkBudget-- > 0) { c = { cv: this.genChunk(i * CS, j * CS, CS) }; this.chunks.set(key, c); }
+      if (!c) continue;
+      c.t = this.frame; x.drawImage(c.cv, i * CS, j * CS, CS + 1, CS + 1);
+    }
+    x.globalAlpha = 1;
+    if (this.chunks.size > 26) { const old = [...this.chunks.entries()].sort((a, b) => a[1].t - b[1].t).slice(0, this.chunks.size - 26); for (const [k2] of old) this.chunks.delete(k2); }
+  },
+  genChunk(X, Y, CS) {
+    const RES = 512, k = RES / CS, tc = this.tc, TW = this.TW, TH = this.TH, T = this.T;
+    const at = (cx, cy) => cx < 0 || cy < 0 || cx >= TW || cy >= TH ? 4 : T[cy * TW + cx];
+    const cv = document.createElement('canvas'); cv.width = cv.height = RES; const x = cv.getContext('2d');
+    // 1) Resmin tonu, 2) arazi renk alanı (yumuşak geçişli)
+    const isc = this.kitaImg.naturalWidth / this.MW;
+    x.drawImage(this.kitaImg, X * isc, Y * isc, CS * isc, CS * isc, 0, 0, RES, RES);
+    const cx0 = Math.floor(X / tc) - 1, cy0 = Math.floor(Y / tc) - 1, n = Math.ceil(CS / tc) + 3;
+    const m = document.createElement('canvas'); m.width = m.height = n; const mx = m.getContext('2d'), id = mx.createImageData(n, n);
+    const PAL = [[176, 178, 104], [104, 132, 72], [150, 132, 108], [226, 196, 136], [78, 122, 152], [122, 168, 180], [96, 150, 178]];
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const v = at(cx0 + a, cy0 + b), c = PAL[v], j = (((cx0 + a) * 73856093 ^ (cy0 + b) * 19349663) >>> 0) % 17 - 8, o = (b * n + a) * 4; id.data[o] = c[0] + j; id.data[o + 1] = c[1] + j; id.data[o + 2] = c[2] + j * 0.6; id.data[o + 3] = 255; }
+    mx.putImageData(id, 0, 0);
+    x.imageSmoothingEnabled = true; x.globalAlpha = 0.78;
+    x.drawImage(m, 0, 0, n, n, (cx0 * tc - X) * k, (cy0 * tc - Y) * k, n * tc * k, n * tc * k);
+    x.globalAlpha = 1;
+    x.save(); x.scale(k, k); x.translate(-X, -Y); x.lineCap = 'round'; x.lineJoin = 'round';
+    // 3) Kıyı ve nehirler: mürekkep kenarlı su
+    const M = 2, ca = Math.floor(X / tc) - M, cb = Math.floor(Y / tc) - M, ce = Math.ceil((X + CS) / tc) + M, cf = Math.ceil((Y + CS) / tc) + M;
+    const circles = (test, r, col) => { x.fillStyle = col; x.beginPath(); for (let cy = cb; cy <= cf; cy++) for (let cx = ca; cx <= ce; cx++) if (test(at(cx, cy))) { const px = (cx + 0.5) * tc, py = (cy + 0.5) * tc; x.moveTo(px + r, py); x.arc(px, py, r, 0, 7); } x.fill(); };
+    circles(v => v === 4 || v === 5, tc * 0.8 + 4, 'rgba(43,32,24,0.85)');
+    circles(v => v === 4 || v === 5, tc * 0.8, '#86b4bd');
+    circles(v => v === 4, tc * 0.78, '#5d8eaa');
+    circles(v => v === 6, tc * 0.55 + 3, 'rgba(43,32,24,0.8)');
+    circles(v => v === 6, tc * 0.55, '#7fb0c4');
+    circles(v => v >= 4, 0.01, 'rgba(0,0,0,0)');
+    // 4) Doku: çimen öbekleri, kum tepeleri, dalgalar, dağ zirveleri (hücreye bağlı sabit rastgelelik)
+    const peaks = [];
+    for (let cy = cb - 3; cy <= cf + 4; cy++) for (let cx = ca; cx <= ce; cx++) {
+      const v = at(cx, cy), rnd = seeded((cx * 73856093) ^ (cy * 19349663) ^ 0x5bd1e995), px = cx * tc, py = cy * tc;
+      if (v === 2) { if (rnd() < 0.16) { const inner = at(cx - 1, cy) === 2 && at(cx + 1, cy) === 2 && at(cx, cy - 1) === 2 && at(cx, cy + 1) === 2; peaks.push([px + rnd() * tc, py + rnd() * tc, (inner ? rand2(rnd, 70, 130) : rand2(rnd, 40, 75)), inner && rnd() < 0.7]); }
+        else if (cy >= cb && cy <= cf) { x.strokeStyle = 'rgba(70,50,30,0.4)'; x.lineWidth = 1.3; x.beginPath(); for (let t = 0; t < 3; t++) { const gx = px + rnd() * tc, gy = py + rnd() * tc; x.moveTo(gx - 5, gy); x.lineTo(gx, gy - 5); x.lineTo(gx + 6, gy); } x.stroke(); }
+        continue; }
+      if (cy < cb || cy > cf) continue;
+      if (v === 0 || v === 1) {
+        x.strokeStyle = v === 1 ? 'rgba(40,62,24,0.5)' : 'rgba(70,86,34,0.45)'; x.lineWidth = 1.6; x.beginPath();
+        for (let t = 0; t < (v === 1 ? 4 : 3); t++) { const gx = px + rnd() * tc, gy = py + rnd() * tc; x.moveTo(gx, gy); x.lineTo(gx - 3, gy - 7); x.moveTo(gx, gy); x.lineTo(gx + 1, gy - 8); x.moveTo(gx, gy); x.lineTo(gx + 4, gy - 6); }
+        x.stroke();
+        if (rnd() < 0.15) { x.fillStyle = 'rgba(60,45,30,0.18)'; x.beginPath(); x.ellipse(px + rnd() * tc, py + rnd() * tc, 6 + rnd() * 8, 3 + rnd() * 3, 0, 0, 7); x.fill(); }
+      } else if (v === 3) {
+        if (rnd() < 0.45) { const gx = px + rnd() * tc, gy = py + rnd() * tc, w = 20 + rnd() * 40; x.strokeStyle = 'rgba(130,90,40,0.45)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(gx - w, gy); x.quadraticCurveTo(gx, gy - w * 0.35, gx + w, gy); x.stroke(); }
+        if (rnd() < 0.3) { x.fillStyle = 'rgba(120,90,50,0.25)'; x.fillRect(px + rnd() * tc, py + rnd() * tc, 2, 2); }
+      } else if (v >= 4 && rnd() < 0.3) {
+        const gx = px + rnd() * tc, gy = py + rnd() * tc; x.strokeStyle = 'rgba(255,255,255,0.45)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(gx - 9, gy); x.quadraticCurveTo(gx - 4, gy - 4, gx, gy); x.quadraticCurveTo(gx + 4, gy + 4, gx + 9, gy); x.stroke();
+      }
+    }
+    peaks.sort((a, b) => a[1] - b[1]);
+    for (const [px, py, h, snow] of peaks) {
+      const w = h * 1.35;
+      x.fillStyle = '#aa977a'; x.strokeStyle = INK; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(px - w / 2, py); x.lineTo(px - w * 0.08, py - h); x.lineTo(px + w / 2, py); x.closePath(); x.fill();
+      x.fillStyle = 'rgba(60,40,24,0.32)'; x.beginPath(); x.moveTo(px - w * 0.08, py - h); x.lineTo(px + w / 2, py); x.lineTo(px + w * 0.05, py); x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(43,32,24,0.45)'; x.lineWidth = 1.1; x.beginPath(); for (let t = 0.2; t < 0.95; t += 0.15) { const ax = px - w * 0.08 + (w * 0.58) * t, ay = py - h + h * t; x.moveTo(ax, ay); x.lineTo(ax - w * 0.12, ay + h * 0.12); } x.stroke();
+      if (snow) { x.fillStyle = '#f4f0e6'; x.beginPath(); x.moveTo(px - w * 0.08, py - h); x.lineTo(px - w * 0.2, py - h * 0.7); x.lineTo(px - w * 0.1, py - h * 0.76); x.lineTo(px, py - h * 0.68); x.lineTo(px + w * 0.1, py - h * 0.72); x.closePath(); x.fill(); }
+      x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.moveTo(px - w / 2, py); x.lineTo(px - w * 0.08, py - h); x.lineTo(px + w / 2, py); x.stroke();
+    }
+    x.restore();
+    return cv;
   },
   drawCaravan(x, u) {
     const d = u.dir || 1, bob = Math.sin(u.ph) * 2;
