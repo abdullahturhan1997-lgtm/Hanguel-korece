@@ -18,7 +18,7 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
   Askerleri seçip kendi gemine dokun: binerler (gemi uzaktaysa yanaşır). Gemiyi seçip karaya dokun: kıyıya gider, askerleri indirir; ya da "⚓ Karaya çık".
   Gemideki okçular ok atar. Gemiyi düşman gemisine sür: yanaşınca yakın dövüşçüler karşı gemiye atlayıp savaşır; gemide sahibinden kimse kalmazsa gemi ele geçer. Batan gemideki herkes boğulur.
   Yapay zekâ da tersane kurar, mürettebatlı kadırgalarla deniz savaşına girer.
-- **Keşif sisi:** sadece gittiğin yerler açılır; keşfedilmemiş yer boş parşömendir, görüş dışında kalan yerde düşman askerleri görünmez.
+- **Keşif sisi:** haritanın şekli (kıyılar, dağlar, ormanlar, nehirler) baştan her yerde görünür; düşman binaları ve toprakları ancak keşfedilince, düşman askerleri sadece görüş alanında görünür.
   Merkezden basılan **Elçi** çok uzağı görür, "Keşfe çık" ile kendiliğinden gezer; düşman elçiye saldırmaz. Müttefiklerin gördüğünü sen de görürsün.
 - **Göç:** merkez seçilip "Göç et" ile haritada yeni yer gösterilir; merkez kervana dönüşür, oraya gidip yeniden kurulur.
 - **Seçim:** birime dokun = onu seç. Parmağını basılı tut ve sürükle = kutu seçimi. ▭ düğmesini bir elinle basılı tutarken öbür elinle kutu çiz ya da askerlere tek tek dokunup seçime ekle/çıkar (kısa basış kutu modunu açar/kapar). Çift dokunuş ekrandaki aynı türü seçer.

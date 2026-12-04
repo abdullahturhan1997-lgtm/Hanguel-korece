@@ -103,7 +103,7 @@ const RTS = {
     this.panel(); this.hud();
     toast('⚔️ Köylülerini seç; ağaç, altın ya da balığa dokun. Bina kurmak için alttaki İnşa menüsü.');
       setTimeout(() => toast(this.kita ? '🗺 İki parmakla uzaklaşıp bütün dünyayı gör; kendi bölgene yaklaşınca adamların yürür.' : '🗺 İki parmakla yakınlaş/uzaklaş.'), 2500);
-    if (this.fogOn) setTimeout(() => toast('🌫 Sadece gittiğin yerler görünür. Merkezden 📜 Elçi basıp keşfe gönder.'), 6000);
+    if (this.fogOn) setTimeout(() => toast('🌫 Harita her yerde görünür ama düşmanı sadece askerlerinin gördüğü yerde görürsün. Merkezden 📜 Elçi basıp keşfe gönder.'), 6000);
     SFX.horn();
   },
   colorDist(a, b) { const r = h => [0, 2, 4].map(i => parseInt(h.replace('#', '').slice(i, i + 2), 16)); const x = r(a), y = r(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); },
@@ -1460,7 +1460,7 @@ const RTS = {
     if (!this.terrCv) { this.terrCv = document.createElement('canvas'); this.terrCv.width = gw; this.terrCv.height = gh; this.terrOwn = new Int16Array(gw * gh); this.terrD = new Float32Array(gw * gh); this.terrImg = this.terrCv.getContext('2d').createImageData(gw, gh); }
     const own = this.terrOwn.fill(-1), D = this.terrD.fill(1e9);
     for (const b of this.blds) {
-      if (!b.alive || (b.prog < 1 && b.type !== 'merkez')) continue;
+      if (!b.alive || (b.prog < 1 && b.type !== 'merkez') || !this.seenB(b)) continue;
       const R = b.type === 'merkez' ? 2000 : b.type === 'kule' ? 1100 : 760, r = Math.ceil(R / TG), gx = (b.x / TG) | 0, gy = (b.y / TG) | 0;
       for (let j = Math.max(0, gy - r); j <= Math.min(gh - 1, gy + r); j++) for (let i = Math.max(0, gx - r); i <= Math.min(gw - 1, gx + r); i++) {
         const d = Math.hypot((i + 0.5) * TG - b.x, (j + 0.5) * TG - b.y); if (d > R) continue;
@@ -1561,7 +1561,7 @@ const RTS = {
     }
     }
     // Sis: keşfedilmemiş yer boş parşömen, görüş dışı yer karanlık
-    if (this.fogOn) { x.imageSmoothingEnabled = true; x.drawImage(this.fogCv, 0, 0, this.fw * FC, this.fh * FC); }
+    // Haritanın şekli her yerde görünür; keşfedilmemiş yerde sadece düşman askerleri ve binaları gizlidir
     if (this.kita && zf < 0.24) this.drawNames(x, clamp((0.24 - zf) / 0.06, 0, 1));
     // Seçili bina
     if (this.selB && this.selB.alive) { const b = this.selB; x.strokeStyle = '#fff'; x.lineWidth = 2.5 / c.z * k; x.setLineDash([6, 4]); x.strokeRect(b.x - b.w / 2 - 6, b.y - b.h / 2 - 6, b.w + 12, b.h + 12); x.setLineDash([]); if (b.rally) { x.strokeStyle = 'rgba(192,40,30,0.8)'; x.beginPath(); x.moveTo(b.x, b.y); x.lineTo(b.rally.x, b.rally.y); x.stroke(); x.fillStyle = '#c0281e'; x.beginPath(); x.moveTo(b.rally.x, b.rally.y); x.lineTo(b.rally.x, b.rally.y - 24); x.lineTo(b.rally.x + 14, b.rally.y - 18); x.lineTo(b.rally.x, b.rally.y - 12); x.fill(); } }
@@ -1818,7 +1818,6 @@ const RTS = {
     x.fillStyle = '#e8b923'; for (const r of this.res) if (r.kind === 'gold' && r.amount > 0) x.fillRect(r.x * sx - 1.5, r.y * sy - 1.5, 3, 3);
     for (const b of this.blds) { if (!b.alive || !this.seenB(b)) continue; x.fillStyle = this.players[b.p].color; x.fillRect((b.x - b.w / 2) * sx, (b.y - b.h / 2) * sy, Math.max(3, b.w * sx), Math.max(3, b.h * sy)); }
     for (const u of this.units) { if (!u.alive || !this.seenU(u)) continue; x.fillStyle = this.players[u.p].color; x.fillRect(u.x * sx - 0.8, u.y * sy - 0.8, 1.6, 1.6); }
-    if (this.fogOn) x.drawImage(this.fogCv, 0, 0, this.fw * FC * sx, this.fh * FC * sy);
     const c = this.cam, vw = this.W / c.z, vh = this.H / c.z;
     x.strokeStyle = '#fff'; x.lineWidth = 1.2; x.strokeRect((c.x - vw / 2) * sx, (c.y - vh / 2) * sy, vw * sx, vh * sy);
   },
