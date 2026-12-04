@@ -42,7 +42,7 @@ def comps(mask):
 for c in comps(cls!=4):
     if len(c)<320:
         for y,x in c: cls[y,x]=4
-# karaya en fazla 6 hücre uzak su sığdır (yürünür)
+# karaya bitişik su sığdır (yürünür)
 dist=np.full((Hh,Ww),99); q=deque()
 for y,x in zip(*np.nonzero(cls!=4)): dist[y,x]=0; q.append((y,x))
 while q:
@@ -50,8 +50,7 @@ while q:
     for dy,dx in ((1,0),(-1,0),(0,1),(0,-1)):
         ny,nx=y+dy,x+dx
         if 0<=ny<Hh and 0<=nx<Ww and dist[ny,nx]>dist[y,x]+1: dist[ny,nx]=dist[y,x]+1; q.append((ny,nx))
-cls[(cls==4)&(dist<=6)]=5
-d=cls[72*F:112*F,255*F:292*F]; d[d==4]=5   # nehir deltası: kuzeydoğu adasına geçit
+cls[(cls==4)&(dist<=1)]=5   # kıyı şeridi sığ (yürünür); açık deniz gemiyle geçilir
 cls[river&(cls<4)]=6
 s=''.join(map(str,cls.flatten()))
 rle=[]; i=0

@@ -9,8 +9,15 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 
 ## Oyun
 - Başlangıçta 1–4 düşman, 0–3 müttefik, harita (Kıta Haritası ya da rastgele Orta/Büyük/Dev), keşif sisi ve başlangıç kaynağı seçilir.
-- **Kıta Haritası:** resimdeki dünya gerçek ölçekte oyun alanıdır (30720×20480). Uzaklaşınca resim ve üstünde kale/ordu işaretleri görünür; yaklaşınca zemin (çimen, orman, dağ, kıyı, nehir) maskeden çizilir ve adamların yürür. Deniz geçilmez; kıyılar, boğazlar ve delta sığ sudur, yürünerek (yavaş) geçilir.
-  Askerler uzak hedefe kıyıları dolanarak gider (yol bulma). Ormanlar, dağ eteğindeki altın madenleri ve kıyıdaki balıklar resme göre yerleşir.
+- **Kıta Haritası:** kullanıcının çizdiği dünya, oyunun mürekkep–parşömen üslubunda yeniden çizilmiş gerçek ölçekli oyun alanıdır (30720×20480).
+  Oyun bütün dünya görünümüyle açılır ve kendi şehrine yaklaşır. Uzaktan sadece ülkelerin toprakları (renkli bölge, kesikli sınır) ve adları görünür; şehirleri ve yürüyen adamları görmek için yaklaşmak gerekir.
+  Yakında zemin (çimen, orman, dağ, çöl, kıyı, nehir, göl) arazi maskesinden çizilir. Gölgelendirme yoktur.
+  Askerler uzak hedefe kıyıları dolanarak gider (yol bulma). Kıyıdaki dar sığ şerit ve nehirler yürünerek (yavaş) geçilir; açık deniz ve adalar için **gemi** gerekir.
+- **Kaynaklar:** çok sayıda orman ve koru, dağ eteklerinde ve ovalarda altın madenleri, çayır ve ormanlarda **böğürtlen çalılıkları** (yiyecek), deniz kıyısında, göl kenarlarında ve derelerde **balık**.
+- **Gemiler:** kıyıya **Tersane** kurulur, buradan **Kadırga** yapılır (24 kişi taşır).
+  Askerleri seçip kendi gemine dokun: binerler (gemi uzaktaysa yanaşır). Gemiyi seçip karaya dokun: kıyıya gider, askerleri indirir; ya da "⚓ Karaya çık".
+  Gemideki okçular ok atar. Gemiyi düşman gemisine sür: yanaşınca yakın dövüşçüler karşı gemiye atlayıp savaşır; gemide sahibinden kimse kalmazsa gemi ele geçer. Batan gemideki herkes boğulur.
+  Yapay zekâ da tersane kurar, mürettebatlı kadırgalarla deniz savaşına girer.
 - **Keşif sisi:** sadece gittiğin yerler açılır; keşfedilmemiş yer boş parşömendir, görüş dışında kalan yerde düşman askerleri görünmez.
   Merkezden basılan **Elçi** çok uzağı görür, "Keşfe çık" ile kendiliğinden gezer; düşman elçiye saldırmaz. Müttefiklerin gördüğünü sen de görürsün.
 - **Göç:** merkez seçilip "Göç et" ile haritada yeni yer gösterilir; merkez kervana dönüşür, oraya gidip yeniden kurulur.
@@ -23,7 +30,7 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 | Dosya | İçerik |
 |---|---|
 | `js/rts.js` | Oyun motoru: harita, kaynaklar, binalar, birlikler, savaş, yol bulma, sis, yapay zekâ, çizim, arayüz |
-| `img/kita.jpg`, `js/kita_mask.js` | Kıta haritası resmi ve ondan çıkarılan arazi maskesi (`tools/build_mask.py` ile üretilir) |
+| `js/kita_mask.js` | Kullanıcının harita resminden çıkarılan arazi maskesi (`tools/build_mask.py harita.png kita_mask.js` ile üretilir); oyun haritayı bu maskeden çizer |
 | `js/art.js` | Mürekkep çizimleri: asker, at, makine, ceset, ağaç, çadır, kule, sur, tarla |
 | `js/town.js`, `js/hats.js` | Bina çizimleri ve kültürel başlıklar |
 | `js/data.js` | Kültürler, devletler, kıyafetler |
