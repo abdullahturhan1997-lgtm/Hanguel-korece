@@ -52,6 +52,7 @@ const SIGHT = { koylu: 260, elci: 900, cav: 420, gocer: 420, gemi: 560 };
 const DECK = 24; // bir gemide en çok 24 kişi (3 sıra × 8)
 const BSIGHT = { merkez: 650, kule: 750 };
 const civil = u => u.type === 'elci' || u.type === 'gocer';
+const RANGED_T = u => u.type === 'archer' || u.type === 'xbow';
 const landOnly = e => !e.naval && !e.aboard; // yakın dövüşçü denizdeki hedefe yürüyemez
 
 const RTS = {
@@ -445,12 +446,14 @@ const RTS = {
     cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('pointerdown', e => {
       if (!this.active) return;
-      cv.setPointerCapture(e.pointerId); const p = pos(e); pts.set(e.pointerId, p); this.camAnim = null;
+      try { cv.setPointerCapture(e.pointerId); } catch (er) {} const p = pos(e); pts.set(e.pointerId, p); this.camAnim = null;
       if (pts.size === 1) {
         const w = this.toWorld(p[0], p[1]);
         drag = { sx: p[0], sy: p[1], cx: this.cam.x, cy: this.cam.y, t: performance.now(), moved: false, wx: w[0], wy: w[1], btn: e.button,
-          box: this.boxMode || (e.pointerType === 'mouse' && e.button === 0 && !this.tool), wall: this.tool && RWALL[this.tool] };
+          box: this.boxMode || this.boxHold || (e.pointerType === 'mouse' && e.button === 0 && !this.tool), wall: this.tool && RWALL[this.tool] };
         if (drag.wall) this.wallDrag = { x1: w[0], y1: w[1], x2: w[0], y2: w[1] };
+        // Uzun bas: parmağı kaldırmadan sürükleyince kutu seçimi
+        const d0 = drag; if (!drag.box && !drag.wall && !this.tool) setTimeout(() => { if (drag === d0 && !d0.moved && pts.size === 1) { d0.box = true; d0.lp = true; this.boxSel = [d0.wx, d0.wy, d0.wx, d0.wy]; try { navigator.vibrate && navigator.vibrate(25); } catch (e2) {} } }, 380);
       }
       if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: this.cam.z, wc: this.toWorld((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; drag = null; this.boxSel = null; this.wallDrag = null; }
     });
@@ -478,14 +481,23 @@ const RTS = {
       if (drag) {
         const w = this.toWorld(p[0], p[1]);
         if (drag.wall && this.wallDrag) { this.placeWall(this.wallDrag); this.wallDrag = null; }
-        else if (this.boxSel) { this.selectBox(this.boxSel); this.boxSel = null; }
-        else if (!drag.moved && performance.now() - drag.t < 600) this.tap(w[0], w[1], drag.btn === 2);
+        else if (this.boxSel && drag.moved) { this.selectBox(this.boxSel); this.boxSel = null; }
+        else if (!drag.moved && performance.now() - drag.t < 600) { this.boxSel = null; this.tap(w[0], w[1], drag.btn === 2); }
+        else this.boxSel = null;
       }
       if (pts.size < 2) pinch = null; if (!pts.size) drag = null;
     };
     cv.addEventListener('pointerup', up);
     cv.addEventListener('pointercancel', e => { pts.delete(e.pointerId); drag = null; pinch = null; this.boxSel = null; this.wallDrag = null; });
     cv.addEventListener('wheel', e => { if (!this.active) return; e.preventDefault(); this.camAnim = null; const p = pos(e), wc = this.toWorld(p[0], p[1]); this.cam.z *= e.deltaY < 0 ? 1.15 : 1 / 1.15; this.clampCam(); this.cam.x = wc[0] - (p[0] - this.W / 2) / this.cam.z; this.cam.y = wc[1] - (p[1] - this.H / 2) / this.cam.z; this.clampCam(); }, { passive: false });
+    // ▭ düğmesi: kısa bas = kutu modu aç/kapa; basılı tut = öbür elle kutu çiz ya da askerlere tek tek dokunup ekle
+    const bx = document.getElementById('r-box');
+    if (bx) {
+      bx.onclick = null;
+      bx.addEventListener('pointerdown', e => { e.preventDefault(); this.boxHold = true; this.boxHoldT = performance.now(); this.boxUsed = false; bx.classList.add('on'); });
+      const rel = () => { if (!this.boxHold) return; this.boxHold = false; if (!this.boxUsed && performance.now() - this.boxHoldT < 350) this.cmd('box'); else bx.classList.toggle('on', this.boxMode); };
+      bx.addEventListener('pointerup', rel); bx.addEventListener('pointercancel', rel); bx.addEventListener('pointerleave', rel);
+    }
     const mm = document.getElementById('rmm');
     mm.addEventListener('pointerdown', e => { this.camAnim = null; const r = mm.getBoundingClientRect(); this.cam.x = (e.clientX - r.left) / r.width * this.MW; this.cam.y = (e.clientY - r.top) / r.height * this.MH; this.clampCam(); });
     window.addEventListener('keydown', e => {
@@ -532,6 +544,8 @@ const RTS = {
     if (this.rallyMode && this.selB) { this.selB.rally = { x: wx, y: wy }; this.selB.rallyPath = this.findPath(this.selB.x, this.selB.y + this.selB.h / 2 + 20, wx, wy); this.rallyMode = false; toast('🚩 Toplanma noktası belirlendi.'); this.panel(); return; }
     // Seçili askerlerle kendi gemine dokun: gemiye binerler
     if (!right && h.u && h.u.naval && h.u.p === 0 && !this.sel.includes(h.u) && this.sel.some(u => !u.machine && !u.aboard)) { this.boardShip(h.u); return; }
+    // ▭ basılıyken askerlere dokun: seçime ekle / çıkar
+    if (this.boxHold && h.u && h.u.p === 0) { this.boxUsed = true; const i = this.sel.indexOf(h.u); if (i >= 0) this.sel.splice(i, 1); else this.sel.push(h.u); this.selB = null; this.panel(); SFX.click(); return; }
     const mine = h.u ? h.u.p === 0 : h.b ? h.b.p === 0 : false;
     if (!right && (h.u || h.b) && mine && !(h.b && this.sel.some(u => u.type === 'koylu') && h.b.prog < 1)) {
       // Seçim
@@ -579,11 +593,50 @@ const RTS = {
   },
   formationMove(list, wx, wy, k) {
     const n = list.length; if (!n) return;
+    if (list.every(u => !u.naval && u.type !== 'koylu' && !civil(u))) return this.battleLine(list, wx, wy, k);
     const cols = Math.ceil(Math.sqrt(n * 2)), sp = list[0].naval ? 110 : 18;
     list.forEach((u, i) => { const r = Math.floor(i / cols), c = i % cols; u.order = { k, x: wx + (c - (cols - 1) / 2) * sp, y: wy + r * sp }; u.ap = null; });
     this.giveRoute(list);
   },
+  // Nizami düzen: yürüyüş yönüne dik saflar; önde kalkanlı/mızraklı/piyade, arkada okçular, kanatlarda atlılar, en arkada makineler
+  battleLine(list, wx, wy, k) {
+    let cx = 0, cy = 0; for (const u of list) { cx += u.x; cy += u.y; } cx /= list.length; cy /= list.length;
+    let fx = wx - cx, fy = wy - cy; const fl = Math.hypot(fx, fy);
+    if (fl < 40) { fx = 1; fy = 0; } else { fx /= fl; fy /= fl; }
+    const lx = -fy, ly = fx; // sol-sağ ekseni
+    const ORDER = ['guard', 'pike', 'spear', 'inf', 'axe', 'archer', 'xbow'];
+    const main = list.filter(u => ORDER.includes(u.type)).sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
+    const cav = list.filter(u => u.type === 'cav'), siege = list.filter(u => u.machine), other = list.filter(u => !main.includes(u) && !cav.includes(u) && !siege.includes(u));
+    main.push(...other);
+    const SP = 20, RS = 22;
+    const cols = Math.max(4, Math.min(60, Math.ceil(Math.sqrt(main.length * 3))));
+    const slots = []; // [unit, yan, derinlik]
+    const lat = u => (u.x - cx) * lx + (u.y - cy) * ly;
+    // saf saf doldur; her safta askerleri bulundukları yana göre diz (çaprazlama olmasın)
+    let ranks = 0;
+    for (let i = 0; i < main.length; i += cols) {
+      const row = main.slice(i, i + cols).sort((a, b) => lat(a) - lat(b)), m = row.length;
+      row.forEach((u, j) => slots.push([u, (j - (m - 1) / 2) * SP, -ranks * RS]));
+      ranks++;
+      // okçulara geçerken boşluk bırak
+      if (main[i + cols] && !RANGED_T(main[i + cols - 1]) && RANGED_T(main[i + cols])) ranks += 0.6;
+    }
+    const half = (cols - 1) / 2 * SP + 30;
+    const wing = cav.sort((a, b) => lat(a) - lat(b)), wc = Math.max(2, Math.ceil(Math.sqrt(wing.length / 2 / 2)));
+    wing.forEach((u, i) => { const left = i < wing.length / 2, j = left ? i : i - Math.ceil(wing.length / 2), c = j % wc, r = (j / wc) | 0; slots.push([u, left ? -half - c * 24 : half + c * 24, -r * 24]); });
+    siege.forEach((u, i) => { const m = Math.min(siege.length, 8), c = i % m, r = (i / m) | 0; slots.push([u, (c - (m - 1) / 2) * 50, -(ranks + 1 + r * 1.5) * RS - 20]); });
+    // düzenin ortası hedefe gelsin
+    const depth = (ranks - 1) * RS / 2;
+    const face = Math.abs(fx) > 0.2 ? Math.sign(fx) : 0;
+    const spd = Math.min(...list.filter(u => !u.machine).map(u => u.speed), 1e9);
+    for (const [u, a, b] of slots) {
+      const d = b + depth;
+      u.order = { k, x: wx + lx * a + fx * d, y: wy + ly * a + fy * d, face, spd: spd < 1e9 && !u.machine ? spd : 0 }; u.ap = null;
+    }
+    this.giveRoute(list);
+  },
   selectBox([x1, y1, x2, y2]) {
+    this.boxUsed = true;
     const a = Math.min(x1, x2), b = Math.max(x1, x2), c = Math.min(y1, y2), d = Math.max(y1, y2);
     let l = this.units.filter(u => u.p === 0 && u.alive && !u.aboard && u.x > a && u.x < b && u.y > c && u.y < d);
     if (l.some(u => u.type !== 'koylu')) l = l.filter(u => u.type !== 'koylu');
@@ -800,7 +853,7 @@ const RTS = {
       const e = this.nearestEnemyUnit(u.x, u.y, u.p, R, u.ranged || u.siege ? null : landOnly) || (u.siege ? this.nearestEnemyBld(u.x, u.y, u.p, u.range) : this.nearestEnemyBld(u.x, u.y, u.p, 220));
       if (e) { u.prevOrder = o.k === 'amove' ? o : null; u.order = { k: 'attack', t: e, isB: !!e.w }; return; }
     }
-    if (o.k === 'move' || o.k === 'amove') { if (this.moveTo(u, o.x, o.y, dt)) u.order = { k: 'idle' }; if (u.blockWall && u.blockWall.p !== u.p && u.blockWall.hp > 0) this.hitWall(u, u.blockWall); u.blockWall = null; return; }
+    if (o.k === 'move' || o.k === 'amove') { if (this.moveTo(u, o.x, o.y, dt, o.spd && Math.hypot(o.x - u.x, o.y - u.y) > 60 ? o.spd : 0)) { u.order = { k: 'idle' }; if (o.face) u.dir = o.face; } if (u.blockWall && u.blockWall.p !== u.p && u.blockWall.hp > 0) this.hitWall(u, u.blockWall); u.blockWall = null; return; }
     if (o.k === 'attack') {
       const t = o.t;
       if (!t.alive || (t.hp <= 0) || (!u.ranged && !u.siege && !o.isB && !landOnly(t))) { u.order = u.prevOrder || { k: 'idle' }; u.prevOrder = null; return; }
@@ -1803,7 +1856,7 @@ const RTS = {
       if (cnt.gemi) { const n = this.sel.filter(u => u.naval).reduce((a, q) => a + q.deck.filter(Boolean).length, 0); h += `<div class="rp-row"><button onclick="RTS.cmd('unload')">⚓ Karaya çık</button><small>Gemide ${n} kişi. Askerleri seçip gemiye dokun: biner. Gemiyi seçip karaya dokun: kıyıya gider, indirir. Düşman gemisine dokun: yanaşır, askerler atlar.</small></div>`; }
       if (cnt.gocer) h += `<div class="rp-row"><button onclick="RTS.sel.filter(u=>u.type==='gocer').forEach(u=>RTS.settle(u))">🏰 Burada yurt kur</button><small>Kervanı haritada istediğin yere götür.</small></div>`;
       h += `<div class="rp-row"><button onclick="RTS.cmd('stop')">✋ Dur</button><button onclick="RTS.cmd('amove')">⚔ Saldırı yürüyüşü</button><button onclick="RTS.cmd('kill')">✖ Kov</button></div>`;
-    } else h = '<small>Birime ya da binaya dokun. Çift dokunuş: ekrandaki aynı türü seç. ▭ ile kutu seçimi.</small>';
+    } else h = '<small>Birime ya da binaya dokun. Çok asker seçmek için: parmağını basılı tut ve sürükle (kutu), ya da ▭ düğmesini bir elinle basılı tutup öbür elinle kutu çiz / askerlere tek tek dokun.</small>';
     el.innerHTML = `<button class="rp-min" onclick="RTS.panelMin=!RTS.panelMin;RTS.panel()">${this.panelMin ? '▴' : '▾'}</button>` + h;
     el.classList.toggle('min', !!this.panelMin);
     el.querySelectorAll('canvas[data-u]').forEach(cv => { const x = cv.getContext('2d'); x.save(); x.translate(22, 40); x.scale(0.62, 0.62); const t = cv.dataset.u, P = this.players[0]; if (RUT[t].naval) { x.translate(0, -10); x.scale(0.42, 0.42); for (const part of ['back', 'front']) this.drawShip(x, { x: 0, y: 0, dir: 1, id: 1, color: P.color }, part); } else if (RUT[t].siege) { x.scale(0.8, 0.8); Art.drawMachineShape(x, { type: t, dir: 1, atkT: 0, color: P.color }); } else Art.drawBody(x, { id: 3, type: t === 'koylu' ? 'inf' : t === 'elci' ? 'cav' : t, tool: t === 'koylu' ? 'balta' : t === 'elci' ? 'asa' : null, dir: 1, ph: 0.6, atkT: 0, color: P.color, hat: P.hat, armorTier: 0, stuck: [] }); x.restore(); });

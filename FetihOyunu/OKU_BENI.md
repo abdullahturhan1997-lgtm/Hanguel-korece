@@ -21,6 +21,8 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 - **Keşif sisi:** sadece gittiğin yerler açılır; keşfedilmemiş yer boş parşömendir, görüş dışında kalan yerde düşman askerleri görünmez.
   Merkezden basılan **Elçi** çok uzağı görür, "Keşfe çık" ile kendiliğinden gezer; düşman elçiye saldırmaz. Müttefiklerin gördüğünü sen de görürsün.
 - **Göç:** merkez seçilip "Göç et" ile haritada yeni yer gösterilir; merkez kervana dönüşür, oraya gidip yeniden kurulur.
+- **Seçim:** birime dokun = onu seç. Parmağını basılı tut ve sürükle = kutu seçimi. ▭ düğmesini bir elinle basılı tutarken öbür elinle kutu çiz ya da askerlere tek tek dokunup seçime ekle/çıkar (kısa basış kutu modunu açar/kapar). Çift dokunuş ekrandaki aynı türü seçer.
+- **Nizami düzen:** sadece savaşçılar seçilip bir yere gönderilince yürüyüş yönüne dik saflar halinde dizilirler: önde kalkanlı, kargılı, mızraklı, piyade ve baltalılar, arkalarında okçular, kanatlarda atlılar, en arkada toplar/mancınıklar. Düzen bozulmasın diye en yavaş askerin hızıyla yürür, varınca hepsi aynı yöne bakar.
 - Köylüler ağaç keser (odun), altın kazar, balık tutar, tarla eker; yükü merkeze ya da depoya taşır.
 - Binalar haritada istenen yere kurulur; surlar parmakla sürüklenerek çizilir.
 - Kışla, okçu talimhanesi, ahır ve tophaneden ×1/×5/×25/×100 asker basılır; askerler toplanma noktasına çıkar.
