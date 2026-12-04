@@ -1,0 +1,42 @@
+# ⚔️ FETİH — Gerçek Zamanlı Strateji Oyunu
+
+Parşömen/mürekkep çizimli büyük bir haritada köyünü kur, kaynak topla, binlerce asker bas, düşmanı yık.
+Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebView içinde (`app/src/main/assets`).
+
+## Çalıştırma
+- **Tarayıcıda deneme:** `app/src/main/assets/index.html` dosyasını açın.
+- **APK:** GitHub → Actions → *Fetih Oyunu APK Olustur* → Run workflow → Artifacts → `Fetih-Oyunu-APK`.
+
+## Oyun
+- Başlangıçta 1–99 düşman devlet (her biri ayrı taraf; birbirleriyle de savaşırlar), 0–10 müttefik, harita (Kıta Haritası ya da rastgele Orta/Büyük/Dev), keşif sisi ve başlangıç kaynağı seçilir.
+- **Kıta Haritası:** kullanıcının çizdiği dünya, oyunun mürekkep–parşömen üslubunda yeniden çizilmiş gerçek ölçekli oyun alanıdır (61440×40960). Şehirler bu dev haritada küçük kalır; 100 devlete kadar (sen + 99) yer vardır.
+  Oyun bütün dünya görünümüyle açılır ve kendi şehrine yaklaşır. Uzaktan bütün devletlerin toprakları (renkli bölge, kesikli sınır), başkent noktası ve adları görünür; kimin nerede olduğu bilinir ama askerleri ve binaları sisin altında kalır; şehirleri ve yürüyen adamları görmek için yaklaşmak gerekir.
+  Yakında zemin (çimen, orman, dağ, çöl, kıyı, nehir, göl) arazi maskesinden çizilir. Gölgelendirme yoktur.
+  Askerler uzak hedefe kıyıları dolanarak gider (yol bulma). Nehirler yürünerek (yavaş) geçilir; denize (sığ kıyı dahil) gemisiz girilemez, karşı kıyıya ve adalara ancak **gemi** ile geçilir.
+- **Kaynaklar:** çok sayıda orman ve koru, dağ eteklerinde ve ovalarda altın madenleri, çayır ve ormanlarda **böğürtlen çalılıkları** (yiyecek), deniz kıyısında, göl kenarlarında ve derelerde **balık**.
+- **Gemiler:** kıyıya **Tersane** kurulur, buradan **Kadırga** yapılır (24 kişi taşır).
+  Askerleri seçip kendi gemine dokun: binerler (gemi uzaktaysa yanaşır). Gemiyi seçip karaya dokun: kıyıya gider, askerleri indirir; ya da "⚓ Karaya çık".
+  Gemideki okçular ok atar. Gemiyi düşman gemisine sür: yanaşınca yakın dövüşçüler karşı gemiye atlayıp savaşır; gemide sahibinden kimse kalmazsa gemi ele geçer. Batan gemideki herkes boğulur.
+  Yapay zekâ da tersane kurar, mürettebatlı kadırgalarla deniz savaşına girer.
+- **Keşif sisi:** haritanın şekli (kıyılar, dağlar, ormanlar, nehirler) baştan her yerde görünür; devletlerin toprakları ve adları uzaktan bilinir; düşman binaları ancak keşfedilince, düşman askerleri sadece görüş alanında görünür.
+  Merkezden basılan **Elçi** çok uzağı görür, "Keşfe çık" ile kendiliğinden gezer; düşman elçiye saldırmaz. Müttefiklerin gördüğünü sen de görürsün.
+- **Göç:** merkez seçilip "Göç et" ile haritada yeni yer gösterilir; merkez kervana dönüşür, oraya gidip yeniden kurulur.
+- **Merkezden yönetim:** merkezi seç: "Ağaçlara / Madenlere / Yiyeceğe / Eşit böl" boştaki (ya da "Hepsi" açıkken bütün) köylüleri yakındaki birçok ağaç, maden, tarla, böğürtlen ve balığa eşit dağıtır. Merkez panelindeki binalardan birine dokunup yer seçince en yakın köylü gidip kurar, bitince eski işine döner.
+- **Tarla:** köylüler seçiliyken tarlaya dokununca tarlada çalışırlar. Tarlayı seçince "+1 / +5 / −1 / Boşalt" ile işçi verilir ya da alınır; tarla çalışan sayısı kadar büyür.
+- **Binalar engel değil:** yürüyen birlikler bir binaya çarpınca köşesinden dolaşıp yoluna devam eder.
+- **Seçim:** birime dokun = onu seç. Parmağını basılı tut ve sürükle = kutu seçimi. ▭ düğmesini bir elinle basılı tutarken öbür elinle kutu çiz ya da askerlere tek tek dokunup seçime ekle/çıkar (kısa basış kutu modunu açar/kapar). Çift dokunuş ekrandaki aynı türü seçer.
+- **Nizami düzen:** sadece savaşçılar seçilip bir yere gönderilince yürüyüş yönüne dik saflar halinde dizilirler: önde kalkanlı, kargılı, mızraklı, piyade ve baltalılar, arkalarında okçular, kanatlarda atlılar, en arkada toplar/mancınıklar. Düzen bozulmasın diye en yavaş askerin hızıyla yürür, varınca hepsi aynı yöne bakar.
+- Köylüler ağaç keser (odun), altın kazar, balık tutar, tarla eker; yükü merkeze ya da depoya taşır.
+- Binalar haritada istenen yere kurulur; surlar parmakla sürüklenerek çizilir.
+- Kışla, okçu talimhanesi, ahır ve tophaneden ×1/×5/×25/×100 asker basılır; askerler toplanma noktasına çıkar.
+- Evlerle nüfus 5000'e kadar çıkar. Yapay zekâ rakipler de köy kurar, asker basar ve dalga dalga saldırır.
+
+## Dosyalar
+| Dosya | İçerik |
+|---|---|
+| `js/rts.js` | Oyun motoru: harita, kaynaklar, binalar, birlikler, savaş, yol bulma, sis, yapay zekâ, çizim, arayüz |
+| `js/kita_mask.js` | Kullanıcının harita resminden çıkarılan arazi maskesi (`tools/build_mask.py harita.png kita_mask.js` ile üretilir); oyun haritayı bu maskeden çizer |
+| `js/art.js` | Mürekkep çizimleri: asker, at, makine, ceset, ağaç, çadır, kule, sur, tarla |
+| `js/town.js`, `js/hats.js` | Bina çizimleri ve kültürel başlıklar |
+| `js/data.js` | Kültürler, devletler, kıyafetler |
+| `js/ui.js`, `js/main.js` | Başlangıç ekranı ve ana döngü |
