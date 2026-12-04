@@ -8,17 +8,17 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 - **APK:** GitHub → Actions → *Fetih Oyunu APK Olustur* → Run workflow → Artifacts → `Fetih-Oyunu-APK`.
 
 ## Oyun
-- Başlangıçta 1–4 düşman, 0–3 müttefik, harita (Kıta Haritası ya da rastgele Orta/Büyük/Dev), keşif sisi ve başlangıç kaynağı seçilir.
-- **Kıta Haritası:** kullanıcının çizdiği dünya, oyunun mürekkep–parşömen üslubunda yeniden çizilmiş gerçek ölçekli oyun alanıdır (30720×20480).
-  Oyun bütün dünya görünümüyle açılır ve kendi şehrine yaklaşır. Uzaktan sadece ülkelerin toprakları (renkli bölge, kesikli sınır) ve adları görünür; şehirleri ve yürüyen adamları görmek için yaklaşmak gerekir.
+- Başlangıçta 1–99 düşman devlet (her biri ayrı taraf; birbirleriyle de savaşırlar), 0–10 müttefik, harita (Kıta Haritası ya da rastgele Orta/Büyük/Dev), keşif sisi ve başlangıç kaynağı seçilir.
+- **Kıta Haritası:** kullanıcının çizdiği dünya, oyunun mürekkep–parşömen üslubunda yeniden çizilmiş gerçek ölçekli oyun alanıdır (61440×40960). Şehirler bu dev haritada küçük kalır; 100 devlete kadar (sen + 99) yer vardır.
+  Oyun bütün dünya görünümüyle açılır ve kendi şehrine yaklaşır. Uzaktan bütün devletlerin toprakları (renkli bölge, kesikli sınır), başkent noktası ve adları görünür; kimin nerede olduğu bilinir ama askerleri ve binaları sisin altında kalır; şehirleri ve yürüyen adamları görmek için yaklaşmak gerekir.
   Yakında zemin (çimen, orman, dağ, çöl, kıyı, nehir, göl) arazi maskesinden çizilir. Gölgelendirme yoktur.
-  Askerler uzak hedefe kıyıları dolanarak gider (yol bulma). Kıyıdaki dar sığ şerit ve nehirler yürünerek (yavaş) geçilir; açık deniz ve adalar için **gemi** gerekir.
+  Askerler uzak hedefe kıyıları dolanarak gider (yol bulma). Nehirler yürünerek (yavaş) geçilir; denize (sığ kıyı dahil) gemisiz girilemez, karşı kıyıya ve adalara ancak **gemi** ile geçilir.
 - **Kaynaklar:** çok sayıda orman ve koru, dağ eteklerinde ve ovalarda altın madenleri, çayır ve ormanlarda **böğürtlen çalılıkları** (yiyecek), deniz kıyısında, göl kenarlarında ve derelerde **balık**.
 - **Gemiler:** kıyıya **Tersane** kurulur, buradan **Kadırga** yapılır (24 kişi taşır).
   Askerleri seçip kendi gemine dokun: binerler (gemi uzaktaysa yanaşır). Gemiyi seçip karaya dokun: kıyıya gider, askerleri indirir; ya da "⚓ Karaya çık".
   Gemideki okçular ok atar. Gemiyi düşman gemisine sür: yanaşınca yakın dövüşçüler karşı gemiye atlayıp savaşır; gemide sahibinden kimse kalmazsa gemi ele geçer. Batan gemideki herkes boğulur.
   Yapay zekâ da tersane kurar, mürettebatlı kadırgalarla deniz savaşına girer.
-- **Keşif sisi:** haritanın şekli (kıyılar, dağlar, ormanlar, nehirler) baştan her yerde görünür; düşman binaları ve toprakları ancak keşfedilince, düşman askerleri sadece görüş alanında görünür.
+- **Keşif sisi:** haritanın şekli (kıyılar, dağlar, ormanlar, nehirler) baştan her yerde görünür; devletlerin toprakları ve adları uzaktan bilinir; düşman binaları ancak keşfedilince, düşman askerleri sadece görüş alanında görünür.
   Merkezden basılan **Elçi** çok uzağı görür, "Keşfe çık" ile kendiliğinden gezer; düşman elçiye saldırmaz. Müttefiklerin gördüğünü sen de görürsün.
 - **Göç:** merkez seçilip "Göç et" ile haritada yeni yer gösterilir; merkez kervana dönüşür, oraya gidip yeniden kurulur.
 - **Seçim:** birime dokun = onu seç. Parmağını basılı tut ve sürükle = kutu seçimi. ▭ düğmesini bir elinle basılı tutarken öbür elinle kutu çiz ya da askerlere tek tek dokunup seçime ekle/çıkar (kısa basış kutu modunu açar/kapar). Çift dokunuş ekrandaki aynı türü seçer.
