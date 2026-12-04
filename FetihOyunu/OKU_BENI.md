@@ -21,6 +21,9 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 - **Keşif sisi:** haritanın şekli (kıyılar, dağlar, ormanlar, nehirler) baştan her yerde görünür; devletlerin toprakları ve adları uzaktan bilinir; düşman binaları ancak keşfedilince, düşman askerleri sadece görüş alanında görünür.
   Merkezden basılan **Elçi** çok uzağı görür, "Keşfe çık" ile kendiliğinden gezer; düşman elçiye saldırmaz. Müttefiklerin gördüğünü sen de görürsün.
 - **Göç:** merkez seçilip "Göç et" ile haritada yeni yer gösterilir; merkez kervana dönüşür, oraya gidip yeniden kurulur.
+- **Merkezden yönetim:** merkezi seç: "Ağaçlara / Madenlere / Yiyeceğe / Eşit böl" boştaki (ya da "Hepsi" açıkken bütün) köylüleri yakındaki birçok ağaç, maden, tarla, böğürtlen ve balığa eşit dağıtır. Merkez panelindeki binalardan birine dokunup yer seçince en yakın köylü gidip kurar, bitince eski işine döner.
+- **Tarla:** köylüler seçiliyken tarlaya dokununca tarlada çalışırlar. Tarlayı seçince "+1 / +5 / −1 / Boşalt" ile işçi verilir ya da alınır; tarla çalışan sayısı kadar büyür.
+- **Binalar engel değil:** yürüyen birlikler bir binaya çarpınca köşesinden dolaşıp yoluna devam eder.
 - **Seçim:** birime dokun = onu seç. Parmağını basılı tut ve sürükle = kutu seçimi. ▭ düğmesini bir elinle basılı tutarken öbür elinle kutu çiz ya da askerlere tek tek dokunup seçime ekle/çıkar (kısa basış kutu modunu açar/kapar). Çift dokunuş ekrandaki aynı türü seçer.
 - **Nizami düzen:** sadece savaşçılar seçilip bir yere gönderilince yürüyüş yönüne dik saflar halinde dizilirler: önde kalkanlı, kargılı, mızraklı, piyade ve baltalılar, arkalarında okçular, kanatlarda atlılar, en arkada toplar/mancınıklar. Düzen bozulmasın diye en yavaş askerin hızıyla yürür, varınca hepsi aynı yöne bakar.
 - Köylüler ağaç keser (odun), altın kazar, balık tutar, tarla eker; yükü merkeze ya da depoya taşır.

@@ -548,7 +548,9 @@ const RTS = {
       if (!this.afford(0, RBT[this.tool].cost)) { toast('Yeterli kaynak yok.', 'bad'); return; }
       this.pay(0, RBT[this.tool].cost);
       const b = this.addBld(0, this.tool, wx, wy, false);
-      for (const u of this.sel) if (u.type === 'koylu') u.order = { k: 'build', b };
+      const own = this.sel.filter(u => u.type === 'koylu' && u.alive && !u.aboard);
+      if (own.length) for (const u of own) u.order = { k: 'build', b };
+      else { const w = this.pickWorker(wx, wy); if (w) { w.resume = ['gather', 'farm'].includes(w.order.k) ? w.order : null; w.order = { k: 'build', b }; w.ap = null; toast(`👷 Bir köylü ${RBT[b.type].name} kurmaya gidiyor; bitince işine döner.`); } else toast('Köylü yok: bina temeli atıldı, köylü gönderince yapılır.', 'bad'); }
       SFX.drum(); this.marker = { x: wx, y: wy, t: 1 };
       if (!this.keepTool) this.tool = null;
       this.panel(); return;
@@ -561,7 +563,7 @@ const RTS = {
     // ▭ basılıyken askerlere dokun: seçime ekle / çıkar
     if (this.boxHold && h.u && h.u.p === 0) { this.boxUsed = true; const i = this.sel.indexOf(h.u); if (i >= 0) this.sel.splice(i, 1); else this.sel.push(h.u); this.selB = null; this.panel(); SFX.click(); return; }
     const mine = h.u ? h.u.p === 0 : h.b ? h.b.p === 0 : false;
-    if (!right && (h.u || h.b) && mine && !(h.b && this.sel.some(u => u.type === 'koylu') && h.b.prog < 1)) {
+    if (!right && (h.u || h.b) && mine && !(h.b && this.sel.some(u => u.type === 'koylu') && (h.b.prog < 1 || RBT[h.b.type].farm))) {
       // Seçim
       if (h.u) {
         const now = performance.now();
@@ -664,6 +666,49 @@ const RTS = {
     if (c === 'kill') { for (const u of this.sel) this.killUnit(u); this.sel = []; this.panel(); }
     if (c === 'box') { this.boxMode = !this.boxMode; document.getElementById('r-box').classList.toggle('on', this.boxMode); toast(this.boxMode ? '▭ Kutu seçimi açık: parmakla kutu çiz.' : 'Kutu seçimi kapalı.'); }
   },
+  // En yakın işçi: önce boştakiler, sonra çalışanlar (inşaattakiler hariç)
+  pickWorker(x, y, not) {
+    let best = null, bd = 1e12;
+    for (const u of this.units) {
+      if (!u.alive || u.p !== 0 || u.type !== 'koylu' || u.aboard || u.order.k === 'build' || (not && not(u))) continue;
+      const d = Math.hypot(u.x - x, u.y - y) * (u.order.k === 'idle' ? 0.25 : 1);
+      if (d < bd) { bd = d; best = u; }
+    }
+    return best;
+  },
+  // Merkezden köylü gönder: kaynak türüne eşit dağıt, aynı türün birçok kaynağına yay
+  sendVills(kind) {
+    const hq = this.selB; if (!hq) return;
+    let vills = this.units.filter(u => u.p === 0 && u.alive && u.type === 'koylu' && !u.aboard && u.order.k !== 'build');
+    if (!this.sendAll) vills = vills.filter(u => u.order.k === 'idle');
+    if (!vills.length) { toast(this.sendAll ? 'Köylü yok.' : 'Boşta köylü yok. "Hepsi" seçeneğini aç.', 'bad'); return; }
+    const kinds = kind === 'esit' ? ['wood', 'food', 'gold'] : [kind], groups = { wood: [], food: [], gold: [] };
+    vills.sort((a, b) => Math.hypot(a.x - hq.x, a.y - hq.y) - Math.hypot(b.x - hq.x, b.y - hq.y)).forEach((u, i) => groups[kinds[i % kinds.length]].push(u));
+    const near = (k, R) => this.nearRes(hq.x, hq.y, R, k).sort((a, b) => Math.hypot(a.x - hq.x, a.y - hq.y) - Math.hypot(b.x - hq.x, b.y - hq.y));
+    const msg = [];
+    for (const k of kinds) {
+      const l = groups[k]; if (!l.length) continue;
+      let tg = [];
+      if (k === 'wood') tg = near('tree', 1600).slice(0, Math.max(8, Math.ceil(l.length * 0.7))).map(r => ({ k: 'gather', r }));
+      if (k === 'gold') tg = near('gold', 3000).slice(0, 6).map(r => ({ k: 'gather', r }));
+      if (k === 'food') {
+        for (const b of this.blds) if (b.alive && b.p === 0 && b.type === 'tarla' && b.prog >= 1) for (let i = 0; i < 4; i++) tg.push({ k: 'farm', b });
+        tg.push(...near('berry', 1800).slice(0, 12).map(r => ({ k: 'gather', r })), ...near('fish', 1800).slice(0, 6).map(r => ({ k: 'gather', r })));
+      }
+      if (!tg.length) { toast(`${RICON[k]} için yakında kaynak yok.`, 'bad'); continue; }
+      l.forEach((u, i) => { const t = tg[i % tg.length]; u.order = Object.assign({}, t); u.ap = null; u.resume = null; });
+      msg.push(`${RICON[k]} ${l.length}`);
+    }
+    if (msg.length) { toast('👷 Gönderildi: ' + msg.join(' · ')); SFX.click(); }
+  },
+  farmOf(u) { const o = u.order; return o.k === 'farm' ? o.b : o.k === 'drop' && o.back && o.back.k === 'farm' ? o.back.b : null; },
+  // Tarlaya işçi ekle / çıkar
+  farmers(b, n) {
+    const cur = this.units.filter(u => u.alive && u.p === 0 && this.farmOf(u) === b);
+    if (n < 0) { for (const u of cur.slice(0, -n)) u.order = u.order.k === 'drop' ? Object.assign(u.order, { back: null }) : { k: 'idle' }; }
+    else for (let i = 0; i < n; i++) { const w = this.pickWorker(b.x, b.y, u => this.farmOf(u) === b); if (!w) { toast('Başka köylü yok.', 'bad'); break; } w.order = { k: 'farm', b }; w.ap = null; w.resume = null; }
+    this.panel();
+  },
   boardShip(s) {
     const l = this.sel.filter(u => u.alive && !u.machine && !u.aboard);
     for (const u of l) { u.order = { k: 'board', s }; u.ap = null; }
@@ -717,13 +762,14 @@ const RTS = {
     this.t += dt; Art.t = this.t;
     // Izgaralar
     this.ugrid = new Map(); this.byP = this.players.map(() => []);
-    for (const u of this.units) { const k = this.gk(u.x, u.y, 128); let l = this.ugrid.get(k); if (!l) this.ugrid.set(k, l = []); l.push(u); if (u.alive) this.byP[u.p].push(u); }
+    for (const u of this.units) { const k = this.gk(u.x, u.y, 128); let l = this.ugrid.get(k); if (!l) this.ugrid.set(k, l = []); l.push(u); if (u.alive) { this.byP[u.p].push(u); const fb = this.farmOf(u); if (fb) fb.nW2 = (fb.nW2 || 0) + 1; } }
     // Binalar: inşa, üretim, ok atışı
     for (const b of this.blds) {
       if (!b.alive) continue;
       const B = RBT[b.type], P = this.players[b.p];
       if (b.prog < 1) continue;
       if (b.type === 'merkez') { const g = INCOME * dt; P.wood += g; P.food += g; P.gold += g; }
+      if (B.farm) { const sc = clamp(Math.sqrt(Math.max(b.nW || 0, 2) / 2), 1, 3.2); b.sc = (b.sc || 1) + (sc - (b.sc || 1)) * Math.min(1, dt * 0.5); b.w = B.w * b.sc; b.h = B.h * b.sc; b.nW = b.nW2 || 0; b.nW2 = 0; }
       if (b.queue.length) {
         const t = b.queue[0];
         if (P.pop >= P.cap && b.p === 0 && !b.warned) { b.warned = true; toast('🏠 Nüfus dolu: bir ev yap (her ev +150 kişi).', 'bad'); }
@@ -787,6 +833,12 @@ const RTS = {
   near(u, x, y, d) { return Math.hypot(u.x - x, u.y - y) < d; },
   bldDist(u, b) { const dx = Math.max(0, Math.abs(u.x - b.x) - b.w / 2), dy = Math.max(0, Math.abs(u.y - b.y) - b.h / 2); return Math.hypot(dx, dy); },
   moveTo(u, tx, ty, dt, sp) {
+    // Bina etrafından dolaşma noktası
+    if (u.detour) {
+      const dv = u.detour;
+      if ((dv.t -= dt) <= 0 || Math.abs(dv.tx - tx) + Math.abs(dv.ty - ty) > 60) u.detour = null;
+      else { if (this.step(u, dv.x, dv.y, dt, sp) || Math.hypot(dv.x - u.x, dv.y - u.y) < 6) u.detour = null; return false; }
+    }
     if (this.kita) {
       let ap = u.ap;
       if (ap && Math.abs(ap.tx - tx) + Math.abs(ap.ty - ty) > 200) ap = u.ap = null;
@@ -811,6 +863,17 @@ const RTS = {
     if (this.kita && !u.naval && this.terr(u.x, u.y) >= 5) st *= 0.6;
     let nx = u.x + dx / d * st, ny = u.y + dy / d * st;
     if (this.blocked(u, nx, ny)) {
+      // Binaya çarptıysa en uygun köşesinden dolaş
+      const b = !u.naval && this.inBld(nx, ny, 2);
+      if (b && b !== u.ignoreB && !u.detour) {
+        let best = null, bd = 1e12;
+        for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          const cx = b.x + sx * (b.w / 2 + 12), cy = b.y + sy * (b.h / 2 + 12);
+          if (this.inBld(cx, cy, 4) || this.inWater(cx, cy)) continue;
+          const c = Math.hypot(cx - u.x, cy - u.y) + Math.hypot(tx - cx, ty - cy); if (c < bd) { bd = c; best = [cx, cy]; }
+        }
+        if (best) { u.detour = { x: best[0], y: best[1], tx, ty, t: 4 }; return false; }
+      }
       // Engelin etrafından kay
       const side = u.slide || (u.slide = Math.random() < 0.5 ? 1 : -1);
       const px = u.x - dy / d * st * side, py = u.y + dx / d * st * side;
@@ -974,7 +1037,7 @@ const RTS = {
       if (u.carry.kind !== 'food') u.carry = { kind: 'food', n: 0 };
       if (u.carry.n >= CARRY) { u.order = { k: 'drop', back: { k: 'farm', b } }; return; }
       u.ignoreB = b;
-      const fx = b.x + ((u.id % 5) - 2) * 14, fy = b.y + ((u.id % 3) - 1) * 12;
+      const fx = b.x + (((u.id * 37) % 100) / 100 - 0.5) * b.w * 0.75, fy = b.y + (((u.id * 61) % 100) / 100 - 0.5) * b.h * 0.6;
       if (!this.moveTo(u, fx, fy, dt)) return;
       u.tool = 'mizrak'; if (u.atkT <= 0) u.atkT = 0.3;
       u.carry.n += RRATE.food * 0.9 * dt * (P.ai ? 1.2 : 1);
@@ -1107,6 +1170,7 @@ const RTS = {
   },
   afterBuild(u, b) {
     const B = RBT[b.type];
+    if (u.resume) { u.order = u.resume; u.resume = null; return; } // eski işine dön
     if (B.farm) { u.order = { k: 'farm', b }; return; }
     const kinds = B.drop || [];
     const want = kinds.includes('wood') && !kinds.includes('gold') ? 'tree' : kinds.includes('gold') && !kinds.includes('wood') ? 'gold' : kinds.length === 1 && kinds[0] === 'food' ? 'fish' : null;
@@ -1827,7 +1891,16 @@ const RTS = {
       case 'oduncu': Town.draw(x, 'ev', bx - 12, by, 1.6); Art.drawProp(x, { type: 'logs', x: bx + 22, y: by - 4 }, true); break;
       case 'madenci': Town.draw(x, 'ev', bx - 12, by, 1.6); Art.drawProp(x, { type: 'crates', x: bx + 22, y: by - 6 }, true); break;
       case 'iskele': x.fillStyle = '#c9a877'; x.strokeStyle = INK; x.lineWidth = 1.4; x.fillRect(bx - 40, by - 20, 80, 30); x.strokeRect(bx - 40, by - 20, 80, 30); for (let i = -36; i < 40; i += 8) { x.beginPath(); x.moveTo(bx + i, by - 20); x.lineTo(bx + i, by + 10); x.stroke(); } Town.draw(x, 'ev', bx, by - 20, 1.3); break;
-      case 'tarla': Art.drawField(x, b.x, b.y); break;
+      case 'tersane': {
+        x.fillStyle = '#c9a877'; x.strokeStyle = INK; x.lineWidth = 1.4; x.fillRect(bx - 58, by - 26, 116, 26); x.strokeRect(bx - 58, by - 26, 116, 26);
+        x.beginPath(); for (let i = -54; i < 58; i += 9) { x.moveTo(bx + i, by - 26); x.lineTo(bx + i, by); } x.stroke();
+        Town.draw(x, 'ev', bx - 34, by - 22, 1.5);
+        x.strokeStyle = '#6b4a2b'; x.lineWidth = 2; x.beginPath(); x.moveTo(bx - 6, by - 30); x.quadraticCurveTo(bx + 22, by - 18, bx + 52, by - 34); x.stroke();
+        x.lineWidth = 1.4; x.beginPath(); for (let i = 0; i < 6; i++) { const px = bx + i * 10; x.moveTo(px, by - 28 + Math.abs(i - 2.5) * 1.5); x.quadraticCurveTo(px + 3, by - 46, px + 1, by - 54); } x.stroke();
+        x.strokeStyle = INK; x.beginPath(); x.moveTo(bx + 20, by - 30); x.lineTo(bx + 20, by - 70); x.stroke();
+        break;
+      }
+      case 'tarla': { const sc = b.sc || 1; x.save(); x.translate(b.x, b.y); x.scale(sc, sc); Art.drawField(x, 0, 0); x.restore(); break; }
       case 'kule': Art.drawTower(x, bx, by, false); break;
     }
     // Sahip bayrağı
@@ -1866,11 +1939,16 @@ const RTS = {
     if (this.selB && this.selB.alive) {
       const b = this.selB, B = RBT[b.type];
       h += `<div class="rp-h"><b>${B.name}</b> <small>❤${Math.round(b.hp)}/${b.maxhp}${b.prog < 1 ? ` · 🏗️ %${Math.round(b.prog * 100)}` : ''}</small></div>`;
+      if (b.type === 'merkez' && b.p === 0 && b.prog >= 1) {
+        h += `<div class="rp-row"><small>👷 Köylüleri gönder (${this.sendAll ? 'hepsi' : 'boştakiler'}):</small><button onclick="RTS.sendVills('wood')">🪵 Ağaçlara</button><button onclick="RTS.sendVills('gold')">💰 Madenlere</button><button onclick="RTS.sendVills('food')">🍖 Yiyeceğe</button><button onclick="RTS.sendVills('esit')">⚖ Eşit böl</button><button onclick="RTS.sendAll=!RTS.sendAll;RTS.panel()">${this.sendAll ? '☑ Hepsi' : '☐ Hepsi'}</button></div>`;
+        h += `<div class="rp-row scroll">` + Object.keys(RBT).filter(t => this.kita || t !== 'tersane').map(t => `<button class="rb ${this.tool === t ? 'on' : ''}" onclick="RTS.setTool('${t}')"><canvas width="44" height="38" data-b="${t}"></canvas><b>${RBT[t].name}</b><small>${this.costTxt(RBT[t].cost)}</small></button>`).join('') + `</div><small>Binaya dokun, yerini seç: en yakın köylü gidip kurar, sonra işine döner.</small>`;
+      }
       if (B.trains && b.prog >= 1) {
         h += `<div class="rp-row scroll">` + B.trains.map(t => `<div class="rtr"><canvas width="44" height="44" data-u="${t}"></canvas><b>${RUT[t].name}</b><small>${this.costTxt(RUT[t].cost)}</small><span>${[1, 10, 100, 500].map(n => `<button onclick="RTS.train(RTS.selB,'${t}',${n})">×${n}</button>`).join('')}</span></div>`).join('') + `</div>`;
         h += `<div class="rp-row"><small id="rq">${this.queueTxt(b)}</small><button onclick="RTS.cancelTrain(RTS.selB)">↩ İptal</button><button onclick="RTS.rallyMode=true;toast('🚩 Toplanma noktası için haritaya dokun.')">🚩 Toplanma</button></div>`;
       }
       if (b.type === 'merkez' && b.p === 0 && b.prog >= 1) h += `<div class="rp-row"><button onclick="RTS.migrateB=RTS.selB;toast('🐪 Göç: yeni yurt için haritada bir yere dokun.')">🐪 Göç et</button><small>Merkez kervana dönüşür, gittiği yerde yeniden kurulur.</small></div>`;
+      if (B.farm && b.p === 0 && b.prog >= 1) { const n = this.units.filter(u => u.alive && u.p === 0 && this.farmOf(u) === b).length; h += `<div class="rp-row"><small>👨‍🌾 Çalışan: <b>${n}</b> (tarla çalışan kadar büyür)</small><button onclick="RTS.farmers(RTS.selB,1)">+1</button><button onclick="RTS.farmers(RTS.selB,5)">+5</button><button onclick="RTS.farmers(RTS.selB,-1)">−1</button><button onclick="RTS.farmers(RTS.selB,-999)">Boşalt</button></div>`; }
       if (B.drop) h += `<small>Köylüler ${B.drop.map(k => RICON[k]).join(' ')} buraya taşır.</small>`;
     } else if (this.sel.length) {
       const cnt = {}; for (const u of this.sel) cnt[u.type] = (cnt[u.type] || 0) + 1;
