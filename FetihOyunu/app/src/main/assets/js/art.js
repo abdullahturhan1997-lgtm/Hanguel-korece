@@ -51,7 +51,7 @@ const Art = {
     for (const [ox, oy, r] of [[0, -1.3, 0.62], [-0.45, -0.95, 0.48], [0.45, -0.95, 0.48]]) { x.beginPath(); x.arc(px + ox * s, py + oy * s, r * s, 0, 7); x.fill(); x.stroke(); }
   },
   drawCrew(x, f, front) {
-    const spots = f.type === 'cannon' ? [[-58, -6, 0], [-34, 14, 1], [22, 16, 1]] : [[-60, -8, 0], [52, -6, 0], [-14, 18, 1]];
+    const spots = f.type === 'sahi' ? [[-80, -6, 0], [-52, 14, 1], [-20, 18, 1], [30, 16, 1]] : f.type === 'cannon' ? [[-58, -6, 0], [-34, 14, 1], [22, 16, 1]] : [[-60, -8, 0], [52, -6, 0], [-14, 18, 1]];
     spots.forEach(([cx, cy, fr], i) => {
       if (fr !== front) return;
       const busy = f.atkT > 0 || ((this.t * 1.3 + i) % 3) < 1;
@@ -217,9 +217,13 @@ const Art = {
   drawHorse(x, f) {
     x.strokeStyle = INK; x.lineWidth = 2;
     for (const [lx, ph] of [[-11, 0], [-6, 2], [9, 1], [14, 3]]) { const s = Math.sin(f.ph + ph) * 5; x.beginPath(); x.moveTo(lx, -16); x.lineTo(lx + s, 0); x.stroke(); }
-    x.fillStyle = '#c8b28c'; x.lineWidth = 1.6;
+    x.fillStyle = f.camel ? '#d9b97a' : f.isCmd ? '#f1ece0' : '#c8b28c'; x.lineWidth = 1.6;
     x.beginPath(); x.ellipse(1, -21, 17, 7, 0, 0, 7); x.fill(); x.stroke();
-    x.beginPath(); x.moveTo(14, -24); x.lineTo(21, -36); x.lineTo(28, -33); x.lineTo(23, -24); x.closePath(); x.fill(); x.stroke();
+    if (f.camel) {
+      x.beginPath(); x.ellipse(-3, -28, 8, 6, 0, Math.PI, 0); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(13, -22); x.quadraticCurveTo(24, -26, 22, -40); x.lineTo(30, -40); x.lineTo(30, -36); x.lineTo(26, -35); x.quadraticCurveTo(26, -22, 17, -17); x.closePath(); x.fill(); x.stroke();
+    } else { x.beginPath(); x.moveTo(14, -24); x.lineTo(21, -36); x.lineTo(28, -33); x.lineTo(23, -24); x.closePath(); x.fill(); x.stroke(); }
+    if (f.isCmd) { x.fillStyle = f.color; x.beginPath(); x.moveTo(-12, -26); x.lineTo(10, -26); x.lineTo(12, -12); x.lineTo(-14, -12); x.closePath(); x.fill(); x.stroke(); x.strokeStyle = '#e8b923'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(-14, -13); x.lineTo(12, -13); x.stroke(); x.strokeStyle = INK; }
     x.lineWidth = 2; x.beginPath(); x.moveTo(-16, -22); x.quadraticCurveTo(-22, -18, -20, -10); x.stroke();
     x.fillStyle = f.color; x.fillRect(-6, -28, 12, 4);
   },
@@ -228,8 +232,20 @@ const Art = {
     for (const lx of [-14, -4, 8, 16]) { x.fillRect(lx - 4, -16, 8, 16); x.strokeRect(lx - 4, -16, 8, 16); }
     x.beginPath(); x.ellipse(0, -30, 26, 17, 0, 0, 7); x.fill(); x.stroke();
     x.beginPath(); x.arc(24, -36, 12, 0, 7); x.fill(); x.stroke();
-    x.beginPath(); x.moveTo(32, -32); x.quadraticCurveTo(40, -18, 34, -6); x.stroke();
-    x.fillStyle = f.color; rrect(x, -12, -55, 20, 9, 3); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(32, -32); x.quadraticCurveTo(40 + Math.sin(f.ph || 0) * 3, -18, 34, -6); x.stroke();
+    x.fillStyle = '#f4efe2'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(30, -28); x.quadraticCurveTo(40, -26, 44, -34); x.lineTo(42, -30); x.quadraticCurveTo(38, -24, 30, -25); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = INK; x.beginPath(); x.arc(28, -39, 1.3, 0, 7); x.fill();
+    x.fillStyle = '#a8a092'; x.beginPath(); x.ellipse(18, -36, 6, 9, 0.2, 0, 7); x.fill(); x.stroke();
+    // süslü örtü ve kule (hevdah)
+    x.fillStyle = f.color; x.beginPath(); x.moveTo(-18, -44); x.lineTo(14, -44); x.lineTo(12, -24); x.lineTo(-16, -24); x.closePath(); x.fill(); x.stroke();
+    x.strokeStyle = '#e8b923'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-16, -26); x.lineTo(12, -26); x.stroke(); x.strokeStyle = INK; x.lineWidth = 1.4;
+    x.fillStyle = '#c9a877'; rrect(x, -14, -60, 24, 15, 2); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(-15, -60); x.quadraticCurveTo(-2, -74, 11, -60); x.closePath(); x.fillStyle = '#e8b923'; x.fill(); x.stroke();
+    // sürücü (mahut) ve okçu
+    x.fillStyle = '#f6ecd4'; x.beginPath(); x.arc(20, -52, 4.5, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#f4efe2'; x.beginPath(); x.ellipse(20, -56, 5, 2.6, 0, 0, 7); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(20, -48); x.lineTo(19, -42); x.stroke();
+    x.fillStyle = '#f6ecd4'; x.beginPath(); x.arc(-2, -64, 4, 0, 7); x.fill(); x.stroke();
+    const sw = f.atkT > 0 ? -0.5 : 0.3; x.lineWidth = 1.8; x.beginPath(); x.moveTo(0, -62); x.lineTo(10 + Math.cos(sw) * 14, -62 + Math.sin(sw) * 14); x.stroke();
   },
   drawMachineShape(x, f) {
     x.save(); x.scale(f.dir || 1, 1);
@@ -242,6 +258,15 @@ const Art = {
       x.save(); x.translate(0, -26); x.rotate(a); x.lineWidth = 3; x.beginPath(); x.moveTo(-26, 0); x.lineTo(12, 0); x.stroke();
       if (f.atkT <= 0) { x.fillStyle = '#9a8b70'; x.lineWidth = 1.2; x.beginPath(); x.arc(-26, -4, 5, 0, 7); x.fill(); x.stroke(); }
       x.restore();
+    } else if (f.type === 'sahi') {
+      // Şahi topu: dev tunç namlu, iri tekerlekler
+      x.fillStyle = '#8b6a46'; x.fillRect(-34, -12, 50, 6); x.strokeRect(-34, -12, 50, 6);
+      for (const wx of [-22, 6]) { x.fillStyle = '#efe2c4'; x.beginPath(); x.arc(wx, -6, 10, 0, 7); x.fill(); x.stroke(); x.beginPath(); for (let a = 0; a < 6; a++) { x.moveTo(wx, -6); x.lineTo(wx + Math.cos(a) * 10, -6 + Math.sin(a) * 10); } x.stroke(); }
+      const rec = f.atkT > 0 ? -f.atkT * 10 : 0;
+      x.fillStyle = '#b8862b'; x.beginPath(); x.moveTo(-36 + rec, -30); x.lineTo(40 + rec, -25); x.lineTo(40 + rec, -13); x.lineTo(-36 + rec, -12); x.quadraticCurveTo(-44 + rec, -21, -36 + rec, -30); x.closePath(); x.fill(); x.stroke();
+      x.lineWidth = 1.2; for (const bx of [-24, -6, 14, 34]) { x.beginPath(); x.moveTo(bx + rec, -29 + (bx + 36) * 0.06); x.lineTo(bx + rec, -12); x.stroke(); }
+      x.fillStyle = '#2b2018'; x.beginPath(); x.ellipse(40 + rec, -19, 2.4, 5.5, 0, 0, 7); x.fill();
+      if (f.atkT > 0.15) { x.fillStyle = 'rgba(232,140,40,0.8)'; x.beginPath(); x.arc(48, -19, 8 * f.atkT * 3, 0, 7); x.fill(); }
     } else if (f.type === 'cannon') {
       x.fillStyle = '#efe2c4'; x.beginPath(); x.arc(-8, -7, 8, 0, 7); x.fill(); x.stroke();
       const rec = f.atkT > 0 ? -f.atkT * 7 : 0;
