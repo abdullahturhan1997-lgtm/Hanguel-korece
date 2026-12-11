@@ -9,11 +9,16 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 
 ## Oyun
 - Başlangıçta 1–99 düşman devlet (her biri ayrı taraf; birbirleriyle de savaşırlar), 0–10 müttefik, harita (Kıta Haritası ya da rastgele Orta/Büyük/Dev), keşif sisi ve başlangıç kaynağı seçilir.
-- **Kıta Haritası:** kullanıcının çizdiği dünya, oyunun mürekkep–parşömen üslubunda yeniden çizilmiş gerçek ölçekli oyun alanıdır (61440×40960). Şehirler bu dev haritada küçük kalır; 100 devlete kadar (sen + 99) yer vardır.
+- **Kıta Haritası:** kullanıcının çizdiği dünya, oyunun mürekkep–parşömen üslubunda yeniden çizilmiş gerçek ölçekli oyun alanıdır (92160×61440). Şehirler bu dev haritada küçük kalır; 100 devlete kadar (sen + 99) yer vardır.
   Oyun bütün dünya görünümüyle açılır ve kendi şehrine yaklaşır. Uzaktan bütün devletlerin toprakları (renkli bölge, kesikli sınır), başkent noktası ve adları görünür; kimin nerede olduğu bilinir ama askerleri ve binaları sisin altında kalır; şehirleri ve yürüyen adamları görmek için yaklaşmak gerekir.
   Yakında zemin (çimen, orman, dağ, çöl, kıyı, nehir, göl) arazi maskesinden çizilir. Gölgelendirme yoktur.
   Askerler uzak hedefe kıyıları dolanarak gider (yol bulma). Nehirler yürünerek (yavaş) geçilir; denize (sığ kıyı dahil) gemisiz girilemez, karşı kıyıya ve adalara ancak **gemi** ile geçilir.
-- **Kaynaklar:** çok sayıda orman ve koru, dağ eteklerinde ve ovalarda altın madenleri, çayır ve ormanlarda **böğürtlen çalılıkları** (yiyecek), deniz kıyısında, göl kenarlarında ve derelerde **balık**.
+- Dağ eteklerinde ve ovalarda altın madenleri, çayır ve ormanlarda **böğürtlen çalılıkları** (yiyecek), deniz kıyısında, göl kenarlarında ve derelerde **balık** bulunur.
+- **Arazi:** dağların iç kısımları sarp, karlı zirvelerdir; ordular buralardan geçemez, aradaki geçitlerden ve vadilerden dolaşır. Dağ yamaçları çok yavaş (atlı, top ve fil daha da yavaş), orman biraz yavaş geçilir. Deniz ve göller gemisiz geçilmez; sadece ince nehirler yürünerek (yavaş) geçilir.
+- **Kaynaklar:** dev ormanlık alanlar, yüz binlerce ağaç, daha çok altın, böğürtlen ve balık.
+- **Bölük bölük yürüyüş:** savaşçılar uzak bir yere gönderilince uzun bir kol halinde, 20 kişilik bölükler hâlinde yürür (önde atlılar, kral, piyade, okçular, toplar, artçı atlılar). Hepsi aynı hızda ilerler; toplar atlarla çekildiği için geride kalmaz. Hedefe varan bölükler savaş düzenine açılır.
+- **Konaklama:** orduyu seçip "⛺ Konakla"ya bas, sonra yeri göster. Ordu varınca ordugâh kurar: çevresine kapılı tahta sur, köşelerde kamp kuleleri, içeride çadırlar, kamp ateşleri, komutan otağı. Kapıların iki yanında nöbetçiler, surlarda ve kulelerde okçular durur; kalan askerler karşılıklı talim yapar, düşman yaklaşırsa savaşır.
+- **Surlar:** askerleri seçip kendi surunun üstüne dokun: sura çıkıp nöbet tutarlar (okçular daha uzağa atar, surdakiler daha az hasar alır). Piyadeler düşman suruna gelince kancalı ip fırlatıp tırmanır ve öbür tarafa iner; atlılar ve toplar suru döver.
 - **Gemiler:** kıyıya **Tersane** kurulur, buradan **Kadırga** yapılır (24 kişi taşır).
   Askerleri seçip kendi gemine dokun: binerler (gemi uzaktaysa yanaşır). Gemiyi seçip karaya dokun: kıyıya gider, askerleri indirir; ya da "⚓ Karaya çık".
   Gemideki okçular ok atar. Gemiyi düşman gemisine sür: yanaşınca yakın dövüşçüler karşı gemiye atlayıp savaşır; gemide sahibinden kimse kalmazsa gemi ele geçer. Batan gemideki herkes boğulur.

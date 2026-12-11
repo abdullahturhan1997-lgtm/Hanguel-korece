@@ -302,6 +302,8 @@ const BA = {
       if (age <= 1) this.woodTower(x, bx, by, 38, col);
       else if (age === 2) { Art.drawTower(x, bx, by, false); this.flag(x, bx, by - 78, 16, col); }
       else this.turret(x, bx, by, 32, 74, sty, col);
+    } else if (t === 'kkule') {
+      this.woodTower(x, bx, by, 46, col);
     } else if (t === 'degirmen') {
       this.mill(x, bx - 4, by - 2, age, b.ang || 0, col);
       this.sack(x, bx + 26, by); this.sack(x, bx + 34, by - 3); this.goldPile(x, bx - 28, by - 2);
