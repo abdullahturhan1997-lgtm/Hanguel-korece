@@ -224,7 +224,9 @@ const RTS = {
       const hh = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1103515245); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
       const vn = (x, y) => { const g = 9, X = x / g, Y = y / g, i = Math.floor(X), j = Math.floor(Y), fx = X - i, fy = Y - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); return lerp(lerp(hh(i, j), hh(i + 1, j), sx), lerp(hh(i, j + 1), hh(i + 1, j + 1), sx), sy); };
       const HI = new Uint8Array(N);
-      for (let j = 0; j < N; j++) if (T[j] === 2 && dd[j] >= 2 && vn(j % W, (j / W) | 0) > 0.3) HI[j] = 1;
+      // Şimdilik kapalı: askerler dağlarda sıkışıyordu (açmak için STEEP = true)
+      const STEEP = false;
+      if (STEEP) for (let j = 0; j < N; j++) if (T[j] === 2 && dd[j] >= 2 && vn(j % W, (j / W) | 0) > 0.3) HI[j] = 1;
       this.HI = HI;
       // Yol bulma için kaba ızgara (2x2 ince hücre): yarısından azı yürünürse geçilmez
       const PW = M.w >> 1, PH = M.h >> 1, PT = new Uint8Array(PW * PH);
@@ -963,7 +965,7 @@ const RTS = {
     if (d < 3) { u.blk = 0; return true; }
     let st = Math.min(d, (sp || u.speed) * dt);
     // Arazi hızı: sığ su/nehir yavaş, dağ yamacı çok yavaş (atlı ve top daha da), orman biraz yavaş
-    if (this.kita && !u.naval && !u.climb) { const tv = this.terr(u.x, u.y); st *= tv >= 5 ? 0.6 : tv === 2 ? (MOUNT(u) || u.machine || u.big ? 0.38 : 0.55) : tv === 1 ? 0.85 : 1; }
+    if (this.kita && !u.naval && !u.climb) { const tv = this.terr(u.x, u.y); st *= tv >= 5 ? 0.6 : tv === 1 ? 0.9 : 1; }
     let nx = u.x + dx / d * st, ny = u.y + dy / d * st;
     if (this.blocked(u, nx, ny)) {
       // Binaya çarptıysa en uygun köşesinden dolaş
