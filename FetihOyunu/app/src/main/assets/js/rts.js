@@ -721,8 +721,9 @@ const RTS = {
     let spd = Math.min(...list.filter(u => !u.machine && !u.big).map(u => u.speed), 1e9); if (spd >= 1e9) spd = Math.min(...list.map(u => u.speed));
     if (C) { C.fx = fx; C.fy = fy; }
     const fin = slots.map(([u, a, b]) => [u, wx + lx * a + fx * (b + depth), wy + ly * a + fy * (b + depth)]);
-    if (list.length >= 4 && Math.hypot(wx - cx, wy - cy) > 650) return this.marchArmy(list, fin, k, spd, wx, wy, cx, cy, face, C);
-    for (const [u, x, y] of fin) { u.order = { k, x, y, face, spd: list.length > 1 ? spd : 0 }; u.ap = null; }
+    // Bölük bölük uzun kol sadece konaklamaya giderken; normal yürüyüş ve saldırıda doğrudan giderler
+    if (C && list.length >= 4 && Math.hypot(wx - cx, wy - cy) > 650) return this.marchArmy(list, fin, k, spd, wx, wy, cx, cy, face, C);
+    for (const [u, x, y] of fin) { u.order = { k, x, y, face, spd: list.length > 1 && k !== 'amove' ? spd : 0 }; u.ap = null; }
     this.giveRoute(list);
   },
   selectBox([x1, y1, x2, y2]) {
