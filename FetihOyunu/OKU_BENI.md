@@ -8,13 +8,19 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 - **APK:** GitHub → Actions → *Fetih Oyunu APK Olustur* → Run workflow → Artifacts → `Fetih-Oyunu-APK`.
 
 ## Oyun
-- Başlangıçta 1–99 düşman devlet (her biri ayrı taraf; birbirleriyle de savaşırlar), 0–10 müttefik, harita (Kıta Haritası ya da rastgele Orta/Büyük/Dev), keşif sisi ve başlangıç kaynağı seçilir.
+- Başlangıçta 1–99 düşman devlet (her biri ayrı taraf; birbirleriyle savaşırlar), 0–10 müttefik, harita (Kıta Haritası ya da rastgele Orta/Büyük/Dev), keşif sisi ve başlangıç kaynağı seçilir.
 - **Kıta Haritası:** kullanıcının çizdiği dünya, oyunun mürekkep–parşömen üslubunda yeniden çizilmiş gerçek ölçekli oyun alanıdır (92160×61440). Şehirler bu dev haritada küçük kalır; 100 devlete kadar (sen + 99) yer vardır.
   Oyun bütün dünya görünümüyle açılır ve kendi şehrine yaklaşır. Uzaktan bütün devletlerin toprakları (renkli bölge, kesikli sınır), başkent noktası ve adları görünür; kimin nerede olduğu bilinir ama askerleri ve binaları sisin altında kalır; şehirleri ve yürüyen adamları görmek için yaklaşmak gerekir.
   Yakında zemin (çimen, orman, dağ, çöl, kıyı, nehir, göl) arazi maskesinden çizilir. Gölgelendirme yoktur.
   Askerler uzak hedefe kıyıları dolanarak gider (yol bulma). Nehirler yürünerek (yavaş) geçilir; denize (sığ kıyı dahil) gemisiz girilemez, karşı kıyıya ve adalara ancak **gemi** ile geçilir.
 - Dağ eteklerinde ve ovalarda altın madenleri, çayır ve ormanlarda **böğürtlen çalılıkları** (yiyecek), deniz kıyısında, göl kenarlarında ve derelerde **balık** bulunur.
-- **Arazi:** dağların iç kısımları sarp, karlı zirvelerdir; ordular buralardan geçemez, aradaki geçitlerden ve vadilerden dolaşır. Dağ yamaçları çok yavaş (atlı, top ve fil daha da yavaş), orman biraz yavaş geçilir. Deniz ve göller gemisiz geçilmez; sadece ince nehirler yürünerek (yavaş) geçilir.
+- **Arazi:** dağlar şimdilik yürünerek geçilebilir (sarp zirveler kapalı), orman biraz yavaş geçilir. Deniz ve göller gemisiz geçilmez; sadece ince nehirler yürünerek (yavaş) geçilir.
+- **Barış ve savaş:** düşman devletler sen (ya da müttefiklerin) onlara saldırmadıkça sana saldırmaz; boştaki askerler barıştaki devletlerin askerlerine dokunmaz. Bir askerine ya da binasına vurduğun an (doğrudan saldırı, "⚔ Saldırı yürüyüşü", top/ok isabeti) o devletle savaş başlar ve kısa sürede karşılık verir. Üstteki çubukta 🕊 barış, ⚔ savaş demektir. Yapay zekâ devletleri birbiriyle savaşmayı sürdürür.
+- **Efsanevi diyarlar** (kıta haritasında, bütün üslerden uzakta; adları uzaktan görünür): topraklarına giren herkese saldırırlar, sınırlarının dışına kovalamazlar. Ölen yaratıklar yuvadan yeniden çıkar, boştakiler yaralarını sarar. Tek okla ölmezler.
+  - 🐍 **Şahmeran Krallığı:** taçlı Şahmeran (uzaktan zehir tükürür), kobra yeleli **yılan askerleri**, ona biat etmiş **köle askerler** ve köle okçular; yılanlı sütunlu mağara saray, yılan yuvaları, yumurtalar, zehir gölleri. Şahmeran'ı öldürürsen köleler zincirlerini kırıp sana katılır.
+  - 👁 **Tepegöz Yurdu:** tek gözlü dev Tepegöz (uzaktan kaya fırlatır) ve boynuzlu devler; kemikli mağara, koyun ağılı.
+  - 🦅 **Zümrüdüanka Yuvası:** uçan Zümrüdüanka (ateş saçar) ve dev kartallar; kaya sütunu üstünde altın yumurtalı yuva.
+- **Şehir Devleti** (kıtanın bir kenarında): taş surlu, dört kapılı, ızgara sokaklı düzenli bir şehir. Ortada saray ve meydan, mahallelerde taş evler, kışlalar, okçu talimhanesi, ahır, tophane, değirmenler; sur dışında tarlalar. Sokaklarda dolaşan ve tarlada çalışan **halkı**, kendi hükümdarı ve güçlü ordusu vardır: surlarda okçu ve arbaletliler, kapılarda kalkanlılar, meydanda mızraklı ve baltalı birlikler, atlılar ve toplar, köşe ve kapı kuleleri. Askerleri normalden çok daha dayanıklıdır, ölenlerin yerine kışlalardan yenisi çıkar. Saldırmadıkça barışçıldır; saldırırsan şehri savunur ve seçkin askerleriyle sana akın düzenler.
 - **Kaynaklar:** dev ormanlık alanlar, yüz binlerce ağaç, daha çok altın, böğürtlen ve balık.
 - **Bölük bölük yürüyüş:** ordu "⛺ Konakla" ile uzak bir yere gönderilince uzun bir kol halinde, 20 kişilik bölükler hâlinde yürür (önde atlılar, kral, piyade, okçular, toplar, artçı atlılar). Hepsi aynı hızda ilerler; toplar atlarla çekildiği için geride kalmaz. Hedefe varan bölükler savaş düzenine açılır. Normal yürüyüşte ve saldırıda kol oluşturmazlar, doğrudan giderler.
 - **Konaklama:** orduyu seçip "⛺ Konakla"ya bas, sonra yeri göster. Ordu varınca ordugâh kurar: çevresine kapılı tahta sur, köşelerde kamp kuleleri, içeride çadırlar, kamp ateşleri, komutan otağı. Kapıların iki yanında nöbetçiler, surlarda ve kulelerde okçular durur; kalan askerler karşılıklı talim yapar, düşman yaklaşırsa savaşır.
@@ -47,6 +53,7 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 | `js/rts.js` | Oyun motoru: harita, kaynaklar, binalar, birlikler, savaş, yol bulma, sis, yapay zekâ, çizim, arayüz |
 | `js/kita_mask.js` | Kullanıcının harita resminden çıkarılan arazi maskesi (`tools/build_mask.py harita.png kita_mask.js` ile üretilir); oyun haritayı bu maskeden çizer |
 | `js/art.js` | Mürekkep çizimleri: asker, at, makine, ceset, ağaç, çadır, kule, sur, tarla |
+| `js/mystic.js` | Efsanevi yaratıklar ve yuvaları: Şahmeran, yılan askeri, Tepegöz, dev, Zümrüdüanka, kartal |
 | `js/bldart.js` | Dönemlere ve kültüre göre bina çizimleri (otağ, kütük ev, taş saray, değirmen) |
 | `js/town.js`, `js/hats.js` | Şehir çizimleri ve kültürel başlıklar |
 | `js/data.js` | Kültürler, devletler, kıyafetler |
