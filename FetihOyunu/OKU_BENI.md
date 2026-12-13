@@ -9,6 +9,7 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 
 ## Oyun
 - Başlangıçta 1–99 düşman devlet (her biri ayrı taraf; birbirleriyle savaşırlar), 0–10 müttefik, harita (Kıta Haritası ya da rastgele Orta/Büyük/Dev), keşif sisi ve başlangıç kaynağı seçilir.
+- **Başlangıç yeri:** Kıta Haritası seçiliyken başlangıç ekranındaki küçük haritaya dokunarak üssünün yerini kendin seçersin (kırmızı sancak). Üs, dokunduğun yere en yakın uygun düzlüğe kurulur; su ve ana karadan ayrı adalar (soluk çizilir) seçilemez. Seçmezsen yerin rastgele olur. Müttefiklerin yanına, düşmanlar uzağa yerleşir.
 - **Kıta Haritası:** kullanıcının çizdiği dünya, oyunun mürekkep–parşömen üslubunda yeniden çizilmiş gerçek ölçekli oyun alanıdır (92160×61440). Şehirler bu dev haritada küçük kalır; 100 devlete kadar (sen + 99) yer vardır.
   Oyun bütün dünya görünümüyle açılır ve kendi şehrine yaklaşır. Uzaktan bütün devletlerin toprakları (renkli bölge, kesikli sınır), başkent noktası ve adları görünür; kimin nerede olduğu bilinir ama askerleri ve binaları sisin altında kalır; şehirleri ve yürüyen adamları görmek için yaklaşmak gerekir.
   Yakında zemin (çimen, orman, dağ, çöl, kıyı, nehir, göl) arazi maskesinden çizilir. Gölgelendirme yoktur.
@@ -21,6 +22,10 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
   - 👁 **Tepegöz Yurdu:** tek gözlü dev Tepegöz (uzaktan kaya fırlatır) ve boynuzlu devler; kemikli mağara, koyun ağılı.
   - 🦅 **Zümrüdüanka Yuvası:** uçan Zümrüdüanka (ateş saçar) ve dev kartallar; kaya sütunu üstünde altın yumurtalı yuva.
   - 😈 **Şeytan Yerleşkesi** (kıtanın senden en uzak ucunda): dev, kanatlı, alev haleli **Şeytan** (uzaktan ateş saçar), yabalı **iblisler** ve ateş topu atan, dumandan gövdeli **cinler**; kara kaya burçlu, kafatası kapılı kale, lav hendeği, ateş kuyuları. En güçlü diyardır, ölenleri en hızlı yenilenir.
+- **Göçebe kabileler** (kıta haritasında 9 oba): kadınlı, çoluk çocuklu, yaşlılarıyla, sürüleri ve yük hayvanlarıyla kıtada dolaşırlar. Her birinin kendi ırkı (ten rengi), kılığı, başlığı, çadırı ve savaşçıları vardır:
+  ⛺ Türkmen Obası (yurtlar, atlılar, koyun), 🐪 Bedevi Kabilesi (kara kıl çadırlar, deve süvarileri, keçi), 🐫 Tuareg Kervanı (mavi sarıklı, develi), 🏹 Moğol Aşireti (keçe yurtlar, atlı okçular), 🛡 Maasai Göçerleri (kerpiç kulübeler, mızraklılar, sığır), 🪶 Kızılderili Kabilesi (tipiler, tüylü okçular), 🎻 Çingene Kervanı (renkli çadırlar, atlı arabalar), 🐎 Kazak Ordası (yurtlar, atlılar), 🦌 Kuzey Ren Göçerleri (tipiler).
+  Obada çadırlar, ortada kazanlı ocak, halı gergisi; kadınlar başında testi ya da kucağında bebekle dolaşır, çocuklar koşuşur, yaşlılar bastonla yürür, sürü otlakta otlar, savaşçılar obanın çevresinde nöbet tutar. 2–4 dakikada bir obayı toplayıp hep birlikte 3–7 bin adım ötedeki yeni bir yurda göçerler.
+  Saldırmadıkça barışçıldırlar. Saldırırsan savaşçıları karşılık verir (boştaki askerler kadın, çocuk ve hayvanlara kendiliğinden saldırmaz). Savaşçısı kalmayan oba teslim olur ve haraç verir (+500 🍖, +250 💰); bir süre düşman görmezse barışır.
 - **Şehir Devleti** (kıtanın bir kenarında): taş surlu, dört kapılı, ızgara sokaklı düzenli bir şehir. Ortada saray ve meydan, mahallelerde taş evler, kışlalar, okçu talimhanesi, ahır, tophane, değirmenler; sur dışında tarlalar. Sokaklarda dolaşan ve tarlada çalışan **halkı**, kendi hükümdarı ve güçlü ordusu vardır: surlarda okçu ve arbaletliler, kapılarda kalkanlılar, meydanda mızraklı ve baltalı birlikler, atlılar ve toplar, köşe ve kapı kuleleri. Askerleri normalden çok daha dayanıklıdır, ölenlerin yerine kışlalardan yenisi çıkar. Saldırmadıkça barışçıldır; saldırırsan şehri savunur ve seçkin askerleriyle sana akın düzenler.
 - **Kaynaklar:** dev ormanlık alanlar, yüz binlerce ağaç, daha çok altın, böğürtlen ve balık.
 - **Bölük bölük yürüyüş:** ordu "⛺ Konakla" ile uzak bir yere gönderilince uzun bir kol halinde, 20 kişilik bölükler hâlinde yürür (önde atlılar, kral, piyade, okçular, toplar, artçı atlılar). Hepsi aynı hızda ilerler; toplar atlarla çekildiği için geride kalmaz. Hedefe varan bölükler savaş düzenine açılır. Normal yürüyüşte ve saldırıda kol oluşturmazlar, doğrudan giderler.
@@ -57,7 +62,7 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 | `js/rts.js` | Oyun motoru: harita, kaynaklar, binalar, birlikler, savaş, yol bulma, sis, yapay zekâ, çizim, arayüz |
 | `js/kita_mask.js` | Kullanıcının harita resminden çıkarılan arazi maskesi (`tools/build_mask.py harita.png kita_mask.js` ile üretilir); oyun haritayı bu maskeden çizer |
 | `js/art.js` | Mürekkep çizimleri: asker, at, makine, ceset, ağaç, çadır, kule, sur, tarla |
-| `js/mystic.js` | Efsanevi yaratıklar ve yuvaları: Şahmeran, yılan askeri, Tepegöz, dev, Zümrüdüanka, kartal |
+| `js/mystic.js` | Efsanevi yaratıklar ve yuvaları: Şahmeran, yılan askeri, Tepegöz, dev, Zümrüdüanka, kartal, Şeytan; göçebe kabilelerin insanları, sürüleri ve çadırları |
 | `js/bldart.js` | Dönemlere ve kültüre göre bina çizimleri (otağ, kütük ev, taş saray, değirmen) |
 | `js/town.js`, `js/hats.js` | Şehir çizimleri ve kültürel başlıklar |
 | `js/data.js` | Kültürler, devletler, kıyafetler |

@@ -16,6 +16,9 @@ const Myth = {
     else if (kind === 'anka' || kind === 'bird') this.bird(x, f, sw, kind === 'anka');
     else if (kind === 'devil') this.devil(x, f, sw, w, f.type === 'seytan');
     else if (kind === 'cin') this.cin(x, f, sw);
+    else if (kind === 'person') this.person(x, f, w);
+    else if (kind === 'herd') this.herd(x, f, w);
+    else if (kind === 'pack') this.pack(x, f);
     x.restore();
   },
   snakeHead(x, hx, hy, s, col, id) {
@@ -207,6 +210,147 @@ const Myth = {
     x.fillStyle = '#1d1712'; x.beginPath(); x.ellipse(2, -52, 6.6, 2.4, 0, Math.PI, 0); x.fill(); x.beginPath(); x.moveTo(2, -54); x.quadraticCurveTo(5, -60, 1, -63); x.lineTo(0, -54); x.fill();
   },
   // Yuvalar / saraylar: b.x,b.y merkez; zemin çizgisi b.y + b.h/2
+  /* ---------- Göçebe kabileler: kadın, çocuk, yaşlı, sürü, yük hayvanı, çadırlar ---------- */
+  person(x, f, w) {
+    const old = f.type === 'yasli', kid = f.type === 'cocuk', fem = f.type === 'kadin' || (f.id % 2 === 0), skin = f.skin || '#f6ecd4';
+    const robe = f.robe || '#8b5a2b', scarf = f.scarf || '#c0281e', I = INK;
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    if (old) { x.translate(0, 2); }
+    // bacaklar
+    x.strokeStyle = I; x.lineWidth = 2.4; x.beginPath();
+    if (fem) { x.moveTo(-3, -6); x.lineTo(-3 + w * 3, 0); x.moveTo(3, -6); x.lineTo(3 - w * 3, 0); }
+    else { x.moveTo(0, -18); x.lineTo(w * 6, 0); x.moveTo(0, -18); x.lineTo(-w * 6, 0); }
+    x.stroke();
+    x.save();
+    if (old) { x.translate(0, -18); x.rotate(0.28); x.translate(0, 18); }
+    // gövde: kadında uzun entari, erkekte diz boyu cepken
+    x.fillStyle = robe; x.strokeStyle = I; x.lineWidth = 1.3; x.beginPath();
+    if (fem) { x.moveTo(-3, -36); x.quadraticCurveTo(-6, -20, -10 + w, -3); x.lineTo(10 + w, -3); x.quadraticCurveTo(6, -20, 3, -36); }
+    else { x.moveTo(-3, -36); x.lineTo(-7, -14); x.lineTo(7, -14); x.lineTo(3, -36); }
+    x.closePath(); x.fill(); x.stroke();
+    // kuşak / önlük
+    x.strokeStyle = fem ? scarf : '#5a3d22'; x.lineWidth = 2; x.beginPath(); x.moveTo(-4.5, -25); x.lineTo(4.5, -25); x.stroke();
+    if (fem && !kid) { x.fillStyle = 'rgba(251,247,236,0.55)'; x.beginPath(); x.moveTo(-3, -24); x.lineTo(-5, -6); x.lineTo(5, -6); x.lineTo(3, -24); x.closePath(); x.fill(); }
+    // kollar ve taşıdıkları
+    const load = kid ? 0 : f.id % 4;
+    x.strokeStyle = I; x.lineWidth = 2.2; x.beginPath();
+    if (old) { x.moveTo(1, -33); x.lineTo(9, -24); x.stroke(); x.strokeStyle = '#6b4a2b'; x.lineWidth = 2; x.beginPath(); x.moveTo(9, -34); x.lineTo(11, 2); x.stroke(); }
+    else if (fem && load === 1) { x.moveTo(1, -33); x.lineTo(7, -46); x.moveTo(-1, -33); x.lineTo(-5, -24); x.stroke(); }
+    else if (fem && load === 2) { x.moveTo(1, -33); x.lineTo(6, -27); x.lineTo(1, -24); x.stroke(); }
+    else { x.moveTo(1, -33); x.lineTo(5 + w * 3, -22); x.moveTo(-1, -33); x.lineTo(-5 - w * 3, -22); x.stroke(); }
+    x.restore();
+    // baş
+    const hx = old ? 6 : 1, hy = old ? -43 : -43;
+    x.fillStyle = skin; x.strokeStyle = I; x.lineWidth = 1.6; x.beginPath(); x.arc(hx, hy, 6, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = I; x.beginPath(); x.arc(hx + 2.5, hy - 0.5, 0.9, 0, 7); x.fill();
+    if (fem) {
+      if (f.braid && !old) { x.fillStyle = '#1e1612'; x.beginPath(); x.arc(hx - 0.5, hy - 2, 6.4, Math.PI * 0.9, Math.PI * 2.1); x.fill(); x.strokeStyle = '#1e1612'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(hx - 4, hy + 1); x.lineTo(hx - 5, hy + 16); x.stroke(); x.fillStyle = scarf; x.fillRect(hx - 6.5, hy + 12, 3, 3); x.strokeStyle = f.robe; x.lineWidth = 1.6; x.beginPath(); x.moveTo(hx - 6, hy - 4); x.lineTo(hx + 6, hy - 5); x.stroke(); }
+      else if (kid && f.id % 3) { x.fillStyle = '#2b2018'; x.beginPath(); x.arc(hx - 0.5, hy - 2, 6.2, Math.PI * 0.95, Math.PI * 2.05); x.fill(); x.strokeStyle = '#2b2018'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(hx - 5, hy); x.quadraticCurveTo(hx - 9, hy + 6, hx - 6, hy + 12); x.stroke(); }
+      else {
+        x.fillStyle = old ? '#f4f0e4' : scarf; x.strokeStyle = I; x.lineWidth = 1.1; x.beginPath();
+        x.moveTo(hx + 5, hy + 3); x.arc(hx, hy - 0.5, 7.2, -0.15, Math.PI + 0.6, true); x.quadraticCurveTo(hx - 10, hy + 10, hx - 5, hy + 14); x.lineTo(hx - 2, hy + 5); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = 'rgba(251,247,236,0.6)'; x.beginPath(); x.arc(hx - 3, hy - 4, 1, 0, 7); x.arc(hx + 1, hy - 6, 1, 0, 7); x.fill();
+      }
+      if (!kid && load === 1) { x.fillStyle = '#b5622e'; x.strokeStyle = I; x.lineWidth = 1.1; x.beginPath(); x.moveTo(hx - 5, hy - 7); x.quadraticCurveTo(hx - 7, hy - 16, hx - 2, hy - 19); x.lineTo(hx - 2, hy - 22); x.lineTo(hx + 2, hy - 22); x.lineTo(hx + 2, hy - 19); x.quadraticCurveTo(hx + 7, hy - 16, hx + 5, hy - 7); x.closePath(); x.fill(); x.stroke(); }
+      if (!kid && load === 2) { x.fillStyle = '#f4efe2'; x.strokeStyle = I; x.lineWidth = 1; x.beginPath(); x.ellipse(6, -27, 5, 3.4, 0.3, 0, 7); x.fill(); x.stroke(); x.fillStyle = skin; x.beginPath(); x.arc(9.5, -29, 2.4, 0, 7); x.fill(); x.stroke(); }
+    } else {
+      if (old) { x.fillStyle = '#f4f0e4'; x.strokeStyle = I; x.lineWidth = 0.9; x.beginPath(); x.moveTo(hx - 3, hy + 2); x.quadraticCurveTo(hx + 1, hy + 15, hx + 6, hy + 2); x.closePath(); x.fill(); x.stroke(); }
+      if (f.hat && f.hat !== 'yok') Art.drawHelmet(x, f.hat, hx, hy, f.color, f);
+      else { x.fillStyle = '#2b2018'; x.beginPath(); x.arc(hx - 0.5, hy - 2, 6.2, Math.PI * 0.95, Math.PI * 2.05); x.fill(); }
+    }
+  },
+  // Sürü: koyun, keçi ya da sığır
+  herd(x, f, w) {
+    const k = f.herd || 'koyun', I = INK;
+    if (k === 'inek') {
+      x.strokeStyle = I; x.lineWidth = 2;
+      for (const [lx, ph] of [[-10, 0], [-6, 2], [8, 1], [12, 3]]) { const s = Math.sin((f.ph || 0) + ph) * 3; x.beginPath(); x.moveTo(lx, -12); x.lineTo(lx + s, 0); x.stroke(); }
+      x.fillStyle = f.id % 2 ? '#8b5a2b' : '#f1ece0'; x.lineWidth = 1.4; x.beginPath(); x.ellipse(1, -16, 15, 7, 0, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = f.id % 2 ? '#f1ece0' : '#3a2a1e'; x.beginPath(); x.ellipse(-4, -17, 4, 3, 0.4, 0, 7); x.fill();
+      x.fillStyle = f.id % 2 ? '#8b5a2b' : '#f1ece0'; x.beginPath(); x.ellipse(18, -18, 5, 4, 0.3, 0, 7); x.fill(); x.stroke();
+      x.strokeStyle = '#e8dcc0'; x.lineWidth = 1.8; x.beginPath(); x.moveTo(17, -21); x.quadraticCurveTo(14, -30, 9, -29); x.moveTo(19, -21); x.quadraticCurveTo(24, -30, 29, -28); x.stroke();
+      x.strokeStyle = I; x.lineWidth = 1.4; x.beginPath(); x.moveTo(-14, -17); x.quadraticCurveTo(-18, -12, -17, -4); x.stroke();
+      return;
+    }
+    const goat = k === 'keci';
+    x.strokeStyle = I; x.lineWidth = 1.6;
+    for (const [lx, ph] of [[-5, 0], [-2, 2], [4, 1], [7, 3]]) { const s = Math.sin((f.ph || 0) + ph) * 2.4; x.beginPath(); x.moveTo(lx, -7); x.lineTo(lx + s, 0); x.stroke(); }
+    x.fillStyle = goat ? (f.id % 3 ? '#2b2522' : '#8b6a46') : '#fbf7ec'; x.lineWidth = 1.1;
+    if (goat) { x.beginPath(); x.ellipse(1, -10, 9, 4.6, 0, 0, 7); x.fill(); x.stroke(); }
+    else { x.beginPath(); for (let i = -2; i <= 2; i++) x.arc(1 + i * 3.4, -10 - Math.abs(i % 2) * 1.6, 4.4, 0, 7); x.fill(); x.beginPath(); x.ellipse(1, -10, 9.5, 5.4, 0, 0, 7); x.stroke(); }
+    x.fillStyle = goat ? x.fillStyle : '#2b2018'; x.beginPath(); x.ellipse(11, -12, 3, 2.4, 0.3, 0, 7); x.fill(); if (goat) x.stroke();
+    if (goat) { x.strokeStyle = '#6b5a48'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(10, -14); x.quadraticCurveTo(8, -20, 5, -19); x.stroke(); x.strokeStyle = I; x.beginPath(); x.moveTo(12, -10); x.lineTo(12, -7); x.stroke(); }
+  },
+  // Yük hayvanı: heybeli at ya da deve
+  pack(x, f) {
+    Art.drawHorse(x, { ph: f.ph || 0, camel: f.camel, color: f.color });
+    const I = INK; x.strokeStyle = I; x.lineWidth = 1.1;
+    for (const [bx, c] of [[-9, '#b5622e'], [3, f.robe || '#7d3c98']]) { x.fillStyle = c; rrect(x, bx, -34, 10, 14, 2.4); x.fill(); x.stroke(); }
+    x.fillStyle = '#d9c49a'; x.beginPath(); x.ellipse(-2, -37, 10, 3.6, 0, 0, 7); x.fill(); x.stroke();
+    x.strokeStyle = 'rgba(251,247,236,0.7)'; x.lineWidth = 1; x.beginPath(); x.moveTo(-8, -28); x.lineTo(0, -28); x.moveTo(4, -28); x.lineTo(12, -28); x.stroke();
+    if (f.camel) { x.strokeStyle = I; x.lineWidth = 1; x.beginPath(); x.moveTo(27, -36); x.lineTo(30, -30); x.stroke(); x.fillStyle = '#e8b923'; x.beginPath(); x.arc(30, -29, 1.6, 0, 7); x.fill(); }
+  },
+  // Oba: yurt, çadır, tipi, kulübe, ocak, araba
+  tribeItem(x, d, col) {
+    const I = INK, tx = d.x, ty = d.y, s = d.s || 1;
+    if (d.k === 'yurt') return BA.yurt(x, tx, ty, 26 * s, col, d.smoke);
+    if (d.k === 'tent') {
+      // kara çadır (kıl çadır): alçak, geniş, direkli
+      const w = 64 * s, h = 26 * s;
+      x.fillStyle = 'rgba(43,32,24,0.18)'; x.beginPath(); x.ellipse(tx + 4, ty + 2, w * 0.6, w * 0.14, 0, 0, 7); x.fill();
+      x.strokeStyle = I; x.lineWidth = 1.3; x.fillStyle = d.dark ? '#3a302a' : '#e9dcc0';
+      x.beginPath(); x.moveTo(tx - w / 2, ty); x.lineTo(tx - w * 0.42, ty - h * 0.8); x.quadraticCurveTo(tx - w * 0.2, ty - h * 1.05, tx, ty - h); x.quadraticCurveTo(tx + w * 0.2, ty - h * 1.05, tx + w * 0.42, ty - h * 0.8); x.lineTo(tx + w / 2, ty); x.closePath(); x.fill(); x.stroke();
+      x.strokeStyle = d.dark ? 'rgba(244,234,208,0.35)' : 'rgba(43,32,24,0.3)'; x.lineWidth = 1; x.beginPath(); for (let i = -2; i <= 2; i++) { x.moveTo(tx + i * w * 0.18, ty - h * 0.95); x.lineTo(tx + i * w * 0.2, ty); } x.stroke();
+      x.fillStyle = col; x.fillRect(tx - w * 0.45, ty - h * 0.42, w * 0.9, 3 * s);
+      x.fillStyle = '#2b2018'; x.beginPath(); x.rect(tx - 8 * s, ty - h * 0.6, 16 * s, h * 0.6); x.fill();
+      x.strokeStyle = I; x.lineWidth = 1; x.beginPath(); x.moveTo(tx - w / 2, ty - h * 0.5); x.lineTo(tx - w * 0.62, ty); x.moveTo(tx + w / 2, ty - h * 0.5); x.lineTo(tx + w * 0.62, ty); x.stroke();
+      return;
+    }
+    if (d.k === 'tipi') {
+      const w = 34 * s, h = 58 * s;
+      x.fillStyle = 'rgba(43,32,24,0.18)'; x.beginPath(); x.ellipse(tx + 3, ty + 2, w * 0.62, w * 0.16, 0, 0, 7); x.fill();
+      x.strokeStyle = '#5a3d22'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(tx - 4, ty - h - 10); x.lineTo(tx + 4, ty - h + 12); x.moveTo(tx + 5, ty - h - 9); x.lineTo(tx - 4, ty - h + 12); x.moveTo(tx, ty - h - 12); x.lineTo(tx, ty - h + 10); x.stroke();
+      x.fillStyle = '#e6d3ac'; x.strokeStyle = I; x.lineWidth = 1.3; x.beginPath(); x.moveTo(tx - w / 2, ty); x.lineTo(tx - 3, ty - h); x.lineTo(tx + 3, ty - h); x.lineTo(tx + w / 2, ty); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = col; x.beginPath(); x.moveTo(tx - w * 0.38, ty - h * 0.22); x.lineTo(tx + w * 0.38, ty - h * 0.22); x.lineTo(tx + w * 0.35, ty - h * 0.3); x.lineTo(tx - w * 0.35, ty - h * 0.3); x.closePath(); x.fill();
+      x.fillStyle = '#2b2018'; for (let i = -1; i <= 1; i++) { x.beginPath(); x.moveTo(tx + i * 6 * s - 3, ty - h * 0.42); x.lineTo(tx + i * 6 * s, ty - h * 0.52); x.lineTo(tx + i * 6 * s + 3, ty - h * 0.42); x.closePath(); x.fill(); }
+      x.fillStyle = '#5a4430'; x.beginPath(); x.moveTo(tx - 6 * s, ty); x.quadraticCurveTo(tx, ty - h * 0.36, tx + 6 * s, ty); x.closePath(); x.fill(); x.stroke();
+      return;
+    }
+    if (d.k === 'hut') {
+      const r = 22 * s;
+      x.fillStyle = 'rgba(43,32,24,0.18)'; x.beginPath(); x.ellipse(tx + 3, ty + 2, r * 1.2, r * 0.3, 0, 0, 7); x.fill();
+      x.fillStyle = '#a88a62'; x.strokeStyle = I; x.lineWidth = 1.3; x.beginPath(); x.moveTo(tx - r * 1.1, ty); x.quadraticCurveTo(tx - r * 1.1, ty - r * 1.2, tx, ty - r * 1.25); x.quadraticCurveTo(tx + r * 1.1, ty - r * 1.2, tx + r * 1.1, ty); x.closePath(); x.fill(); x.stroke();
+      x.strokeStyle = 'rgba(43,32,24,0.35)'; x.lineWidth = 0.9; x.beginPath(); for (let i = 1; i < 4; i++) { x.moveTo(tx - r * (1.1 - i * 0.12), ty - r * i * 0.28); x.quadraticCurveTo(tx, ty - r * (i * 0.28 + 0.12), tx + r * (1.1 - i * 0.12), ty - r * i * 0.28); } x.stroke();
+      x.fillStyle = '#2b2018'; x.beginPath(); x.ellipse(tx + r * 0.3, ty - r * 0.25, r * 0.22, r * 0.28, 0, 0, 7); x.fill();
+      // diken çit parçası
+      x.strokeStyle = '#6b4a2b'; x.lineWidth = 1; x.beginPath(); for (let i = 0; i < 6; i++) { const a = tx - r * 1.6 - i * 5; x.moveTo(a, ty + 6); x.lineTo(a - 3, ty - 2); x.lineTo(a + 3, ty - 4); } x.stroke();
+      return;
+    }
+    if (d.k === 'fire') {
+      x.fillStyle = '#7a6a58'; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; x.beginPath(); x.arc(tx + Math.cos(a) * 9, ty + Math.sin(a) * 3.4, 2.4, 0, 7); x.fill(); }
+      x.strokeStyle = '#5a3d22'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(tx - 7, ty + 1); x.lineTo(tx + 7, ty - 3); x.moveTo(tx - 6, ty - 3); x.lineTo(tx + 6, ty + 1); x.stroke();
+      this.flame(x, tx, ty - 2, 0.8, d.s * 10 | 0);
+      // kazan ve sacayak
+      x.strokeStyle = I; x.lineWidth = 1.3; x.beginPath(); x.moveTo(tx - 12, ty + 2); x.lineTo(tx, ty - 26); x.lineTo(tx + 12, ty + 2); x.stroke();
+      x.fillStyle = '#3a3a3a'; x.beginPath(); x.ellipse(tx, ty - 16, 6, 4.4, 0, 0, 7); x.fill(); x.stroke();
+      return;
+    }
+    if (d.k === 'cart') {
+      x.fillStyle = 'rgba(43,32,24,0.18)'; x.beginPath(); x.ellipse(tx + 2, ty + 2, 30, 6, 0, 0, 7); x.fill();
+      x.fillStyle = col; x.strokeStyle = I; x.lineWidth = 1.3; x.beginPath(); x.moveTo(tx - 24, ty - 12); x.lineTo(tx - 22, ty - 34); x.quadraticCurveTo(tx, ty - 46, tx + 22, ty - 34); x.lineTo(tx + 24, ty - 12); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#e8b923'; for (const i of [-12, 0, 12]) { x.beginPath(); x.arc(tx + i, ty - 26, 2.2, 0, 7); x.fill(); }
+      x.fillStyle = '#9b7a52'; x.fillRect(tx - 26, ty - 14, 52, 5); x.strokeRect(tx - 26, ty - 14, 52, 5);
+      for (const i of [-16, 16]) { x.fillStyle = '#c9a877'; x.beginPath(); x.arc(tx + i, ty - 6, 7, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.moveTo(tx + i - 7, ty - 6); x.lineTo(tx + i + 7, ty - 6); x.moveTo(tx + i, ty - 13); x.lineTo(tx + i, ty + 1); x.stroke(); }
+      x.strokeStyle = '#5a3d22'; x.lineWidth = 2; x.beginPath(); x.moveTo(tx + 26, ty - 10); x.lineTo(tx + 44, ty - 4); x.stroke();
+      return;
+    }
+    if (d.k === 'rack') {
+      // kurutma ipi / halı gergisi
+      x.strokeStyle = '#5a3d22'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(tx - 18, ty); x.lineTo(tx - 18, ty - 24); x.moveTo(tx + 18, ty); x.lineTo(tx + 18, ty - 24); x.stroke();
+      x.strokeStyle = I; x.lineWidth = 0.8; x.beginPath(); x.moveTo(tx - 18, ty - 22); x.quadraticCurveTo(tx, ty - 18, tx + 18, ty - 22); x.stroke();
+      x.fillStyle = col; x.fillRect(tx - 14, ty - 21, 12, 12); x.fillStyle = '#e8b923'; x.fillRect(tx + 1, ty - 20, 11, 14); x.strokeRect(tx - 14, ty - 21, 12, 12); x.strokeRect(tx + 1, ty - 20, 11, 14);
+    }
+  },
   bld(x, b, col) {
     const bx = b.x, by = b.y + b.h / 2, t = b.type;
     x.lineCap = 'round'; x.lineJoin = 'round';

@@ -51,7 +51,13 @@ const RUT = {
   seytan:   { name: 'Şeytan', cost: {}, hp: 22000, dmg: 220, range: 60, cd: 1.6, speed: 64, t: 1, from: null, wild: 1, boss: 1, big: 1, splash: 80, myth: 'devil', scale: 1.9, hurl: { k: 'fire', r: 750, cd: 3, dmg: 160, sp: 80 } },
   iblis:    { name: 'İblis', cost: {}, hp: 520, dmg: 48, range: 34, cd: 1.0, speed: 74, t: 1, from: null, wild: 1, myth: 'devil' },
   cin:      { name: 'Cin', cost: {}, hp: 300, dmg: 26, range: 30, cd: 1.0, speed: 90, t: 1, from: null, wild: 1, myth: 'cin', fly: 26, hurl: { k: 'fire', r: 520, cd: 2.6, dmg: 40, sp: 30 } },
-  halk:     { name: 'Şehirli', cost: {}, hp: 40, dmg: 0, range: 0, cd: 9, speed: 38, t: 1, from: null, wild: 1, citizen: 1 }
+  halk:     { name: 'Şehirli', cost: {}, hp: 40, dmg: 0, range: 0, cd: 9, speed: 38, t: 1, from: null, wild: 1, citizen: 1 },
+  // Göçebe kabilelerin halkı ve hayvanları
+  kadin:    { name: 'Göçebe Kadın', cost: {}, hp: 40, dmg: 0, range: 0, cd: 9, speed: 38, t: 1, from: null, wild: 1, citizen: 1, myth: 'person' },
+  cocuk:    { name: 'Göçebe Çocuk', cost: {}, hp: 25, dmg: 0, range: 0, cd: 9, speed: 40, t: 1, from: null, wild: 1, citizen: 1, myth: 'person', scale: 0.64 },
+  yasli:    { name: 'Kabile Yaşlısı', cost: {}, hp: 30, dmg: 0, range: 0, cd: 9, speed: 34, t: 1, from: null, wild: 1, citizen: 1, myth: 'person' },
+  suru:     { name: 'Sürü Hayvanı', cost: {}, hp: 30, dmg: 0, range: 0, cd: 9, speed: 36, t: 1, from: null, wild: 1, citizen: 1, myth: 'herd', animal: 1 },
+  yuk:      { name: 'Yük Hayvanı', cost: {}, hp: 160, dmg: 0, range: 0, cd: 9, speed: 38, t: 1, from: null, wild: 1, citizen: 1, myth: 'pack', animal: 1, mount: 1 }
 };
 // Dönemler: Göçebe → Yerleşik → Taş
 const AGES = [null,
@@ -91,6 +97,19 @@ const REALMS = [
   { id: 'anka', name: 'Zümrüdüanka Yuvası', icon: '🦅', color: '#16a085', lair: 'ankaYuva', R: 1800, regen: 12, army: [['anka', 1], ['kartal', 30]], deco: [['spire', 12], ['feather', 20], ['rock', 10]] },
   { id: 'seytan', name: 'Şeytan Yerleşkesi', icon: '😈', color: '#8e1b12', lair: 'seytanKale', R: 2400, nests: 3, nest: 'atesKuyu', regen: 5, far: 1, army: [['seytan', 1], ['iblis', 90], ['cin', 40]], deco: [['lava', 14], ['spike', 20], ['bone', 12], ['fire', 14]] }
 ];
+// Göçebe kabileler: kendi ırkı, kılığı, çadırı, sürüsü ve savaşçıları olan, kıtada dolaşan obalar
+const SKIN = ['#f6ecd4', '#ecd5b0', '#d6ab7c', '#a8784e', '#6e4a2e'];
+const TRIBES = [
+  { id: 'turkmen', name: 'Türkmen Obası', icon: '⛺', color: '#9c5b2a', skin: [0, 1, 1, 2], hat: 'turkmen', robe: ['#b03a2e', '#2e6f9e', '#7d3c98', '#3f7f4f'], scarf: ['#c0281e', '#f4efe2', '#e8b923'], tent: 'yurt', herd: 'koyun', pack: 0, war: [['cav', 5], ['archer', 4], ['spear', 3]] },
+  { id: 'bedevi', name: 'Bedevi Kabilesi', icon: '🐪', color: '#b8892e', skin: [1, 2, 2, 3], hat: 'keffiyeh', robe: ['#f4f0e6', '#3a3a3a', '#8b5a2b'], scarf: ['#1a1a1a', '#3a3a3a', '#7a1717'], tent: 'tent', dark: 1, herd: 'keci', pack: 1, war: [['deveci', 6], ['archer', 3], ['spear', 3]] },
+  { id: 'tuareg', name: 'Tuareg Kervanı', icon: '🐫', color: '#2a4f8a', skin: [2, 3, 3, 4], hat: 'sahra', robe: ['#2a4f8a', '#1c3a6a', '#e6d9b5'], scarf: ['#2a4f8a', '#e8b923', '#1c3a6a'], tent: 'tent', herd: 'keci', pack: 1, war: [['deveci', 5], ['spear', 4], ['archer', 3]] },
+  { id: 'mogol', name: 'Moğol Aşireti', icon: '🏹', color: '#5a6b3a', skin: [1, 1, 2], hat: 'mogolKece', robe: ['#7a5233', '#2e6f9e', '#a32222'], scarf: ['#e8b923', '#2e6f9e', '#a32222'], tent: 'yurt', herd: 'koyun', pack: 0, war: [['atliOkcu', 8], ['spear', 3]] },
+  { id: 'maasai', name: 'Maasai Göçerleri', icon: '🛡', color: '#b8382c', skin: [4, 4, 3], hat: 'yok', robe: ['#b8382c', '#c0281e', '#2e6f9e'], scarf: ['#e8b923', '#2e9e8f', '#c0281e'], tent: 'hut', braid: 1, herd: 'inek', pack: -1, war: [['spear', 8], ['inf', 4]] },
+  { id: 'kizilderili', name: 'Kızılderili Kabilesi', icon: '🪶', color: '#a0522d', skin: [2, 3, 3], hat: 'kizilderili', robe: ['#c9a877', '#a0522d', '#b5935e'], scarf: ['#2a1a10', '#2a1a10', '#c0281e'], tent: 'tipi', braid: 1, herd: 'inek', pack: 0, war: [['archer', 6], ['cav', 3], ['spear', 3]] },
+  { id: 'cingene', name: 'Çingene Kervanı', icon: '🎻', color: '#c0281e', skin: [1, 2, 2], hat: 'cingene', robe: ['#c0281e', '#e8b923', '#2e7d4a', '#6a4c93'], scarf: ['#c0281e', '#e8b923', '#2e9e8f'], tent: 'tent', cart: 1, herd: 'keci', pack: 0, war: [['inf', 5], ['spear', 3], ['archer', 2]] },
+  { id: 'kazak', name: 'Kazak Ordası', icon: '🐎', color: '#2e7d6a', skin: [0, 0, 1], hat: 'kirgiz', robe: ['#2e7d6a', '#7a1717', '#2a4f8a'], scarf: ['#f4efe2', '#c0281e', '#e8b923'], tent: 'yurt', herd: 'koyun', pack: 0, war: [['cav', 7], ['archer', 3]] },
+  { id: 'sami', name: 'Kuzey Ren Göçerleri', icon: '🦌', color: '#2f5d9e', skin: [0, 0, 0, 1], hat: 'balikci', robe: ['#2f5d9e', '#c0281e', '#e8b923'], scarf: ['#c0281e', '#2f5d9e'], tent: 'tipi', herd: 'koyun', pack: 0, war: [['spear', 5], ['archer', 4]] }
+];
 const RWALL = { sur: { name: 'Ahşap Sur', cost: { wood: 4 }, hp: 12, lvl: 2 }, tsur: { name: 'Taş Sur', cost: { wood: 2, gold: 6 }, hp: 30, lvl: 3, age: 3 } };
 const RRES = { tree: 'wood', gold: 'gold', fish: 'food', farm: 'food', berry: 'food' };
 const RRATE = { wood: 5, gold: 4.5, food: 5 };
@@ -125,7 +144,7 @@ const RTS = {
     this.kita = (o.size || 'kita') === 'kita';
     const size = { kita: [92160, 61440], orta: [5200, 3600], buyuk: [7200, 5000], dev: [9600, 6600] }[o.size || 'kita'];
     this.MW = size[0]; this.MH = size[1];
-    this.fogOn = o.fog !== false;
+    this.fogOn = o.fog !== false; this.homePick = o.home || null;
     if (this.kita) this.loadTerrain();
     this.pathCache = new Map(); this.pathT = 0;
     this.t = 0; this.units = []; this.blds = []; this.res = []; this.proj = []; this.corpses = []; this.walls = []; this.fx = []; this.groups = []; this.camps = []; this.war = new Set(); this.realms = [];
@@ -194,7 +213,10 @@ const RTS = {
     this.war.add(this.wkey(A.team, B.team));
     if (B.ai && !B.wild) B.attackT = Math.min(B.attackT, 20);
     if (B.city) B.sortieT = Math.min(B.sortieT === undefined ? 30 : B.sortieT, 30);
-    if (A.team === 0) toast(B.wild && !B.city ? `${B.icon} ${B.name} yaratıkları öfkelendi!` : `⚔️ ${B.name} ile savaş başladı! Artık o da sana saldıracak.`, 'bad');
+    if (B.tribe) B.foe = a; if (A.tribe) A.foe = b;
+    if (A.team === 0 && B.tribe) toast(`${B.icon} ${B.name} saldırıya uğradı: savaşçıları silaha sarıldı!`, 'bad');
+    else if (A.team === 0) toast(B.wild && !B.city ? `${B.icon} ${B.name} yaratıkları öfkelendi!` : `⚔️ ${B.name} ile savaş başladı! Artık o da sana saldıracak.`, 'bad');
+    else if (B.team === 0 && A.tribe) toast(`${A.icon} ${A.name} sana karşı savaşa girdi!`, 'bad');
     else if (B.team === 0) toast(A.wild && !A.city ? `${A.icon} ${A.name} topraklarına girdin: yaratıklar saldırıyor!` : `⚔️ ${A.name} sana savaş açtı!`, 'bad');
     if (A.team === 0 || B.team === 0) SFX.horn();
   },
@@ -367,7 +389,10 @@ const RTS = {
       for (let a = 0; a < 16 && ok; a++) for (const r of [2, 4, 6]) { const v = pat(cx + Math.round(Math.cos(a / 16 * 6.283) * r), cy + Math.round(Math.sin(a / 16 * 6.283) * r)); if (v >= 4) { ok = false; break; } }
       if (ok) cand.push([(cx + 0.5) * ptc, (cy + 0.5) * ptc]);
     }
-    const chosen = [pick(cand)], md = new Float64Array(cand.length).fill(1e12);
+    // Oyuncu başlangıç yerini haritadan seçtiyse en yakın uygun düzlük
+    let first = pick(cand);
+    if (this.homePick) { let bd = 1e18; for (const c of cand) { const d = (c[0] - this.homePick[0]) ** 2 + (c[1] - this.homePick[1]) ** 2; if (d < bd) { bd = d; first = c; } } }
+    const chosen = [first], md = new Float64Array(cand.length).fill(1e12);
     while (chosen.length < n) { const q = chosen[chosen.length - 1]; let b = 0, bd = -1; for (let i = 0; i < cand.length; i++) { const d = Math.hypot(q[0] - cand[i][0], q[1] - cand[i][1]); if (d < md[i]) md[i] = d; if (md[i] > bd) { bd = md[i]; b = i; } } chosen.push(cand[b]); }
     // Sen ilk noktadasın; müttefiklerin sana en yakın olanlarda, düşmanlar uzakta
     const me = chosen[0], rest = chosen.slice(1).sort((a, b) => Math.hypot(a[0] - me[0], a[1] - me[1]) - Math.hypot(b[0] - me[0], b[1] - me[1]));
@@ -1093,7 +1118,7 @@ const RTS = {
   },
   nearestEnemyUnit(x, y, p, R, f, force) {
     let best = null, bd = R;
-    for (const e of this.unitsNear(x, y, R)) { if (!e.alive || !(force ? this.enemyOf(p, e.p) : this.hostile(p, e.p)) || e.type === 'elci' || (f && !f(e))) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } }
+    for (const e of this.unitsNear(x, y, R)) { if (!e.alive || !(force ? this.enemyOf(p, e.p) : this.hostile(p, e.p)) || e.type === 'elci' || e.nc || (f && !f(e))) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } }
     return best;
   },
   nearestEnemyBld(x, y, p, R, force) {
@@ -1493,6 +1518,7 @@ const RTS = {
     u.alive = false; this.players[u.p].pop--;
     if (u.king) { const P = this.players[u.p]; P.kingU = null; P.kingDead = true; if (u.p === 0) { toast(`👑 ${u.name} savaşta düştü! Merkezden yeni kral taç giyebilir.`, 'bad'); SFX.horn(); } else if (src && src.p === 0) toast(`👑 ${P.name} hükümdarı ${u.name} öldürüldü!`, 'good'); }
     if (RUT[u.type].boss) this.bossDown(u, src);
+    if (u.nc && RUT[u.type].animal && !MOUNT(u)) { this.corpses.push({ part: 'whole', x: u.x, y: u.y, z: 0, vz: 0, t0: this.t, rot: 0, dir: u.dir, color: '#fbf7ec', type: 'animal', herd: u.herd, stuck: [] }); return; }
     if (u.big || u.fly) { for (let i = 0; i < 3; i++) this.fx.push({ x: u.x + rand(-20, 20), y: u.y - rand(0, 20), smoke: 1, life: 1.2 }); return; }
     if (u.aboard) { const i = u.aboard.deck.indexOf(u); if (i >= 0) u.aboard.deck[i] = null; this.fx.push({ x: u.x + rand(-20, 20), y: u.y + 26, splash: 1, life: 1 }); return; }
     if (u.naval) {
@@ -1516,7 +1542,7 @@ const RTS = {
       // başka bir cesedin üstüne düşmesin: yanına kayar
       for (let k = 1; k <= 14 && busy(px, py); k++) { const a = rand(0, 6.283); px = u.x + dir * rand(0, fly) + Math.cos(a) * k * 8; py = u.y + Math.sin(a) * k * 4; }
       const lie = part === 'whole' || part === 'headless', back = Math.random() < 0.4; // sırt üstü ya da yüz üstü
-      this.corpses.push({ part, x: px, y: py, z: 0, vz: 0, t0: this.t, rot: lie ? (back ? -dir : dir) * (Math.PI / 2 + rand(-0.22, 0.22)) : dir * rand(1, 3), dir: u.dir, color: u.color, hat: u.hat, type: u.type === 'koylu' ? 'inf' : MOUNT(u) ? 'cav' : (RUT[u.type].art && RUT[u.type].art.type) || (RUT[u.type].art ? 'inf' : u.type), stuck: u.stuck });
+      this.corpses.push({ part, x: px, y: py, z: 0, vz: 0, t0: this.t, rot: lie ? (back ? -dir : dir) * (Math.PI / 2 + rand(-0.22, 0.22)) : dir * rand(1, 3), dir: u.dir, color: u.color, hat: u.hat, skin: u.skin, type: u.type === 'koylu' ? 'inf' : MOUNT(u) ? 'cav' : (RUT[u.type].art && RUT[u.type].art.type) || (RUT[u.type].art ? 'inf' : u.type), stuck: u.stuck });
     }
   },
   hurtB(b, dmg, ap) {
@@ -1768,9 +1794,110 @@ const RTS = {
       this.buildCity(mk({ wild: 'city', city: true, name: nm + ' Şehir Devleti', icon: '🏛', color: '#7d3c98', team: 200, age: 3, culture: c, hat: CULTURE_HAT[c] || 'fes', regen: 6 }), cs[0], cs[1], S);
     }
     REALMS.forEach((Rm, i) => { const st = site(Rm.R * 0.75, false, Rm.far); if (st) this.buildRealm(mk({ wild: Rm.id, name: Rm.name, icon: Rm.icon, color: Rm.color, team: 100 + i, R: Rm.R, regen: Rm.regen }), Rm, st[0], st[1]); });
+    // Göçebe kabileler: kıtada dolaşan obalar (kadınlı, çoluk çocuklu, sürüleriyle)
+    TRIBES.forEach((Tr, i) => { const st = this.tribeSite(); if (st) this.buildTribe(mk({ wild: 'tribe', tribe: true, name: Tr.name, icon: Tr.icon, color: Tr.color, team: 300 + i, R: 1100, hat: Tr.hat }), Tr, st[0], st[1]); });
     // Şehrin ve yuvaların üstündeki ağaç/kaynakları temizle
     this.res = this.res.filter(r => !this.realms.some(P => P.city ? Math.abs(r.x - P.home[0]) < P.S + 280 && Math.abs(r.y - P.home[1]) < P.S + 280 : Math.hypot(r.x - P.home[0], r.y - P.home[1]) < 520 || (P.blds || []).some(b => Math.hypot(r.x - b.x, r.y - b.y) < 90)));
     this.rebuildResGrid();
+  },
+  /* ---------- Göçebe kabileler ---------- */
+  // Obanın kurulacağı kuru, açık yer: üslerden, diyarlardan, şehirden ve öteki obalardan uzak
+  tribeSite(from, d0, d1, self) {
+    const bases = this.players.filter(p => p.base && !p.wild).map(p => p.base);
+    for (let k = 0; k < 500; k++) {
+      let x, y;
+      if (from) { const a = rand(0, 6.283), d = rand(d0, d1); x = from[0] + Math.cos(a) * d; y = from[1] + Math.sin(a) * d; }
+      else { x = rand(1500, this.MW - 1500); y = rand(1500, this.MH - 1500); }
+      if (x < 900 || y < 900 || x > this.MW - 900 || y > this.MH - 900) continue;
+      if (this.compAt(x, y) !== this.mainComp || this.wet(x, y, 300) || this.hiAt(x, y)) continue;
+      if (bases.some(b => Math.hypot(b[0] - x, b[1] - y) < 3200)) continue;
+      if (this.realms.some(P => P !== self && P.home && (P.tribe ? Math.hypot((P.dest || P.home)[0] - x, (P.dest || P.home)[1] - y) < 2600 : Math.hypot(P.home[0] - x, P.home[1] - y) < (P.city ? P.S * 1.7 + 1200 : P.R + 1300)))) continue;
+      if (this.blds.some(b => b.alive && Math.abs(b.x - x) < 1400 && Math.abs(b.y - y) < 1400)) continue;
+      return [x, y];
+    }
+    return null;
+  },
+  tribeMember(P, type, x, y) {
+    const Tr = P.Tr, u = this.spawnWild(P, type, x, y);
+    u.skin = SKIN[pick(Tr.skin)]; u.braid = Tr.braid; u.robe = pick(Tr.robe); u.scarf = pick(Tr.scarf); u.hat = Tr.hat;
+    if (RUT[type].citizen) { u.nc = true; if (type === 'suru') u.herd = Tr.herd; if (type === 'yuk') u.camel = Tr.pack === 1; }
+    return u;
+  },
+  buildTribe(P, Tr, cx, cy) {
+    P.Tr = Tr; P.blds = []; P.warN = 0;
+    const W = [];
+    for (const [type, n] of Tr.war) for (let i = 0; i < n; i++) W.push(type);
+    P.warN = W.length; P.warT = W;
+    const people = [['kadin', 11], ['cocuk', 9], ['yasli', 3], ['suru', Tr.herd === 'inek' ? 7 : 11], ['yuk', Tr.pack < 0 ? 0 : 3]];
+    for (const type of W) this.tribeMember(P, type, cx + rand(-200, 200), cy + rand(-150, 150));
+    for (const [type, n] of people) for (let i = 0; i < n; i++) this.tribeMember(P, type, cx + rand(-200, 200), cy + rand(-150, 150));
+    this.tribeCamp(P, cx, cy, true);
+  },
+  // Oba kurulur: çadırlar/yurtlar, ortada ocak; savaşçılar obanın çevresinde nöbet tutar, sürü otlağa gider
+  tribeCamp(P, cx, cy, first) {
+    const Tr = P.Tr, items = [], n = Tr.tent === 'tent' ? 5 : 6;
+    P.home = [cx, cy]; P.dest = null; P.mode = 'camp'; P.campT = first ? rand(40, 200) : rand(120, 240);
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 6.283 + rand(-0.3, 0.3), d = rand(170, 270), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.72;
+      if (!this.wet(x, y, 40)) items.push({ k: Tr.tent, x, y, s: rand(0.9, 1.2), dark: Tr.dark, smoke: i === 0 });
+    }
+    items.push({ k: 'fire', x: cx, y: cy, s: rand(0.5, 1.5) });
+    if (Tr.cart) for (let i = 0; i < 2; i++) items.push({ k: 'cart', x: cx + rand(-320, 320), y: cy + rand(150, 230), s: 1 });
+    items.push({ k: 'rack', x: cx + rand(-120, 120), y: cy - rand(60, 110), s: 1 });
+    P.tents = items;
+    P.walk = items.map(t => [t.x + rand(-30, 30), t.y + 34]).concat([[cx, cy + 40], [cx - 70, cy + 24], [cx + 70, cy + 24]]);
+    const pa = rand(0, 6.283), px = cx + Math.cos(pa) * 520, py = cy + Math.sin(pa) * 380, pasture = this.wet(px, py, 60) ? [[cx, cy + 340]] : [[px, py], [px + 90, py + 30], [px - 90, py - 20], [px + 20, py + 60]];
+    const ws = (this.byP && this.byP[P.id] || this.units.filter(u => u.p === P.id)).filter(u => u.alive && u.p === P.id);
+    const war = ws.filter(u => !u.nc);
+    war.forEach((u, i) => {
+      const a = i / Math.max(1, war.length) * 6.283, r = 400 + (i % 2) * 70;
+      u.post = { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.75 };
+      if (this.wet(u.post.x, u.post.y, 20)) u.post = { x: cx + rand(-150, 150), y: cy + rand(-120, 120) };
+      if (u.order.k === 'idle' || u.order.k === 'move') { u.order = { k: 'move', x: u.post.x, y: u.post.y }; u.ap = null; }
+    });
+    for (const u of ws) if (u.nc) { u.walk = u.type === 'suru' ? pasture : u.type === 'yuk' ? P.walk.slice(0, 3) : null; if (first) u.order = { k: 'idle', w: rand(0, 4) }; }
+  },
+  // Göç: bütün oba (savaşçılar, kadınlar, çocuklar, sürü) ortak yoldan yeni yurda yürür
+  tribeMigrate(P) {
+    const dest = this.tribeSite(P.home, 3000, 7000, P);
+    const path = dest && this.findPath(P.home[0], P.home[1], dest[0], dest[1]);
+    if (!dest || !path) { P.campT = 40; return; }
+    P.mode = 'move'; P.dest = dest; P.tents = []; P.moveT = 0; P.moveMax = Math.hypot(dest[0] - P.home[0], dest[1] - P.home[1]) / 26 + 90;
+    P.walk = [[dest[0], dest[1]]];
+    for (const u of this.byP[P.id] || []) {
+      if (!u.alive || u.p !== P.id) continue;
+      const tx = dest[0] + rand(-170, 170) * (u.nc ? 1 : 1.6), ty = dest[1] + rand(-120, 120) * (u.nc ? 1 : 1.6);
+      if (!u.nc) u.post = { x: tx, y: ty };
+      if (!u.nc && u.order.k === 'attack') continue;
+      u.walk = null; u.order = { k: 'move', x: tx, y: ty, spd: u.nc ? 0 : 38 }; u.ap = { tx, ty, path, pi: 0 };
+    }
+  },
+  updTribe(P, war) {
+    const own = (this.byP[P.id] || []).filter(u => u.alive && u.p === P.id), fighters = own.filter(u => !u.nc);
+    if (war) {
+      // Savaşçısı kalmayan oba teslim olur; uzun süre düşman görmezse barışır
+      const foeNear = this.nearestEnemyUnit(P.home[0], P.home[1], P.id, P.R * 1.5);
+      P.calmT = foeNear ? 0 : (P.calmT || 0) + 1;
+      if (!fighters.length || P.calmT > 90) {
+        for (const k of [...this.war]) if (Math.floor(k / 1000) === P.team || k % 1000 === P.team) this.war.delete(k);
+        const F = this.players[P.foe];
+        if (!fighters.length && F) { F.food += 500; F.gold += 250; if (P.foe === 0) { toast(`${P.icon} ${P.name} teslim oldu: +500 🍖 +250 💰 haraç verdiler. Artık barışçıl.`, 'good'); SFX.horn(); } }
+        else if (P.foe === 0) toast(`${P.icon} ${P.name} seninle barıştı.`);
+        P.calmT = 0;
+      }
+      return;
+    }
+    if (P.mode === 'camp') {
+      // Barışta yeni savaşçılar yetişir
+      if (fighters.length < P.warN && (P.growT = (P.growT || 0) + 1) > 40) { P.growT = 0; this.tribeMember(P, pick(P.warT), P.home[0] + rand(-60, 60), P.home[1] + rand(-40, 40)).post = { x: P.home[0] + rand(-380, 380), y: P.home[1] + rand(-300, 300) }; }
+      if ((P.campT -= 1) <= 0) this.tribeMigrate(P);
+      return;
+    }
+    // Yolda: oba adı ve muhafız alanı kafileyle birlikte ilerler
+    P.moveT++;
+    let cx = 0, cy = 0, near = 0; for (const u of own) { cx += u.x; cy += u.y; if (Math.hypot(u.x - P.dest[0], u.y - P.dest[1]) < 500) near++; }
+    if (own.length) P.home = [cx / own.length, cy / own.length];
+    if (near >= own.length * 0.75 || P.moveT > P.moveMax) this.tribeCamp(P, P.dest[0], P.dest[1]);
   },
   spawnWild(P, type, x, y, pos) {
     const u = this.spawnUnit(P.id, type, x, y), U = RUT[type];
@@ -1879,7 +2006,7 @@ const RTS = {
     if (u.thinkT > 0) return true;
     u.thinkT = 0.45 + Math.random() * 0.35;
     const H = RUT[u.type].hurl, far = u.ranged || u.siege || !!H, R = far ? Math.min(Math.max(u.range, H ? H.r : 0), 700) : 480;
-    const e = this.nearestEnemyUnit(u.x, u.y, u.p, R, e => Math.hypot(e.x - hx, e.y - hy) < P.R && (far || landOnly(e)), !P.city);
+    const e = this.nearestEnemyUnit(u.x, u.y, u.p, R, e => Math.hypot(e.x - hx, e.y - hy) < P.R && (far || landOnly(e)), !P.city && !P.tribe);
     if (e) { u.order = { k: 'attack', t: e, isB: false }; return true; }
     if (Math.hypot(u.x - u.post.x, u.y - u.post.y) > 40) this.goPost(u);
     else if (u.hp < u.maxhp) u.hp = Math.min(u.maxhp, u.hp + u.maxhp * 0.03);
@@ -1901,6 +2028,7 @@ const RTS = {
   // Diyar/şehir: ölenlerin yerine yuvadan/kışladan yenisi çıkar; şehir savaştaysa akın düzenler
   updRealm(P) {
     let war = false; for (const k of this.war) if (Math.floor(k / 1000) === P.team || k % 1000 === P.team) { war = true; break; }
+    if (P.tribe) return this.updTribe(P, war);
     if ((P.regenT -= 1) <= 0) {
       P.regenT = (P.regen || 8) * (war ? 0.5 : 1) * (P.bossDead ? 2 : 1);
       const role = P.roster.find(r => !r.boss && !(r.u && r.u.alive && r.u.p === P.id) && !(P.bossDead && (r.type === 'kole' || r.type === 'koleOk')));
@@ -2311,6 +2439,7 @@ const RTS = {
       for (const pine of [false, true]) { x.fillStyle = pine ? '#6f8a4a' : '#93a05e'; x.beginPath(); for (const r of ctr) { if (r.pine !== pine) continue; const k = (r.s || 14) / 14; if (pine) { x.moveTo(r.x - 10 * k, r.y - 8); x.lineTo(r.x, r.y - 34 * k); x.lineTo(r.x + 10 * k, r.y - 8); x.closePath(); } else { x.moveTo(r.x + 12 * k, r.y - 20 * k); x.arc(r.x, r.y - 20 * k, 12 * k, 0, 7); } } x.fill(); x.stroke(); }
     }
     for (const c of this.camps) if (c.state === 'built' && !c.dead && inV(c.x, c.y)) this.campItems(x, c, list, inV);
+    for (const P of this.realms) if (P.tents) for (const d of P.tents) if (inV(d.x, d.y)) list.push({ y: d.y, d: () => { Myth.tribeItem(x, d, P.color); if (d.k === 'fire' && Math.random() < 0.03) this.fx.push({ x: d.x, y: d.y - 24, smoke: 1, life: 1 }); } });
     for (const P of this.realms) if (P.deco) for (const d of P.deco) if (d.k !== 'puddle' && d.k !== 'lava' && inV(d.x, d.y)) list.push({ y: d.y, d: () => Myth.deco(x, d) });
     for (const b of this.blds) if (b.alive && !RBT[b.type].farm && inV(b.x, b.y) && this.seenB(b)) list.push({ y: b.y + b.h / 2, d: () => this.drawBld(x, b) });
     Art.wallItems(x, this.walls.filter(w => inV((w.x1 + w.x2) / 2, (w.y1 + w.y2) / 2)), list);
@@ -2436,12 +2565,13 @@ const RTS = {
     x.strokeStyle = INK; x.lineWidth = 1.8; x.beginPath();
     for (const u of vis) {
       const cav = MOUNT(u) || u.big, w = Math.sin(u.ph) * 3, h = u.big ? 30 : cav ? 20 : 14, s = u.machine ? 2 : 1;
+      if (u.nc && RUT[u.type].animal && !MOUNT(u)) { x.moveTo(u.x - 6, u.y - 6); x.lineTo(u.x + 6, u.y - 6); x.lineTo(u.x + 9, u.y - 8); x.moveTo(u.x - 5, u.y - 6); x.lineTo(u.x - 5, u.y); x.moveTo(u.x + 4, u.y - 6); x.lineTo(u.x + 4, u.y); continue; }
       if (u.big) { x.moveTo(u.x - 16, u.y - 16); x.lineTo(u.x + 16, u.y - 16); x.lineTo(u.x + 20, u.y - 6); x.moveTo(u.x - 14, u.y - 16); x.lineTo(u.x - 14, u.y); x.moveTo(u.x + 12, u.y - 16); x.lineTo(u.x + 12, u.y); }
       else if (cav) { x.moveTo(u.x - 8, u.y - 8); x.lineTo(u.x + 8, u.y - 8); x.moveTo(u.x - 6, u.y - 8); x.lineTo(u.x - 6 + w, u.y); x.moveTo(u.x + 6, u.y - 8); x.lineTo(u.x + 6 - w, u.y); }
       else if (u.machine) { x.moveTo(u.x - 14, u.y - 4); x.lineTo(u.x + 14, u.y - 4); x.moveTo(u.x, u.y - 4); x.lineTo(u.x + 10 * u.dir, u.y - 22); }
       else { x.moveTo(u.x + w, u.y); x.lineTo(u.x, u.y - 7); x.lineTo(u.x - w, u.y); }
       x.moveTo(u.x, u.y - (u.big ? 16 : cav ? 8 : 7)); x.lineTo(u.x, u.y - h * s);
-      if (u.type !== 'koylu' && !u.machine) { const a = u.atkT > 0 ? -0.6 : 0.4; x.moveTo(u.x, u.y - h + 3); x.lineTo(u.x + u.dir * 9 * Math.cos(a), u.y - h + 3 + 9 * Math.sin(a) - (u.ranged ? 0 : 5)); }
+      if (u.type !== 'koylu' && !u.machine && !u.nc) { const a = u.atkT > 0 ? -0.6 : 0.4; x.moveTo(u.x, u.y - h + 3); x.lineTo(u.x + u.dir * 9 * Math.cos(a), u.y - h + 3 + 9 * Math.sin(a) - (u.ranged ? 0 : 5)); }
     }
     x.stroke();
     const byC = new Map();
@@ -2449,7 +2579,7 @@ const RTS = {
     x.lineWidth = 1;
     for (const [col, l] of byC) {
       x.fillStyle = col; x.beginPath();
-      for (const u of l) { const hy = u.y - (u.big ? 34 : MOUNT(u) ? 24 : 18); x.moveTo(u.x + 4, hy); x.arc(u.x, hy, 4, 0, 7); }
+      for (const u of l) { if (u.nc && RUT[u.type].animal) continue; const hy = u.y - (u.big ? 34 : MOUNT(u) ? 24 : 18); x.moveTo(u.x + 4, hy); x.arc(u.x, hy, 4, 0, 7); }
       x.fill(); x.stroke();
     }
     // Sancaktarlar: uzaktan da bölükler görünsün

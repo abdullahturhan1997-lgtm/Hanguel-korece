@@ -138,7 +138,7 @@ const Art = {
   drawHead(x, f, hx, headY, dead) {
     const cmd = f.isCmd || (f.cmd && true);
     const outfit = f.outfit || (f.cmd && f.cmd.outfit);
-    x.fillStyle = f.burnt ? '#555' : '#f6ecd4'; x.strokeStyle = INK; x.lineWidth = 1.8;
+    x.fillStyle = f.burnt ? '#555' : f.skin || '#f6ecd4'; x.strokeStyle = INK; x.lineWidth = 1.8;
     x.beginPath(); x.arc(hx, headY, 6.5, 0, 7); x.fill(); x.stroke();
     if (dead) { x.lineWidth = 1.1; x.beginPath(); x.moveTo(hx + 1, headY - 2); x.lineTo(hx + 4, headY + 1); x.moveTo(hx + 4, headY - 2); x.lineTo(hx + 1, headY + 1); x.stroke(); }
     else { x.fillStyle = INK; x.beginPath(); x.arc(hx + 2.6, headY - 0.5, 1, 0, 7); x.fill(); }
@@ -292,6 +292,15 @@ const Art = {
     x.rotate(c.rot * e); x.scale(FS * (c.dir || 1), FS);
     x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = INK; x.lineWidth = 2.4;
     const p = c.part;
+    if (c.type === 'animal') {
+      // devrilmiş koyun/keçi/sığır: yan yatmış gövde, havada bacaklar
+      const big = c.herd === 'inek';
+      x.fillStyle = big ? '#8b5a2b' : c.herd === 'keci' ? '#3a302a' : '#fbf7ec'; x.lineWidth = 1.2;
+      x.beginPath(); x.ellipse(0, -5, big ? 14 : 8, big ? 6 : 4, 0, 0, 7); x.fill(); x.stroke();
+      x.beginPath(); x.ellipse(big ? 15 : 9, -3, 3, 2.2, 0, 0, 7); x.fill(); x.stroke();
+      x.lineWidth = 1.4; x.beginPath(); for (const lx of big ? [-8, -3, 5, 9] : [-4, -1, 3, 6]) { x.moveTo(lx, -9); x.lineTo(lx + 2, -14); } x.stroke();
+      x.restore(); return;
+    }
     if ((c.type === 'cav' || c.type === 'elephant') && p !== 'head' && p !== 'upper' && p !== 'torso') {
       x.fillStyle = c.type === 'cav' ? '#c8b28c' : '#bdb6a8'; x.lineWidth = 1.6;
       x.beginPath(); x.ellipse(0, -8, c.type === 'cav' ? 17 : 26, 7, 0, 0, 7); x.fill(); x.stroke();
