@@ -286,7 +286,10 @@ const Art = {
       for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(-14 + i * 6, -4 + (i % 2) * 6); x.lineTo(-6 + i * 6, 4 - (i % 2) * 5); x.stroke(); }
       x.restore(); return;
     }
-    x.rotate(c.rot); x.scale(FS * (c.dir || 1), FS);
+    // yere devrilerek düşer (yarım saniyede), altında koyu bir leke kalır
+    const k = c.t0 === undefined ? 1 : clamp((this.t - c.t0) / 0.5, 0, 1), e = 1 - (1 - k) * (1 - k);
+    if (k >= 1 && (c.part === 'whole' || c.part === 'headless')) { x.fillStyle = 'rgba(110,30,20,0.16)'; x.beginPath(); x.ellipse(Math.sign(c.rot) * 12, -1, 13, 3.4, 0, 0, 7); x.fill(); }
+    x.rotate(c.rot * e); x.scale(FS * (c.dir || 1), FS);
     x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = INK; x.lineWidth = 2.4;
     const p = c.part;
     if ((c.type === 'cav' || c.type === 'elephant') && p !== 'head' && p !== 'upper' && p !== 'torso') {
@@ -343,22 +346,27 @@ const Art = {
       x.beginPath(); x.moveTo(p.x1, p.y1); x.lineTo(p.x1, p.y1 - 11); x.stroke();
       x.lineWidth = 1.1; x.beginPath(); x.moveTo(p.x1, p.y1 - 4); x.lineTo(p.x2, p.y2 - 4); x.moveTo(p.x1, p.y1 - 9); x.lineTo(p.x2, p.y2 - 9); x.stroke();
     } else if (lvl === 2) {
-      x.fillStyle = '#b38d60'; x.lineWidth = 1;
-      for (let i = 0; i < 2; i++) {
-        const t = i / 2, sx = lerp(p.x1, p.x2, t), sy = lerp(p.y1, p.y2, t), h = 22 + ((k + i) % 3);
-        x.beginPath(); x.moveTo(sx - 3, sy); x.lineTo(sx - 3, sy - h); x.lineTo(sx, sy - h - 4); x.lineTo(sx + 3, sy - h); x.lineTo(sx + 3, sy); x.closePath(); x.fill(); x.stroke();
-      }
+      // Geniş ahşap sur: arkada ve önde iki sıra kazık, aradaki tahta yürüme yolu
+      const D = 12, stake = (ox, oy, h) => { x.beginPath(); x.moveTo(ox - 3, oy); x.lineTo(ox - 3, oy - h); x.lineTo(ox, oy - h - 4); x.lineTo(ox + 3, oy - h); x.lineTo(ox + 3, oy); x.closePath(); x.fill(); x.stroke(); };
+      x.fillStyle = '#a07c52'; x.lineWidth = 1;
+      for (let i = 0; i < 2; i++) { const t = i / 2 + 0.25, sx = lerp(p.x1, p.x2, t), sy = lerp(p.y1, p.y2, t); stake(sx, sy - D, 26 + ((k + i) % 3)); }
+      x.fillStyle = '#c9a877'; x.beginPath(); x.moveTo(p.x1, p.y1 - 20); x.lineTo(p.x2, p.y2 - 20); x.lineTo(p.x2, p.y2 - 20 - D); x.lineTo(p.x1, p.y1 - 20 - D); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#b38d60';
+      for (let i = 0; i < 2; i++) { const t = i / 2, sx = lerp(p.x1, p.x2, t), sy = lerp(p.y1, p.y2, t); stake(sx, sy, 22 + ((k + i) % 3)); }
       x.strokeStyle = 'rgba(43,32,24,0.6)'; x.beginPath(); x.moveTo(p.x1, p.y1 - 8); x.lineTo(p.x2, p.y2 - 8); x.stroke();
     } else {
-      const H = 28;
+      // Geniş taş sur: yüksek ön yüz, üstte geniş seğirdim yolu, iki yanda mazgallar
+      const H = 32, D = 16;
       x.lineWidth = 1.2; x.fillStyle = '#d8ccb0';
       x.beginPath(); x.moveTo(p.x1, p.y1); x.lineTo(p.x2, p.y2); x.lineTo(p.x2, p.y2 - H); x.lineTo(p.x1, p.y1 - H); x.closePath(); x.fill(); x.stroke();
-      x.fillStyle = '#e8dfca'; x.beginPath(); x.moveTo(p.x1, p.y1 - H); x.lineTo(p.x2, p.y2 - H); x.lineTo(p.x2, p.y2 - H - 7); x.lineTo(p.x1, p.y1 - H - 7); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#e8dfca'; x.beginPath(); x.moveTo(p.x1, p.y1 - H); x.lineTo(p.x2, p.y2 - H); x.lineTo(p.x2, p.y2 - H - D); x.lineTo(p.x1, p.y1 - H - D); x.closePath(); x.fill(); x.stroke();
+      x.strokeStyle = 'rgba(43,32,24,0.3)'; x.lineWidth = 0.7; x.beginPath(); x.moveTo(p.x1, p.y1 - H - D / 2); x.lineTo(p.x2, p.y2 - H - D / 2); x.stroke(); x.strokeStyle = INK;
+      if (k % 2) { x.lineWidth = 1; x.fillStyle = '#e8dfca'; x.beginPath(); x.rect((p.x1 + p.x2) / 2 - 3, (p.y1 + p.y2) / 2 - H - D - 6, 6, 6); x.fill(); x.stroke(); }
       x.strokeStyle = 'rgba(43,32,24,0.45)'; x.lineWidth = 0.7;
       for (let yy = 7; yy < H; yy += 7) { x.beginPath(); x.moveTo(p.x1, p.y1 - yy); x.lineTo(p.x2, p.y2 - yy); x.stroke(); }
       const mx = (p.x1 + p.x2) / 2 + (k % 2 ? 3 : -3), my = (p.y1 + p.y2) / 2;
       x.beginPath(); x.moveTo(mx, my - 7); x.lineTo(mx, my - 14); x.moveTo(mx, my - 21); x.lineTo(mx, my - H); x.stroke();
-      if (k % 2 === 0) { x.strokeStyle = INK; x.lineWidth = 1; x.fillStyle = '#e8dfca'; x.beginPath(); x.rect((p.x1 + p.x2) / 2 - 3, (p.y1 + p.y2) / 2 - H - 13, 6, 6); x.fill(); x.stroke(); }
+      if (k % 2 === 0) { x.strokeStyle = INK; x.lineWidth = 1; x.fillStyle = '#e8dfca'; x.beginPath(); x.rect((p.x1 + p.x2) / 2 - 3, (p.y1 + p.y2) / 2 - H - 6, 6, 6); x.fill(); x.stroke(); }
     }
   },
   drawTower(x, tx, ty, stone) {

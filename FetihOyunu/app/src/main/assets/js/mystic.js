@@ -14,6 +14,8 @@ const Myth = {
     else if (kind === 'sahmeran') this.sahmeran(x, f, sw, w);
     else if (kind === 'giant') this.giant(x, f, sw, w, f.type === 'tepegoz');
     else if (kind === 'anka' || kind === 'bird') this.bird(x, f, sw, kind === 'anka');
+    else if (kind === 'devil') this.devil(x, f, sw, w, f.type === 'seytan');
+    else if (kind === 'cin') this.cin(x, f, sw);
     x.restore();
   },
   snakeHead(x, hx, hy, s, col, id) {
@@ -142,6 +144,68 @@ const Myth = {
     x.strokeStyle = anka ? '#e8b923' : 'rgba(43,32,24,0.45)'; x.lineWidth = 0.9; x.beginPath(); for (let i = 1; i < 4; i++) { x.moveTo(-2 - i * 3, -2); x.lineTo(-8 - i * 4, -10 * fl - 4 - i * 4 * fl); } x.stroke();
     x.restore();
   },
+  flame(x, fx, fy, s, id) {
+    const fl = Math.sin(this.t * 9 + id) * 0.18 + 1;
+    x.fillStyle = 'rgba(232,116,42,0.85)'; x.strokeStyle = INK; x.lineWidth = 1;
+    x.beginPath(); x.moveTo(fx - 6 * s, fy); x.quadraticCurveTo(fx - 7 * s, fy - 10 * s * fl, fx, fy - 20 * s * fl); x.quadraticCurveTo(fx + 7 * s, fy - 10 * s * fl, fx + 6 * s, fy); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = 'rgba(248,208,64,0.9)'; x.beginPath(); x.moveTo(fx - 3 * s, fy); x.quadraticCurveTo(fx - 3 * s, fy - 6 * s * fl, fx, fy - 11 * s * fl); x.quadraticCurveTo(fx + 3 * s, fy - 6 * s * fl, fx + 3 * s, fy); x.closePath(); x.fill();
+  },
+  // Şeytan ve iblisler: kızıl deri, boynuz, keçi bacağı, oklu kuyruk, üç çatallı yaba; Şeytan'ın yarasa kanatları ve alev halesi var
+  devil(x, f, sw, w, boss) {
+    const skin = boss ? '#8e1b12' : '#b3362a';
+    if (boss) {
+      const fl = Math.sin(this.t * 2.5 + f.id) * 0.25;
+      x.fillStyle = 'rgba(232,116,42,0.18)'; x.beginPath(); x.ellipse(0, -36, 34, 44, 0, 0, 7); x.fill();
+      x.fillStyle = '#3b1410'; x.strokeStyle = INK; x.lineWidth = 1.3;
+      for (const s of [-1, 1]) { x.beginPath(); x.moveTo(-2, -46); x.quadraticCurveTo(s * 18 - 6, -78 - fl * 10, s * 40 - 6, -70 - fl * 14); x.lineTo(s * 30 - 6, -56); x.lineTo(s * 34 - 6, -46 + fl * 6); x.lineTo(s * 22 - 6, -42); x.lineTo(s * 20 - 6, -32); x.closePath(); x.fill(); x.stroke(); }
+    }
+    // oklu kuyruk
+    x.strokeStyle = INK; x.lineWidth = 3; x.beginPath(); x.moveTo(-3, -22); x.quadraticCurveTo(-22, -16 + w * 4, -24, -36); x.stroke();
+    x.strokeStyle = skin; x.lineWidth = 1.6; x.stroke();
+    x.fillStyle = skin; x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.moveTo(-24, -42); x.lineTo(-20, -35); x.lineTo(-28, -35); x.closePath(); x.fill(); x.stroke();
+    // keçi bacakları ve toynak
+    for (const [s, ph] of [[1, 0], [-1, Math.PI]]) {
+      const k = Math.sin((f.ph || 0) + ph) * 5;
+      x.strokeStyle = INK; x.lineWidth = 4.4; x.beginPath(); x.moveTo(s * 2, -22); x.lineTo(s * 4 + k, -12); x.lineTo(s * 1 + k, -3); x.lineTo(s * 3 + k, 0); x.stroke();
+      x.strokeStyle = skin; x.lineWidth = 2.6; x.stroke();
+    }
+    // gövde
+    x.fillStyle = skin; x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); x.ellipse(1, -32, 7.5, 11, 0, 0, 7); x.fill(); x.stroke();
+    x.strokeStyle = 'rgba(43,32,24,0.4)'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(-3, -36); x.quadraticCurveTo(1, -33, 5, -36); x.moveTo(-2, -30); x.quadraticCurveTo(1, -28, 4, -30); x.stroke();
+    // arka kol
+    x.strokeStyle = INK; x.lineWidth = 3.2; x.beginPath(); x.moveTo(-3, -40); x.lineTo(-8, -28 - w * 2); x.stroke(); x.strokeStyle = skin; x.lineWidth = 1.8; x.stroke();
+    // yaba
+    const a = -0.7 + sw * 2.2, hx = 2 + Math.cos(a) * 12, hy = -40 + Math.sin(a) * 12 + 5;
+    x.strokeStyle = INK; x.lineWidth = 3.2; x.beginPath(); x.moveTo(3, -40); x.lineTo(hx, hy); x.stroke(); x.strokeStyle = skin; x.lineWidth = 1.8; x.stroke();
+    x.save(); x.translate(hx, hy); x.rotate(a * 0.4 - 0.85);
+    x.strokeStyle = INK; x.lineWidth = 1.8; x.beginPath(); x.moveTo(-14, 0); x.lineTo(boss ? 38 : 30, 0); x.stroke();
+    const L = boss ? 38 : 30; x.lineWidth = 1.5; x.beginPath(); x.moveTo(L - 2, -5); x.lineTo(L - 2, 5); x.moveTo(L - 2, -5); x.lineTo(L + 7, -5); x.moveTo(L - 2, 0); x.lineTo(L + 9, 0); x.moveTo(L - 2, 5); x.lineTo(L + 7, 5); x.stroke();
+    x.restore();
+    // baş: boynuz, sarı göz, keçi sakalı
+    x.fillStyle = skin; x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.arc(2, -49, 6.5, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = '#efe2c4'; x.lineWidth = 1;
+    for (const s of [-1, 1]) { x.beginPath(); x.moveTo(2 + s * 3, -54); x.quadraticCurveTo(2 + s * 9, -58, 2 + s * 7, -66); x.lineTo(2 + s * 5.5, -57); x.closePath(); x.fill(); x.stroke(); }
+    x.fillStyle = '#f8d040'; x.beginPath(); x.ellipse(5, -50, 1.6, 1, 0, 0, 7); x.fill(); x.fillStyle = INK; x.fillRect(4.8, -50.8, 0.6, 1.6);
+    x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.moveTo(3, -45.5); x.quadraticCurveTo(5.5, -44, 8, -46.5); x.stroke();
+    x.fillStyle = '#1d1712'; x.beginPath(); x.moveTo(3, -43.5); x.lineTo(6, -43.5); x.lineTo(4.5, -38.5); x.closePath(); x.fill();
+    if (boss) { for (let i = -2; i <= 2; i++) this.flame(x, 2 + i * 4, -63 - Math.abs(i) * -1, 0.35, f.id + i); }
+  },
+  // Cin: dumandan bir gövde üstünde süzülür, avucunda ateş topu taşır
+  cin(x, f, sw) {
+    const t = this.t + f.id, col = '#3b3f72';
+    x.fillStyle = 'rgba(59,63,114,0.55)'; x.strokeStyle = 'rgba(43,32,24,0.6)'; x.lineWidth = 1;
+    x.beginPath(); x.moveTo(-6, -22); x.quadraticCurveTo(-10 + Math.sin(t * 3) * 3, -10, -2, -4); x.quadraticCurveTo(6 + Math.sin(t * 4) * 3, 4, -4 + Math.sin(t * 2) * 4, 10); x.quadraticCurveTo(10, 0, 7, -22); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = col; x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); x.moveTo(-6, -22); x.lineTo(-5, -40); x.lineTo(7, -40); x.lineTo(7, -22); x.closePath(); x.fill(); x.stroke();
+    x.strokeStyle = '#e8b923'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(-6, -24); x.lineTo(7, -24); x.stroke();
+    const a = -1.1 + sw * 1.8, hx = 2 + Math.cos(a) * 12, hy = -38 + Math.sin(a) * 12 + 4;
+    x.strokeStyle = INK; x.lineWidth = 2.4; x.beginPath(); x.moveTo(2, -38); x.lineTo(hx, hy); x.moveTo(0, -38); x.lineTo(-7, -30); x.stroke();
+    x.fillStyle = 'rgba(232,116,42,0.35)'; x.beginPath(); x.arc(hx + 2, hy - 3, 7, 0, 7); x.fill();
+    x.fillStyle = '#f0a030'; x.strokeStyle = INK; x.lineWidth = 0.9; x.beginPath(); x.arc(hx + 2, hy - 3, 3.6, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = col; x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); x.arc(2, -46, 6, 0, 7); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(-3, -48); x.lineTo(-7, -52); x.lineTo(-2.5, -51); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#f8d040'; x.beginPath(); x.ellipse(4.6, -47, 1.6, 1, 0, 0, 7); x.fill();
+    x.fillStyle = '#1d1712'; x.beginPath(); x.ellipse(2, -52, 6.6, 2.4, 0, Math.PI, 0); x.fill(); x.beginPath(); x.moveTo(2, -54); x.quadraticCurveTo(5, -60, 1, -63); x.lineTo(0, -54); x.fill();
+  },
   // Yuvalar / saraylar: b.x,b.y merkez; zemin çizgisi b.y + b.h/2
   bld(x, b, col) {
     const bx = b.x, by = b.y + b.h / 2, t = b.type;
@@ -150,6 +214,8 @@ const Myth = {
     else if (t === 'yuva') this.nest(x, bx, by);
     else if (t === 'magara') this.cave(x, bx, by, col);
     else if (t === 'ankaYuva') this.ankaNest(x, bx, by, col);
+    else if (t === 'seytanKale') this.devilKeep(x, bx, by, col);
+    else if (t === 'atesKuyu') this.firePit(x, bx, by);
   },
   rock(x, pts, fill) {
     x.fillStyle = fill; x.strokeStyle = INK; x.lineWidth = 1.6;
@@ -219,6 +285,36 @@ const Myth = {
     for (const [fx, fy, a] of [[-50, 8, 0.4], [40, 12, -0.6], [70, 4, 0.9]]) this.feather(x, bx + fx, by + fy, a);
     x.strokeStyle = INK; x.lineWidth = 1.6; x.beginPath(); x.moveTo(bx + 30, by - 104); x.lineTo(bx + 30, by - 134); x.stroke(); x.fillStyle = col; x.beginPath(); x.moveTo(bx + 30, by - 134); x.lineTo(bx + 50, by - 128); x.lineTo(bx + 30, by - 122); x.closePath(); x.fill(); x.stroke();
   },
+  // Şeytan kalesi: kara kaya burçlar, sivri kuleler, kafatası kapı, önünde lav hendeği
+  devilKeep(x, bx, by, col) {
+    x.fillStyle = 'rgba(232,116,42,0.75)'; x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); x.ellipse(bx, by + 14, 150, 14, 0, 0, 7); x.fill(); x.stroke();
+    x.strokeStyle = 'rgba(60,20,15,0.7)'; x.lineWidth = 2; x.beginPath(); for (let i = -130; i < 130; i += 26) { x.moveTo(bx + i, by + 12); x.quadraticCurveTo(bx + i + 8, by + 6, bx + i + 16, by + 14); } x.stroke();
+    const dark = '#3a2a28', dark2 = '#4d3833';
+    x.fillStyle = dark2; x.strokeStyle = INK; x.lineWidth = 1.6; x.fillRect(bx - 120, by - 70, 240, 70); x.strokeRect(bx - 120, by - 70, 240, 70);
+    for (let i = -120; i < 120; i += 16) { x.beginPath(); x.moveTo(bx + i, by - 70); x.lineTo(bx + i + 8, by - 84); x.lineTo(bx + i + 16, by - 70); x.fillStyle = dark2; x.fill(); x.stroke(); }
+    x.strokeStyle = 'rgba(0,0,0,0.3)'; x.lineWidth = 1; for (let yy = -60; yy < 0; yy += 12) { x.beginPath(); x.moveTo(bx - 120, by + yy); x.lineTo(bx + 120, by + yy); x.stroke(); }
+    // sivri kuleler
+    for (const [ox, h, w] of [[-120, 150, 34], [120, 150, 34], [-55, 120, 28], [55, 120, 28], [0, 185, 40]]) {
+      x.fillStyle = dark; x.strokeStyle = INK; x.lineWidth = 1.5; x.fillRect(bx + ox - w / 2, by - h, w, h); x.strokeRect(bx + ox - w / 2, by - h, w, h);
+      x.beginPath(); x.moveTo(bx + ox - w / 2 - 4, by - h); x.lineTo(bx + ox, by - h - w * 1.4); x.lineTo(bx + ox + w / 2 + 4, by - h); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = 'rgba(240,140,40,0.9)'; x.beginPath(); x.moveTo(bx + ox - 3, by - h + 30); x.lineTo(bx + ox - 3, by - h + 18); x.quadraticCurveTo(bx + ox, by - h + 13, bx + ox + 3, by - h + 18); x.lineTo(bx + ox + 3, by - h + 30); x.closePath(); x.fill();
+      x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); x.moveTo(bx + ox, by - h - w * 1.4); x.lineTo(bx + ox, by - h - w * 1.4 - 18); x.stroke();
+      x.fillStyle = col; x.beginPath(); x.moveTo(bx + ox, by - h - w * 1.4 - 18); x.lineTo(bx + ox + 14, by - h - w * 1.4 - 13 + Math.sin(this.t * 3 + ox) * 2); x.lineTo(bx + ox, by - h - w * 1.4 - 8); x.closePath(); x.fill(); x.stroke();
+    }
+    // kafatası kapı ve içinde ateş
+    x.fillStyle = '#e8dfca'; x.strokeStyle = INK; x.lineWidth = 1.6; x.beginPath(); x.arc(bx, by - 44, 30, Math.PI, 0); x.lineTo(bx + 30, by); x.lineTo(bx - 30, by); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = INK; x.beginPath(); x.ellipse(bx - 12, by - 52, 7, 6, 0, 0, 7); x.ellipse(bx + 12, by - 52, 7, 6, 0, 0, 7); x.fill();
+    x.fillStyle = '#1f1812'; x.beginPath(); x.moveTo(bx - 18, by); x.lineTo(bx - 18, by - 26); x.lineTo(bx + 18, by - 26); x.lineTo(bx + 18, by); x.closePath(); x.fill(); x.stroke();
+    x.strokeStyle = '#e8dfca'; x.lineWidth = 2; x.beginPath(); for (let i = -14; i <= 14; i += 7) { x.moveTo(bx + i, by - 26); x.lineTo(bx + i, by - 19); } x.stroke();
+    for (const i of [-8, 0, 8]) this.flame(x, bx + i, by, 0.7, i);
+    for (const s of [-1, 1]) { this.flame(x, bx + s * 90, by - 70, 0.8, s * 5); this.skull(x, bx + s * 40, by - 74, 1.2); }
+  },
+  firePit(x, bx, by) {
+    x.fillStyle = '#1f1812'; x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); x.ellipse(bx, by - 10, 32, 11, 0, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = 'rgba(232,116,42,0.8)'; x.beginPath(); x.ellipse(bx, by - 10, 24, 7, 0, 0, 7); x.fill();
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; this.rock(x, [[bx + Math.cos(a) * 32 - 6, by - 10 + Math.sin(a) * 11 + 3], [bx + Math.cos(a) * 32 - 3, by - 10 + Math.sin(a) * 11 - 6], [bx + Math.cos(a) * 32 + 5, by - 10 + Math.sin(a) * 11 - 4], [bx + Math.cos(a) * 32 + 6, by - 10 + Math.sin(a) * 11 + 3]], '#3a2a28'); }
+    for (const i of [-10, 0, 10]) this.flame(x, bx + i, by - 10, 1, i * 3);
+  },
   feather(x, fx, fy, a) { x.save(); x.translate(fx, fy); x.rotate(a); x.fillStyle = '#27a37a'; x.strokeStyle = INK; x.lineWidth = 0.9; x.beginPath(); x.ellipse(0, 0, 9, 2.6, 0, 0, 7); x.fill(); x.stroke(); x.strokeStyle = '#e8b923'; x.beginPath(); x.moveTo(-9, 0); x.lineTo(9, 0); x.stroke(); x.restore(); },
   // Diyar süsleri
   deco(x, d) {
@@ -230,6 +326,9 @@ const Myth = {
     else if (k === 'rock') this.rock(x, [[dx - 14 * d.s, dy], [dx - 9 * d.s, dy - 12 * d.s], [dx + 4 * d.s, dy - 15 * d.s], [dx + 14 * d.s, dy]], '#a8a194');
     else if (k === 'sheep') this.sheep(x, dx, dy);
     else if (k === 'feather') this.feather(x, dx, dy, d.s * 3);
+    else if (k === 'lava') { x.fillStyle = 'rgba(232,116,42,0.75)'; x.strokeStyle = '#3a2a28'; x.lineWidth = 2; x.beginPath(); x.ellipse(dx, dy, 30 * d.s, 9 * d.s, 0, 0, 7); x.fill(); x.stroke(); x.fillStyle = 'rgba(248,208,64,0.8)'; x.beginPath(); x.ellipse(dx + 4, dy, 10 * d.s, 3 * d.s, 0, 0, 7); x.fill(); }
+    else if (k === 'spike') { x.strokeStyle = INK; x.lineWidth = 2.4; x.beginPath(); x.moveTo(dx, dy); x.lineTo(dx, dy - 34); x.stroke(); this.skull(x, dx, dy - 36, 1.1); }
+    else if (k === 'fire') { x.fillStyle = '#3a2a28'; x.beginPath(); x.ellipse(dx, dy, 10, 3, 0, 0, 7); x.fill(); this.flame(x, dx, dy, 0.9, dx | 0); }
     else if (k === 'spire') { this.rock(x, [[dx - 18, dy], [dx - 10, dy - 50], [dx + 2, dy - 70], [dx + 12, dy - 46], [dx + 18, dy]], '#a39a86'); this.hatch(x, dx - 10, dy - 10, dx + 12, dy - 40, 4, 0.25); }
   }
 };
