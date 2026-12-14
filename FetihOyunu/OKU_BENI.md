@@ -10,7 +10,8 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 ## Oyun
 - Başlangıçta 1–99 düşman devlet (her biri ayrı taraf; birbirleriyle savaşırlar), 0–10 müttefik, harita (Kıta Haritası ya da rastgele Orta/Büyük/Dev), keşif sisi ve başlangıç kaynağı seçilir.
 - **Başlangıç yeri:** Kıta Haritası seçiliyken başlangıç ekranındaki küçük haritaya dokunarak üssünün yerini kendin seçersin (kırmızı sancak). Üs, dokunduğun yere en yakın uygun düzlüğe kurulur; su ve ana karadan ayrı adalar (soluk çizilir) seçilemez. Seçmezsen yerin rastgele olur. Müttefiklerin yanına, düşmanlar uzağa yerleşir.
-- **Kıta Haritası:** kullanıcının çizdiği dünya, oyunun mürekkep–parşömen üslubunda yeniden çizilmiş gerçek ölçekli oyun alanıdır (92160×61440). Şehirler bu dev haritada küçük kalır; 100 devlete kadar (sen + 99) yer vardır.
+- **Dünya Haritası (Kıta Haritası):** yuvarlak (oval) bir dünya: okyanus bir elipsin içindedir, dışı karanlık parşömendir; uzaktan enlem–boylam çizgileri, çift çerçeve ve pusula gülleri görünür. Oyun alanı 184320×138240'tır (eskisinin 4,5 katı). Batıda kullanıcının çizdiği eski kıta, doğusunda yeni **büyük ada**, aralarda 46 küçük ada, kuzeyde ve güneyde kutup buzları vardır. Dünya oval görünür ama doğu ucu batıya bağlanmaz (etrafında dolaşılamaz).
+  **İklim kuşakları** (en çok büyük adada): kuzeyde karlı tundra (beyaz çam, buz), tayga (çam ormanı), ılıman ova (yapraklı ağaç), bataklık (söğüt, saz; yavaş yürünür), volkanik bölge (kara dağlar, lav gölleri, duman), savan (akasya), çöl (vaha), tropik orman (palmiye, sık cangıl). Kar ve cangılda yürüyüş biraz, bataklıkta daha çok yavaşlar. Ağaçlar iklime göre farklı çizilir.
   Oyun bütün dünya görünümüyle açılır ve kendi şehrine yaklaşır. Uzaktan bütün devletlerin toprakları (renkli bölge, kesikli sınır), başkent noktası ve adları görünür; kimin nerede olduğu bilinir ama askerleri ve binaları sisin altında kalır; şehirleri ve yürüyen adamları görmek için yaklaşmak gerekir.
   Yakında zemin (çimen, orman, dağ, çöl, kıyı, nehir, göl) arazi maskesinden çizilir. Gölgelendirme yoktur.
   Askerler uzak hedefe kıyıları dolanarak gider (yol bulma). Nehirler yürünerek (yavaş) geçilir; denize (sığ kıyı dahil) gemisiz girilemez, karşı kıyıya ve adalara ancak **gemi** ile geçilir.
@@ -22,6 +23,10 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
   - 👁 **Tepegöz Yurdu:** tek gözlü dev Tepegöz (uzaktan kaya fırlatır) ve boynuzlu devler; kemikli mağara, koyun ağılı.
   - 🦅 **Zümrüdüanka Yuvası:** uçan Zümrüdüanka (ateş saçar) ve dev kartallar; kaya sütunu üstünde altın yumurtalı yuva.
   - 😈 **Şeytan Yerleşkesi** (kıtanın senden en uzak ucunda): dev, kanatlı, alev haleli **Şeytan** (uzaktan ateş saçar), yabalı **iblisler** ve ateş topu atan, dumandan gövdeli **cinler**; kara kaya burçlu, kafatası kapılı kale, lav hendeği, ateş kuyuları. En güçlü diyardır, ölenleri en hızlı yenilenir.
+  - 🐉 **Ejderha Dağı** (volkanik bölgede): uçan dev **Ejderha** (ateş püskürür) ve küçük ejderler; altın yığınlı lav mağarası.
+  - ❄️ **Buz Devleri Diyarı** (karlı kuzeyde): mavi tenli **Buz Kralı**, buz devleri ve **yetiler**; buzdan kale, sarkıtlar.
+- **Vahşi hayvanlar** (dünyanın her yerinde, ~1500 hayvan, iklimine göre): geyik, kurt, ayı, kutup ayısı, yaban domuzu, penguen, mamut, aslan, zürafa, zebra, yaban fili, kaplan, maymun, timsah, deve, akrep. Av hayvanları (geyik, zebra, zürafa, deve, penguen…) yaklaşanlardan kaçar; yırtıcılar (kurt, ayı, aslan, kaplan, timsah, akrep…) yaklaşan insanlara saldırır; iri hayvanlar (mamut, fil, domuz…) ancak vurulunca karşılık verir. Avlanan hayvan **et** (🍖 yiyecek) kazandırır. Hayvanlarla savaş/barış durumu yoktur.
+- **Korsanlar** (6 korsan adası): Kara Bayrak, Kızıl Pala, Kemik Koy, Fırtına, Altın Diş ve Yılan Koy korsanları. Adada kazıklı korsan kalesi, kulübeler, fıçılar, hazine sandıkları; reis ve tüfekli/palalı korsanlar. Her adanın kara bayraklı (kafatası ve kemikli) 3 korsan gemisi adanın çevresinde dolaşır, yaklaşan gemilere saldırır, yanaşıp çıkarma yapar ve gemiyi ele geçirebilir; gemideki tüfekliler ateş eder. Batan korsan gemilerinin yerine bir süre sonra yenisi çıkar. Korsanlara saldırmadıkça karaya çıkıp sana gelmezler.
 - **Göçebe kabileler** (kıta haritasında 9 oba): kadınlı, çoluk çocuklu, yaşlılarıyla, sürüleri ve yük hayvanlarıyla kıtada dolaşırlar. Her birinin kendi ırkı (ten rengi), kılığı, başlığı, çadırı ve savaşçıları vardır:
   ⛺ Türkmen Obası (yurtlar, atlılar, koyun), 🐪 Bedevi Kabilesi (kara kıl çadırlar, deve süvarileri, keçi), 🐫 Tuareg Kervanı (mavi sarıklı, develi), 🏹 Moğol Aşireti (keçe yurtlar, atlı okçular), 🛡 Maasai Göçerleri (kerpiç kulübeler, mızraklılar, sığır), 🪶 Kızılderili Kabilesi (tipiler, tüylü okçular), 🎻 Çingene Kervanı (renkli çadırlar, atlı arabalar), 🐎 Kazak Ordası (yurtlar, atlılar), 🦌 Kuzey Ren Göçerleri (tipiler).
   Obada çadırlar, ortada kazanlı ocak, halı gergisi; kadınlar başında testi ya da kucağında bebekle dolaşır, çocuklar koşuşur, yaşlılar bastonla yürür, sürü otlakta otlar, savaşçılar obanın çevresinde nöbet tutar. 2–4 dakikada bir obayı toplayıp hep birlikte 3–7 bin adım ötedeki yeni bir yurda göçerler.
@@ -60,9 +65,9 @@ Oyun tamamen çevrimdışı çalışır: HTML5 Canvas + JavaScript, Android WebV
 | Dosya | İçerik |
 |---|---|
 | `js/rts.js` | Oyun motoru: harita, kaynaklar, binalar, birlikler, savaş, yol bulma, sis, yapay zekâ, çizim, arayüz |
-| `js/kita_mask.js` | Kullanıcının harita resminden çıkarılan arazi maskesi (`tools/build_mask.py harita.png kita_mask.js` ile üretilir); oyun haritayı bu maskeden çizer |
+| `js/kita_mask.js` | Dünya haritası maskesi: arazi (`rle`), iklim (`bio`), eski kıtanın yeri ve korsan adaları. `tools/build_world.py` üretir (girdi: `tools/kita_mask_eski.js`, kullanıcının harita resminden `tools/build_mask.py` ile çıkarılan eski kıta) |
 | `js/art.js` | Mürekkep çizimleri: asker, at, makine, ceset, ağaç, çadır, kule, sur, tarla |
-| `js/mystic.js` | Efsanevi yaratıklar ve yuvaları: Şahmeran, yılan askeri, Tepegöz, dev, Zümrüdüanka, kartal, Şeytan; göçebe kabilelerin insanları, sürüleri ve çadırları |
+| `js/mystic.js` | Efsanevi yaratıklar ve yuvaları: Şahmeran, yılan askeri, Tepegöz, dev, Zümrüdüanka, kartal, Şeytan, ejderha, buz devi, yeti; vahşi hayvanlar; korsan kalesi ve kulübeleri; göçebe kabilelerin insanları, sürüleri ve çadırları |
 | `js/bldart.js` | Dönemlere ve kültüre göre bina çizimleri (otağ, kütük ev, taş saray, değirmen) |
 | `js/town.js`, `js/hats.js` | Şehir çizimleri ve kültürel başlıklar |
 | `js/data.js` | Kültürler, devletler, kıyafetler |

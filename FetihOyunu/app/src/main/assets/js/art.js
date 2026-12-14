@@ -44,6 +44,40 @@ const Art = {
     x.beginPath(); for (let i = 1; i < 5; i++) { const yy = py - s * 1.6 + i * s * 0.3; x.moveTo(px - i * 0.09 * s, yy); x.lineTo(px - i * 0.11 * s - 3, yy + 3); x.moveTo(px + i * 0.09 * s, yy); x.lineTo(px + i * 0.11 * s + 3, yy + 3); } x.stroke();
     x.beginPath(); x.moveTo(px, py - s * 0.2); x.lineTo(px, py); x.stroke();
   },
+  // İklime göre ağaçlar: 0 yapraklı, 1 çam, 2 palmiye, 3 akasya, 4 ölü ağaç, 5 karlı çam, 6 cangıl ağacı, 7 söğüt
+  treeT(x, r) {
+    const t = r.tt || 0, px = r.x, py = r.y, s = r.s;
+    if (t === 1) return this.pine(x, px, py, s);
+    if (t === 0) return this.tree(x, px, py, s * 0.8);
+    x.fillStyle = 'rgba(0,0,0,0.12)'; x.beginPath(); x.ellipse(px + 3, py + 1, s * 0.6, s * 0.17, 0, 0, 7); x.fill();
+    x.strokeStyle = INK; x.lineWidth = 1.1;
+    if (t === 2) {
+      const lean = ((r.id || 0) % 5 - 2) * 0.08 * s;
+      x.strokeStyle = INK; x.lineWidth = 2.6; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + lean, py - s * 0.9, px + lean * 2, py - s * 1.7); x.stroke();
+      x.strokeStyle = '#9b7a52'; x.lineWidth = 1.4; x.stroke();
+      const tx = px + lean * 2, ty = py - s * 1.7; x.fillStyle = '#6f9a4a'; x.strokeStyle = INK; x.lineWidth = 0.9;
+      for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * 0.62; x.beginPath(); x.moveTo(tx, ty); x.quadraticCurveTo(tx + Math.cos(a) * s * 0.6, ty + Math.sin(a) * s * 0.5 - s * 0.15, tx + Math.cos(a) * s * 0.95, ty + Math.sin(a) * s * 0.35 + s * 0.25); x.quadraticCurveTo(tx + Math.cos(a) * s * 0.5, ty + Math.sin(a) * s * 0.3, tx, ty); x.fill(); x.stroke(); }
+      x.fillStyle = '#7a5233'; x.beginPath(); x.arc(tx - 2, ty + 3, 2, 0, 7); x.arc(tx + 2, ty + 3, 2, 0, 7); x.fill();
+    } else if (t === 3) {
+      x.lineWidth = 1.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px, py - s * 0.8); x.lineTo(px - s * 0.4, py - s * 1.2); x.moveTo(px, py - s * 0.8); x.lineTo(px + s * 0.45, py - s * 1.25); x.stroke();
+      x.fillStyle = '#a3a35a'; x.lineWidth = 1; x.beginPath(); x.ellipse(px, py - s * 1.32, s * 0.95, s * 0.22, 0, 0, 7); x.fill(); x.stroke();
+    } else if (t === 4) {
+      x.strokeStyle = '#3a2e26'; x.lineWidth = 1.8; x.beginPath(); x.moveTo(px, py); x.lineTo(px + 1, py - s * 1.2); x.moveTo(px + 0.5, py - s * 0.6); x.lineTo(px - s * 0.45, py - s * 1.0); x.lineTo(px - s * 0.55, py - s * 1.25); x.moveTo(px + 1, py - s * 0.85); x.lineTo(px + s * 0.4, py - s * 1.15); x.moveTo(px + 1, py - s * 1.2); x.lineTo(px + s * 0.2, py - s * 1.45); x.stroke();
+    } else if (t === 5) {
+      this.pine(x, px, py, s);
+      x.fillStyle = '#f7f5ef'; x.strokeStyle = INK; x.lineWidth = 0.8; x.beginPath(); x.moveTo(px, py - s * 1.6); x.lineTo(px - s * 0.2, py - s * 1.05); x.lineTo(px - s * 0.05, py - s * 1.15); x.lineTo(px + s * 0.18, py - s * 1.02); x.closePath(); x.fill(); x.stroke();
+      x.beginPath(); x.ellipse(px - s * 0.25, py - s * 0.6, s * 0.14, s * 0.05, 0, 0, 7); x.ellipse(px + s * 0.25, py - s * 0.45, s * 0.14, s * 0.05, 0, 0, 7); x.fill();
+    } else if (t === 6) {
+      x.lineWidth = 1.4; x.beginPath(); x.moveTo(px, py); x.lineTo(px, py - s * 1.1); x.stroke();
+      x.fillStyle = '#4f7a3a';
+      for (const [ox, oy, rr] of [[0, -1.55, 0.6], [-0.55, -1.2, 0.5], [0.55, -1.2, 0.5], [-0.3, -1.85, 0.4], [0.35, -1.8, 0.42]]) { x.beginPath(); x.arc(px + ox * s, py + oy * s, rr * s, 0, 7); x.fill(); x.stroke(); }
+      x.strokeStyle = '#3f6a2a'; x.lineWidth = 1; x.beginPath(); x.moveTo(px - s * 0.5, py - s * 1.1); x.quadraticCurveTo(px - s * 0.55, py - s * 0.6, px - s * 0.45, py - s * 0.3); x.stroke();
+    } else if (t === 7) {
+      x.lineWidth = 1.5; x.beginPath(); x.moveTo(px, py); x.lineTo(px, py - s * 1.0); x.stroke();
+      x.fillStyle = '#8fa070'; x.beginPath(); x.ellipse(px, py - s * 1.2, s * 0.75, s * 0.42, 0, 0, 7); x.fill(); x.stroke();
+      x.strokeStyle = '#6f8050'; x.lineWidth = 1; x.beginPath(); for (let i = -3; i <= 3; i++) { x.moveTo(px + i * s * 0.2, py - s * 1.0); x.quadraticCurveTo(px + i * s * 0.24, py - s * 0.7, px + i * s * 0.26, py - s * 0.45); } x.stroke();
+    }
+  },
   tree(x, px, py, s) {
     x.fillStyle = 'rgba(0,0,0,0.12)'; x.beginPath(); x.ellipse(px + 3, py + 1, s * 0.7, s * 0.2, 0, 0, 7); x.fill();
     x.strokeStyle = INK; x.lineWidth = 1.1; x.beginPath(); x.moveTo(px, py); x.lineTo(px, py - s * 0.8); x.stroke();
@@ -294,8 +328,9 @@ const Art = {
     const p = c.part;
     if (c.type === 'animal') {
       // devrilmiş koyun/keçi/sığır: yan yatmış gövde, havada bacaklar
-      const big = c.herd === 'inek';
-      x.fillStyle = big ? '#8b5a2b' : c.herd === 'keci' ? '#3a302a' : '#fbf7ec'; x.lineWidth = 1.2;
+      const big = c.herd === 'inek' || c.sz > 1.6;
+      if (c.sz && c.sz !== 1) x.scale(Math.min(c.sz, 3) / (big ? 1.7 : 1), Math.min(c.sz, 3) / (big ? 1.7 : 1));
+      x.fillStyle = c.col || (big ? '#8b5a2b' : c.herd === 'keci' ? '#3a302a' : '#fbf7ec'); x.lineWidth = 1.2;
       x.beginPath(); x.ellipse(0, -5, big ? 14 : 8, big ? 6 : 4, 0, 0, 7); x.fill(); x.stroke();
       x.beginPath(); x.ellipse(big ? 15 : 9, -3, 3, 2.2, 0, 0, 7); x.fill(); x.stroke();
       x.lineWidth = 1.4; x.beginPath(); for (const lx of big ? [-8, -3, 5, 9] : [-4, -1, 3, 6]) { x.moveTo(lx, -9); x.lineTo(lx + 2, -14); } x.stroke();

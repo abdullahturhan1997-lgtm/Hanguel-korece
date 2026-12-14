@@ -57,7 +57,33 @@ const RUT = {
   cocuk:    { name: 'Göçebe Çocuk', cost: {}, hp: 25, dmg: 0, range: 0, cd: 9, speed: 40, t: 1, from: null, wild: 1, citizen: 1, myth: 'person', scale: 0.64 },
   yasli:    { name: 'Kabile Yaşlısı', cost: {}, hp: 30, dmg: 0, range: 0, cd: 9, speed: 34, t: 1, from: null, wild: 1, citizen: 1, myth: 'person' },
   suru:     { name: 'Sürü Hayvanı', cost: {}, hp: 30, dmg: 0, range: 0, cd: 9, speed: 36, t: 1, from: null, wild: 1, citizen: 1, myth: 'herd', animal: 1 },
-  yuk:      { name: 'Yük Hayvanı', cost: {}, hp: 160, dmg: 0, range: 0, cd: 9, speed: 38, t: 1, from: null, wild: 1, citizen: 1, myth: 'pack', animal: 1, mount: 1 }
+  yuk:      { name: 'Yük Hayvanı', cost: {}, hp: 160, dmg: 0, range: 0, cd: 9, speed: 38, t: 1, from: null, wild: 1, citizen: 1, myth: 'pack', animal: 1, mount: 1 },
+  // Vahşi hayvanlar (av: yiyecek verir; yırtıcılar yaklaşanlara saldırır)
+  geyik: { name: 'Geyik', cost: {}, hp: 60, dmg: 0, range: 0, cd: 1.1, speed: 72, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'prey', meat: 120 },
+  kurt: { name: 'Kurt', cost: {}, hp: 95, dmg: 11, range: 26, cd: 1.1, speed: 84, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'pred', meat: 40, aggro: 280 },
+  ayi: { name: 'Ayı', cost: {}, hp: 340, dmg: 28, range: 26, cd: 1.1, speed: 62, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'pred', meat: 220, aggro: 200 },
+  kutupAyisi: { name: 'Kutup Ayısı', cost: {}, hp: 420, dmg: 32, range: 26, cd: 1.1, speed: 64, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'pred', meat: 260, aggro: 240 },
+  domuz: { name: 'Yaban Domuzu', cost: {}, hp: 130, dmg: 14, range: 26, cd: 1.1, speed: 70, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'def', meat: 100 },
+  penguen: { name: 'Penguen', cost: {}, hp: 20, dmg: 0, range: 0, cd: 1.1, speed: 30, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'prey', meat: 30 },
+  mamut: { name: 'Mamut', cost: {}, hp: 1600, dmg: 42, range: 26, cd: 1.1, speed: 46, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'def', meat: 700, big: 1, splash: 30 },
+  aslan: { name: 'Aslan', cost: {}, hp: 270, dmg: 27, range: 26, cd: 1.1, speed: 90, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'pred', meat: 150, aggro: 300 },
+  zurafa: { name: 'Zürafa', cost: {}, hp: 220, dmg: 0, range: 0, cd: 1.1, speed: 66, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'prey', meat: 220 },
+  zebra: { name: 'Zebra', cost: {}, hp: 110, dmg: 0, range: 0, cd: 1.1, speed: 84, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'prey', meat: 130 },
+  yabanFil: { name: 'Yaban Fili', cost: {}, hp: 1300, dmg: 48, range: 26, cd: 1.1, speed: 48, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'def', meat: 600, big: 1, splash: 30 },
+  kaplan: { name: 'Kaplan', cost: {}, hp: 290, dmg: 30, range: 26, cd: 1.1, speed: 88, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'pred', meat: 150, aggro: 260 },
+  maymun: { name: 'Maymun', cost: {}, hp: 30, dmg: 0, range: 0, cd: 1.1, speed: 70, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'prey', meat: 20 },
+  timsah: { name: 'Timsah', cost: {}, hp: 320, dmg: 30, range: 26, cd: 1.1, speed: 40, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'pred', meat: 160, aggro: 180 },
+  deve: { name: 'Yaban Devesi', cost: {}, hp: 170, dmg: 0, range: 0, cd: 1.1, speed: 64, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'prey', meat: 180 },
+  akrep: { name: 'Dev Akrep', cost: {}, hp: 190, dmg: 22, range: 26, cd: 1.1, speed: 60, t: 1, from: null, wild: 1, myth: 'beast', animal: 1, beast: 'pred', meat: 40, aggro: 200 },
+  // Yeni diyarlar ve korsanlar
+  ejderha:  { name: 'Kızıl Ejderha', cost: {}, hp: 26000, dmg: 160, range: 60, cd: 1.4, speed: 120, t: 1, from: null, wild: 1, boss: 1, big: 1, splash: 70, myth: 'dragon', fly: 80, scale: 2.1, hurl: { k: 'fire', r: 820, cd: 3, dmg: 170, sp: 90 } },
+  drake:    { name: 'Ejder Yavrusu', cost: {}, hp: 420, dmg: 30, range: 32, cd: 1.0, speed: 130, t: 1, from: null, wild: 1, myth: 'dragon', fly: 34, scale: 0.8, hurl: { k: 'fire', r: 480, cd: 3, dmg: 45, sp: 30 } },
+  buzKral:  { name: 'Buz Devi Kralı', cost: {}, hp: 18000, dmg: 200, range: 60, cd: 1.8, speed: 52, t: 1, from: null, wild: 1, boss: 1, big: 1, splash: 70, myth: 'giant', scale: 2.4, tint: '#a9c8dc', hurl: { k: 'rock', r: 700, cd: 4.5, dmg: 150, sp: 50 } },
+  buzDevi:  { name: 'Buz Devi', cost: {}, hp: 1200, dmg: 60, range: 38, cd: 1.5, speed: 54, t: 1, from: null, wild: 1, big: 1, splash: 30, myth: 'giant', scale: 1.6, tint: '#bcd6e6' },
+  yeti:     { name: 'Yeti', cost: {}, hp: 600, dmg: 40, range: 30, cd: 1.1, speed: 70, t: 1, from: null, wild: 1, myth: 'yeti', scale: 1.15 },
+  korsan:   { name: 'Korsan', cost: {}, hp: 170, dmg: 24, range: 24, cd: 0.9, speed: 62, t: 1, from: null, wild: 1, art: { tool: 'pala', hat: 'eskiya' } },
+  korsanTufek: { name: 'Korsan Tüfekçi', cost: {}, hp: 110, dmg: 26, range: 650, cd: 2.6, speed: 56, t: 1, from: null, wild: 1, ranged: 1, bolt: 1, art: { type: 'xbow', hat: 'eskiya' } },
+  reis:     { name: 'Korsan Reisi', cost: {}, hp: 3200, dmg: 60, range: 28, cd: 0.9, speed: 66, t: 1, from: null, wild: 1, boss: 1, art: { tool: 'pala', hat: 'kask', armor: 2 } }
 };
 // Dönemler: Göçebe → Yerleşik → Taş
 const AGES = [null,
@@ -88,6 +114,10 @@ const RBT = {
   ankaYuva:{ name: 'Zümrüdüanka Yuvası', cost: {}, hp: 8000, w: 130, h: 110, myth: 1, lair: 1, spawn: 1 },
   seytanKale: { name: 'Şeytan Kalesi', cost: {}, hp: 16000, w: 280, h: 170, myth: 1, lair: 1, spawn: 1 },
   atesKuyu:{ name: 'Ateş Kuyusu', cost: {}, hp: 2500, w: 80, h: 50, myth: 1, spawn: 1 },
+  ejderIn: { name: 'Ejderha İni', cost: {}, hp: 18000, w: 280, h: 170, myth: 1, lair: 1, spawn: 1 },
+  buzKale: { name: 'Buz Kalesi', cost: {}, hp: 15000, w: 260, h: 160, myth: 1, lair: 1, spawn: 1 },
+  korsanKale: { name: 'Korsan Kalesi', cost: {}, hp: 6000, w: 220, h: 120, myth: 1, lair: 1, spawn: 1 },
+  korsanEv: { name: 'Korsan Kulübesi', cost: {}, hp: 1500, w: 70, h: 50, myth: 1, spawn: 1 },
   kule:    { name: 'Gözcü Kulesi', cost: { wood: 120, gold: 40 }, hp: 900, w: 40, h: 40, shoot: 560, bt: 10, age: 2 }
 };
 // Efsanevi diyarlar: kendi topraklarına girenlere saldırırlar, ölen yaratıklar yuvadan yeniden çıkar
@@ -110,6 +140,19 @@ const TRIBES = [
   { id: 'kazak', name: 'Kazak Ordası', icon: '🐎', color: '#2e7d6a', skin: [0, 0, 1], hat: 'kirgiz', robe: ['#2e7d6a', '#7a1717', '#2a4f8a'], scarf: ['#f4efe2', '#c0281e', '#e8b923'], tent: 'yurt', herd: 'koyun', pack: 0, war: [['cav', 7], ['archer', 3]] },
   { id: 'sami', name: 'Kuzey Ren Göçerleri', icon: '🦌', color: '#2f5d9e', skin: [0, 0, 0, 1], hat: 'balikci', robe: ['#2f5d9e', '#c0281e', '#e8b923'], scarf: ['#c0281e', '#2f5d9e'], tent: 'tipi', herd: 'koyun', pack: 0, war: [['spear', 5], ['archer', 4]] }
 ];
+// Yeni adanın diyarları (iklime bağlı)
+REALMS.push(
+  { id: 'ejderha', name: 'Ejderha Dağı', icon: '🐉', color: '#a8281e', lair: 'ejderIn', R: 2200, bio: 6, regen: 9, army: [['ejderha', 1], ['drake', 36]], deco: [['lava', 16], ['bone', 20], ['gold', 10], ['rock', 18], ['fire', 8]] },
+  { id: 'buz', name: 'Buz Devleri Diyarı', icon: '❄', color: '#4a7fa8', lair: 'buzKale', R: 2000, bio: 1, regen: 12, army: [['buzKral', 1], ['buzDevi', 12], ['yeti', 28]], deco: [['icicle', 30], ['rock', 14], ['bone', 10]] }
+);
+// Vahşi hayvan sürüleri: [tür, yaşadığı iklimler ('d' çöl), en az, en çok, sıklık]
+const BEASTS = [
+  ['geyik', [0, 2], 3, 6, 10], ['kurt', [0, 2, 1], 3, 6, 6], ['ayi', [0, 2], 1, 2, 4], ['domuz', [0], 2, 4, 5],
+  ['kutupAyisi', [1], 1, 2, 5], ['penguen', [1], 6, 12, 6], ['mamut', [1, 2], 2, 4, 4],
+  ['aslan', [4], 2, 4, 6], ['zurafa', [4], 2, 4, 5], ['zebra', [4], 4, 8, 7], ['yabanFil', [4, 3], 2, 4, 4],
+  ['kaplan', [3], 1, 2, 5], ['maymun', [3], 4, 8, 7], ['timsah', [5], 2, 4, 8], ['deve', ['d'], 2, 5, 6], ['akrep', ['d'], 2, 4, 5]
+];
+const PIRATES = ['Kara Bayrak Korsanları', 'Kızıl Pala Korsanları', 'Kemik Koy Korsanları', 'Fırtına Korsanları', 'Altın Diş Korsanları', 'Yılan Koy Korsanları'];
 const RWALL = { sur: { name: 'Ahşap Sur', cost: { wood: 4 }, hp: 12, lvl: 2 }, tsur: { name: 'Taş Sur', cost: { wood: 2, gold: 6 }, hp: 30, lvl: 3, age: 3 } };
 const RRES = { tree: 'wood', gold: 'gold', fish: 'food', farm: 'food', berry: 'food' };
 const RRATE = { wood: 5, gold: 4.5, food: 5 };
@@ -117,7 +160,7 @@ const CARRY = 30;
 const INCOME = 6; // her merkez saniyede her kaynaktan bu kadar verir
 const RICON = { wood: '🪵', food: '🍖', gold: '💰' };
 const MAXPOP = 10000;
-const FC = 64; // sis hücresi (dünya birimi)
+let FC = 64; // sis hücresi (dünya birimi); dev dünyada 128
 const SIGHT = { koylu: 260, elci: 900, cav: 420, gocer: 420, gemi: 560 };
 const DECK = 24; // bir gemide en çok 24 kişi (3 sıra × 8)
 const BSIGHT = { merkez: 650, kule: 750 };
@@ -142,9 +185,9 @@ const RTS = {
   },
   start(o) {
     this.kita = (o.size || 'kita') === 'kita';
-    const size = { kita: [92160, 61440], orta: [5200, 3600], buyuk: [7200, 5000], dev: [9600, 6600] }[o.size || 'kita'];
+    const size = { kita: [KITA_MASK.w * 120, KITA_MASK.h * 120], orta: [5200, 3600], buyuk: [7200, 5000], dev: [9600, 6600] }[o.size || 'kita'];
     this.MW = size[0]; this.MH = size[1];
-    this.fogOn = o.fog !== false; this.homePick = o.home || null;
+    this.fogOn = o.fog !== false; FC = this.kita ? 128 : 64; this.homePick = o.home || null;
     if (this.kita) this.loadTerrain();
     this.pathCache = new Map(); this.pathT = 0;
     this.t = 0; this.units = []; this.blds = []; this.res = []; this.proj = []; this.corpses = []; this.walls = []; this.fx = []; this.groups = []; this.camps = []; this.war = new Set(); this.realms = [];
@@ -209,7 +252,7 @@ const RTS = {
   },
   provoke(a, b) {
     const A = this.players[a], B = this.players[b];
-    if (!A || !B || A.team === B.team || this.hostile(a, b)) return;
+    if (!A || !B || A.fauna || B.fauna || A.team === B.team || this.hostile(a, b)) return;
     this.war.add(this.wkey(A.team, B.team));
     if (B.ai && !B.wild) B.attackT = Math.min(B.attackT, 20);
     if (B.city) B.sortieT = Math.min(B.sortieT === undefined ? 30 : B.sortieT, 30);
@@ -269,6 +312,10 @@ const RTS = {
       const M = KITA_MASK, T = new Uint8Array(M.w * M.h); let i = 0;
       for (let k = 0; k < M.rle.length; k += 3) { const v = +M.rle[k], n = parseInt(M.rle.substr(k + 1, 2), 36); T.fill(v, i, i + n); i += n; }
       this.T = T; this.TW = M.w; this.TH = M.h;
+      // İklim katmanı: 0 ılıman, 1 kar, 2 tayga, 3 tropik, 4 savan, 5 bataklık, 6 volkanik, 7 dünyanın dışı
+      const BI = new Uint8Array(M.w * M.h);
+      if (M.bio) { let j = 0; for (let k = 0; k < M.bio.length; k += 3) { const n = parseInt(M.bio.substr(k + 1, 2), 36); BI.fill(+M.bio[k], j, j + n); j += n; } }
+      this.BI = BI;
       const W = M.w, H = M.h, N = W * H;
       // Göller: geniş su parçaları nehir sayılmaz, gemisiz geçilmez
       for (let pass = 0; pass < 2; pass++) for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
@@ -308,11 +355,13 @@ const RTS = {
       const NT = new Uint8Array(PW * PH);
       for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
         let n = 0; for (const v of [T[2 * y * M.w + 2 * x], T[2 * y * M.w + 2 * x + 1], T[(2 * y + 1) * M.w + 2 * x], T[(2 * y + 1) * M.w + 2 * x + 1]]) if (v === 4 || v === 5) n++;
-        NT[y * PW + x] = n >= 3 ? 0 : 4;
+        NT[y * PW + x] = n >= 3 && BI[2 * y * M.w + 2 * x] !== 7 ? 0 : 4; // dünyanın kenarından öteye gemi de gidemez
       }
       this.NT = NT;
       // Bileşenler: yürüyerek ulaşılan kara parçaları, gemiyle ulaşılan sular, göller
-      [this.comp, this.mainComp] = this.components(PW, PH, i => PT[i] !== 4);
+      let csz; [this.comp, this.mainComp, csz] = this.components(PW, PH, i => PT[i] !== 4);
+      // Büyük kara parçaları (eski kıta ve yeni ada): üsler, diyarlar ve obalar bunlarda kurulur
+      this.bigComps = new Set(); csz.forEach((n, i) => { if (n > 12000) this.bigComps.add(i); });
       [this.ncomp] = this.components(PW, PH, i => NT[i] === 0);
       [this.wcomp, this.ocean] = this.components(M.w, M.h, i => T[i] >= 4);
     }
@@ -321,7 +370,7 @@ const RTS = {
     this.chunks = new Map(); this.frame = 0;
   },
   components(W, H, open) {
-    const comp = new Int32Array(W * H).fill(-1), q = new Int32Array(W * H); let best = -1, bestN = 0, id = 0;
+    const comp = new Int32Array(W * H).fill(-1), q = new Int32Array(W * H), sizes = []; let best = -1, bestN = 0, id = 0;
     for (let s0 = 0; s0 < W * H; s0++) {
       if (comp[s0] >= 0 || !open(s0)) continue;
       let qh = 0, qt = 0; q[qt++] = s0; comp[s0] = id;
@@ -332,12 +381,14 @@ const RTS = {
         if (c >= W && comp[c - W] < 0 && open(c - W)) { comp[c - W] = id; q[qt++] = c - W; }
         if (c + W < W * H && comp[c + W] < 0 && open(c + W)) { comp[c + W] = id; q[qt++] = c + W; }
       }
-      if (qt > bestN) { bestN = qt; best = id; } id++;
+      if (qt > bestN) { bestN = qt; best = id; } sizes.push(qt); id++;
     }
-    return [comp, best];
+    return [comp, best, sizes];
   },
   pidx(x, y) { return clamp((y / this.ptc) | 0, 0, this.PTH - 1) * this.PTW + clamp((x / this.ptc) | 0, 0, this.PTW - 1); },
   compAt(x, y) { return this.kita ? this.comp[this.pidx(x, y)] : 0; },
+  bigLand(x, y) { return !this.kita || this.bigComps.has(this.comp[this.pidx(x, y)]); },
+  bio(x, y) { if (!this.kita) return 0; const cx = (x / this.tc) | 0, cy = (y / this.tc) | 0; return cx < 0 || cy < 0 || cx >= this.TW || cy >= this.TH ? 7 : this.BI[cy * this.TW + cx]; },
   // Kıyı çizgisi ve kıyıya paralel dalga çizgileri (yürüyen kareler yöntemi)
   blur3(F, W, H) { const o = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, c = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = clamp(x + i, 0, W - 1), Y = clamp(y + j, 0, H - 1), w = i || j ? (i && j ? 0.5 : 1) : 4; s += F[Y * W + X] * w; c += w; } o[y * W + x] = s / c; } return o; },
   march(F, W, H, iso, cell, out) {
@@ -384,7 +435,7 @@ const RTS = {
     const pat = (cx, cy) => cx < 0 || cy < 0 || cx >= PW || cy >= PH ? 4 : PT[cy * PW + cx];
     const cand = [];
     for (let cy = 10; cy < PH - 10; cy += 2) for (let cx = 10; cx < PW - 10; cx += 2) {
-      const c0 = PT[cy * PW + cx]; if (c0 === 2 || c0 >= 4 || this.comp[cy * PW + cx] !== this.mainComp) continue;
+      const c0 = PT[cy * PW + cx]; if (c0 === 2 || c0 >= 4 || !this.bigComps.has(this.comp[cy * PW + cx])) continue; { const bv = this.bio((cx + 0.5) * ptc, (cy + 0.5) * ptc); if (bv === 1 || bv === 6 || bv === 5) continue; }
       let ok = true;
       for (let a = 0; a < 16 && ok; a++) for (const r of [2, 4, 6]) { const v = pat(cx + Math.round(Math.cos(a / 16 * 6.283) * r), cy + Math.round(Math.sin(a / 16 * 6.283) * r)); if (v >= 4) { ok = false; break; } }
       if (ok) cand.push([(cx + 0.5) * ptc, (cy + 0.5) * ptc]);
@@ -418,22 +469,35 @@ const RTS = {
     // Ormanlar (resimdeki yeşil bölgeler), madenler (dağ eteği), balık (kıyı suları)
     const near = (cx, cy, v, r) => { for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (at(cx + i, cy + j) === v) return true; return false; };
     const nearLand = (cx, cy, r) => { for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (at(cx + i, cy + j) < 4) return true; return false; };
-    const golds = [], fishes = [], fishIn = [], berries = [], groves = [], q2 = Math.min(9, (tc / 40) ** 2), HI = this.HI;
+    const golds = [], fishes = [], fishIn = [], berries = [], groves = [], q2 = Math.min(9, (tc / 40) ** 2), HI = this.HI, BI = this.BI;
+    // Dev dünyada ağaç yoğunluğu biraz azalır (bellek ve hız için); ormanlar yine sık görünür
+    const TD = TW * TH > 1e6 ? 0.28 : 1;
     for (let cy = 0; cy < TH; cy++) for (let cx = 0; cx < TW; cx++) {
-      const i = cy * TW + cx, v = T[i], x = (cx + Math.random()) * tc, y = (cy + Math.random()) * tc, r = Math.random();
-      if (HI[i]) continue;
-      if (v === 1) { for (let m = q2 * 0.75; m > 0; m--) if (Math.random() < m) this.addRes('tree', (cx + Math.random()) * tc, (cy + Math.random()) * tc, 400, rand(11, 18)); if (r < 0.02 * q2) berries.push([x, y]); }
-      else if (v === 0) { const z = r / q2; if (z < 0.04) this.addRes('tree', x, y, 400, rand(11, 18)); else if (z < 0.048) berries.push([x, y]); else if (z < 0.0505) groves.push([x, y]); else if (z < 0.052) golds.push([x, y]); }
+      const i = cy * TW + cx, v = T[i], x = (cx + Math.random()) * tc, y = (cy + Math.random()) * tc, r = Math.random(), bv = BI[i];
+      if (HI[i] || bv === 7) continue;
+      if (v === 1) { for (let m = q2 * 0.75 * TD; m > 0; m--) if (Math.random() < m) this.addRes('tree', (cx + Math.random()) * tc, (cy + Math.random()) * tc, 400, rand(11, 18)); if (r < 0.02 * q2 && bv !== 1) berries.push([x, y]); }
+      else if (v === 0) { const z = r / q2; if (z < (bv === 1 ? 0.004 : bv === 4 ? 0.015 : bv === 6 ? 0.008 : 0.04) * TD) this.addRes('tree', x, y, 400, rand(11, 18)); else if (z < 0.048) { if (bv !== 1 && bv !== 6) berries.push([x, y]); } else if (z < 0.0505) { if (bv !== 1 && bv !== 6 && bv !== 4) groves.push([x, y]); } else if (z < (bv === 6 ? 0.056 : 0.052)) golds.push([x, y]); }
       else if (v === 3 && r < 0.0012 * q2) golds.push([x, y]);
       else if (v === 2 && r < 0.06 * q2 && (near(cx, cy, 0, 1) || near(cx, cy, 3, 1) || near(cx, cy, 1, 1))) golds.push([x, y]);
       else if (v >= 4 && nearLand(cx, cy, 2)) { const inland = v === 6 || this.wcomp[i] !== this.ocean; if (r < (inland ? 0.3 : 0.08) * q2) (inland ? fishIn : fishes).push([x, y]); }
     }
-    const spaced = (list, sp, max) => { const out = []; for (const c of list.sort(() => Math.random() - 0.5)) { if (out.length >= max) break; if (out.every(o => Math.hypot(o[0] - c[0], o[1] - c[1]) > sp)) out.push(c); } return out; };
+    const spaced = (list, sp, max) => {
+      const out = [], G = new Map(), k = c => ((c[0] / sp) | 0) * 100000 + ((c[1] / sp) | 0);
+      for (let i = list.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [list[i], list[j]] = [list[j], list[i]]; }
+      for (const c of list) {
+        if (out.length >= max) break;
+        const gx = (c[0] / sp) | 0, gy = (c[1] / sp) | 0; let ok = true;
+        for (let a = -1; a <= 1 && ok; a++) for (let b = -1; b <= 1 && ok; b++) { const l = G.get((gx + a) * 100000 + gy + b); if (l) for (const o of l) if (Math.hypot(o[0] - c[0], o[1] - c[1]) <= sp) { ok = false; break; } }
+        if (ok) { out.push(c); const key = k(c); let l = G.get(key); if (!l) G.set(key, l = []); l.push(c); }
+      }
+      return out;
+    };
+    const AR = Math.max(1, TW * TH * 0.75 / 393216);
     for (const [x, y] of groves) this.forest(x, y, rand(200, 420), randi(30, 90));
-    for (const [x, y] of spaced(golds, 520, 700 * q2)) this.addRes('gold', x, y, 18000);
-    for (const [x, y] of spaced(berries, 420, 1300 * q2)) this.bushes(x, y, randi(5, 10));
-    for (const [x, y] of spaced(fishes, 400, 1000 * q2)) this.addRes('fish', x, y, 6000);
-    for (const [x, y] of spaced(fishIn, 210, 1500 * q2)) this.addRes('fish', x, y, 5000);
+    for (const [x, y] of spaced(golds, 520, 700 * q2 * AR)) this.addRes('gold', x, y, 18000);
+    for (const [x, y] of spaced(berries, 420, 1300 * q2 * (AR > 1 ? 0.7 : 1))) this.bushes(x, y, randi(5, 10));
+    for (const [x, y] of spaced(fishes, 400, 1000 * q2 * AR)) this.addRes('fish', x, y, 6000);
+    for (const [x, y] of spaced(fishIn, 210, 1500 * q2 * AR)) this.addRes('fish', x, y, 5000);
     const bs = this.players.map(p => p.base);
     this.res = this.res.filter(r => { if (r.kind === 'fish') { const t = this.terr(r.x, r.y); return t >= 4 && t <= 6; } if (this.wet(r.x, r.y, 14) || this.hiAt(r.x, r.y)) return false; for (const b of bs) if (Math.abs(r.x - b[0]) < 230 && Math.abs(r.y - b[1]) < 230 && Math.hypot(r.x - b[0], r.y - b[1]) < 230) return false; return true; });
     this.rebuildResGrid();
@@ -470,7 +534,7 @@ const RTS = {
     const fixC = c => { if (T[c] !== 4) return c; const cx = c % TW, cy = (c / TW) | 0; for (let r = 1; r < 30; r++) for (let i = -r; i <= r; i++) for (const [a, b] of [[i, -r], [i, r], [-r, i], [r, i]]) { const nx = cx + a, ny = cy + b; if (nx >= 0 && ny >= 0 && nx < TW && ny < TH && T[ny * TW + nx] !== 4) return ny * TW + nx; } return c; };
     const s0 = fixC(cell(x0, y0)), g = fixC(cell(x1, y1));
     if (CMP[s0] !== CMP[g] || CMP[s0] < 0) return null;
-    const key = ((s0 / TW / 4) | 0) * 100000 + (((s0 % TW) / 4) | 0) * 1000000000 + g + (sea ? 1e13 : 0);
+    const key = ((((s0 / TW) | 0) >> 2) * 1000 + ((s0 % TW) >> 2)) * 1e6 + g + (sea ? 1e15 : 0);
     const hit = this.pathCache.get(key); if (hit) return hit;
     const N = T.length, gs = this.gS || (this.gS = new Float32Array(N)), from = this.gF || (this.gF = new Int32Array(N)), stamp = this.gM || (this.gM = new Uint32Array(N));
     this.gStamp = (this.gStamp || 0) + 2; const OPEN = this.gStamp, CLOSED = this.gStamp + 1;
@@ -481,7 +545,7 @@ const RTS = {
     gs[s0] = 0; from[s0] = -1; stamp[s0] = OPEN; push(s0, hf(s0));
     const D = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
     let found = false, it = 0;
-    while (heap.length && it++ < 90000) {
+    while (heap.length && it++ < 320000) {
       const c = pop(); if (stamp[c] === CLOSED) continue; stamp[c] = CLOSED;
       if (c === g) { found = true; break; }
       const cx = c % TW, cy = (c / TW) | 0;
@@ -519,7 +583,14 @@ const RTS = {
   },
   addRes(kind, x, y, amount, s) {
     if (x < 40 || y < 40 || x > this.MW - 40 || y > this.MH - 40) return;
-    this.res.push({ id: this.id(), kind, x, y, amount, max: amount, s: s || 0, pine: Math.random() < 0.5 });
+    const r = { id: this.id(), kind, x, y, amount, max: amount, s: s || 0, pine: Math.random() < 0.5 };
+    if (kind === 'tree' && this.kita) {
+      // İklime göre ağaç türü
+      const b = this.bio(x, y), q = Math.random();
+      r.tt = b === 1 ? 5 : b === 2 ? (q < 0.85 ? 1 : 4) : b === 3 ? (q < 0.4 ? 2 : 6) : b === 4 ? (q < 0.8 ? 3 : 2) : b === 5 ? (q < 0.6 ? 7 : 4) : b === 6 ? 4 : this.terr(x, y) === 3 ? (q < 0.5 ? 2 : 3) : r.pine ? 1 : 0;
+      r.pine = r.tt === 1 || r.tt === 5;
+    }
+    this.res.push(r);
   },
   inWater(x, y, m = 0) { if (this.kita) { const t = this.terr(x, y); if (t === 4 || t === 5) return true; if (m) for (const [a, b] of [[m, 0], [-m, 0], [0, m], [0, -m]]) { const v = this.terr(x + a, y + b); if (v === 4 || v === 5) return true; } return false; } for (const w of this.waters) { const dx = (x - w.x) / (w.rx + m), dy = (y - w.y) / (w.ry + m); if (dx * dx + dy * dy < 1) return true; } return false; },
   rebuildResGrid() {
@@ -1081,7 +1152,7 @@ const RTS = {
     if (d < 3) { u.blk = 0; return true; }
     let st = Math.min(d, (sp || u.speed) * dt);
     // Arazi hızı: sığ su/nehir yavaş, dağ yamacı çok yavaş (atlı ve top daha da), orman biraz yavaş
-    if (this.kita && !u.naval && !u.climb) { const tv = this.terr(u.x, u.y); st *= tv >= 5 ? 0.6 : tv === 1 ? 0.9 : 1; }
+    if (this.kita && !u.naval && !u.climb) { const tv = this.terr(u.x, u.y); st *= tv >= 5 ? 0.6 : tv === 1 ? 0.9 : 1; const bv = this.BI[((u.y / this.tc) | 0) * this.TW + ((u.x / this.tc) | 0)]; if (bv === 5) st *= 0.7; else if (bv === 1 || bv === 3) st *= 0.85; }
     let nx = u.x + dx / d * st, ny = u.y + dy / d * st;
     if (this.blocked(u, nx, ny)) {
       // Binaya çarptıysa en uygun köşesinden dolaş
@@ -1118,7 +1189,7 @@ const RTS = {
   },
   nearestEnemyUnit(x, y, p, R, f, force) {
     let best = null, bd = R;
-    for (const e of this.unitsNear(x, y, R)) { if (!e.alive || !(force ? this.enemyOf(p, e.p) : this.hostile(p, e.p)) || e.type === 'elci' || e.nc || (f && !f(e))) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } }
+    for (const e of this.unitsNear(x, y, R)) { if (!e.alive || !(force ? this.enemyOf(p, e.p) : this.hostile(p, e.p) || (e.angry && this.enemyOf(p, e.p))) || e.type === 'elci' || e.nc || (f && !f(e))) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } }
     return best;
   },
   nearestEnemyBld(x, y, p, R, force) {
@@ -1149,6 +1220,7 @@ const RTS = {
     if (u.type === 'koylu') return this.updVillager(u, dt, o);
     if (civil(u)) return this.updCivil(u, dt, o);
     if (u.citizen) return this.updCitizen(u, dt, o);
+    if (u.beast && this.updBeast(u, dt, o)) return;
     // Diyar ve şehir muhafızları: topraklarından ayrılmaz, akından dönen yerine geçer
     if (u.sortie && o.k === 'idle') { u.sortie = false; this.goPost(u); return; }
     if (u.post && !u.sortie && this.updGuard(u, dt, o)) return;
@@ -1326,6 +1398,8 @@ const RTS = {
     let own = 0, foe = null; for (const c of deck) if (c) { if (c.p === u.p) own++; else if (this.enemyOf(c.p, u.p)) foe = c; }
     if (!own && foe) { this.capture(u, foe.p); o = u.order; }
     u.moving = false; u.thinkT -= dt;
+    if (P.pirate && o.k === 'move' && u.thinkT <= 0) { u.thinkT = 2; const e = this.nearestEnemyUnit(u.x, u.y, u.p, 1500, e => e.naval && !e.pirate, true); if (e) { u.order = o = { k: 'attack', t: e }; } }
+    if (P.pirate && o.k === 'attack' && Math.hypot(u.x - P.home[0], u.y - P.home[1]) > 6000) u.order = o = { k: 'move', x: u.home[0], y: u.home[1] };
     if (o.k === 'move') { u.moving = true; if (this.moveTo(u, o.x, o.y, dt) || (o.near && ((u.blk || 0) > 0.6 || Math.hypot(o.x - u.x, o.y - u.y) < 150))) u.order = { k: 'idle' }; }
     else if (o.k === 'unload') { u.moving = true; if (this.moveTo(u, o.sx, o.sy, dt) || (u.blk || 0) > 1.5 || Math.hypot(o.sx - u.x, o.sy - u.y) < 70) this.unload(u, o.x, o.y); }
     else if (o.k === 'attack') {
@@ -1333,7 +1407,8 @@ const RTS = {
       if (!t.alive || (o.isB ? false : !this.enemyOf(u.p, t.p))) u.order = { k: 'idle' };
       else if (t.naval) { if (Math.hypot(t.x - u.x, t.y - u.y) > 95) { u.moving = true; this.moveTo(u, t.x, t.y, dt); } else u.dir = Math.sign(t.x - u.x) || u.dir; }
       else { if (!o.sp || (o.st = (o.st || 0) + dt) > 4) { o.st = 0; o.sp = this.nearestSea(t.x, t.y, 900, this.shipComp(u)) || [u.x, u.y]; } if (Math.hypot(o.sp[0] - u.x, o.sp[1] - u.y) > 50) { u.moving = true; this.moveTo(u, o.sp[0], o.sp[1], dt); } }
-    } else if (o.k === 'idle' && u.thinkT <= 0) {
+    } else if (o.k === 'idle' && u.thinkT <= 0 && P.pirate) { u.thinkT = 2 + Math.random() * 3; this.updPirateShip(u, P); }
+    else if (o.k === 'idle' && u.thinkT <= 0) {
       // Yapay zekâ gemileri yakındaki düşman gemisine saldırır; seninkiler sadece çok yakına gelene
       u.thinkT = 1 + Math.random();
       const R = P.ai ? 3000 : 260;
@@ -1366,7 +1441,7 @@ const RTS = {
     if (u.type === 'koylu' || civil(u)) return;
     if (u.ranged || u.siege) {
       // Okçular gemiden ok atar
-      if (u.thinkT <= 0 && u.cdT <= 0) { u.thinkT = 0.3; const t = this.nearestEnemyUnit(u.x, u.y, u.p, Math.min(u.range, 700), e => e !== s); if (t) { u.dir = Math.sign(t.x - u.x) || u.dir; u.cdT = u.cd * rand(0.85, 1.15); u.atkT = 0.3; this.shoot(u, t); } }
+      if (u.thinkT <= 0 && u.cdT <= 0) { u.thinkT = 0.3; const t = this.nearestEnemyUnit(u.x, u.y, u.p, Math.min(u.range, 700), e => e !== s && !e.beast, !!this.players[u.p].pirate); if (t) { u.dir = Math.sign(t.x - u.x) || u.dir; u.cdT = u.cd * rand(0.85, 1.15); u.atkT = 0.3; this.shoot(u, t); } }
       return;
     }
     // Aynı güvertedeki düşmanla göğüs göğüse
@@ -1509,6 +1584,7 @@ const RTS = {
   hurt(u, dmg, src, wk) {
     if (!u.alive) return;
     if (src && src.p !== undefined && src.p !== u.p) this.provoke(src.p, u.p);
+    if (u.beast && src && src.x !== undefined) { u.hurtBy = src.alive !== undefined ? src : this.nearestEnemyUnit(src.x, src.y, u.p, 900, e => !e.beast && !e.aboard, true); u.hurtT = this.t; u.thinkT = 0; }
     if (u.elev) dmg *= 0.7; // sur ve kule üstündeki korunaklı
     u.hp -= dmg;
     if (u.hp <= 0) this.killUnit(u, src, wk);
@@ -1518,7 +1594,8 @@ const RTS = {
     u.alive = false; this.players[u.p].pop--;
     if (u.king) { const P = this.players[u.p]; P.kingU = null; P.kingDead = true; if (u.p === 0) { toast(`👑 ${u.name} savaşta düştü! Merkezden yeni kral taç giyebilir.`, 'bad'); SFX.horn(); } else if (src && src.p === 0) toast(`👑 ${P.name} hükümdarı ${u.name} öldürüldü!`, 'good'); }
     if (RUT[u.type].boss) this.bossDown(u, src);
-    if (u.nc && RUT[u.type].animal && !MOUNT(u)) { this.corpses.push({ part: 'whole', x: u.x, y: u.y, z: 0, vz: 0, t0: this.t, rot: 0, dir: u.dir, color: '#fbf7ec', type: 'animal', herd: u.herd, stuck: [] }); return; }
+    if (u.beast && src && src.p !== undefined && this.players[src.p] && !this.players[src.p].wild) { const m = RUT[u.type].meat || 0; this.players[src.p].food += m; if (src.p === 0 && m) this.fx.push({ x: u.x, y: u.y - 30, text: `+${m} 🍖`, life: 1.6 }); }
+    if (RUT[u.type].animal && !MOUNT(u)) { const Q = Myth.Q[u.type]; this.corpses.push({ part: 'whole', x: u.x, y: u.y, z: 0, vz: 0, t0: this.t, rot: 0, dir: u.dir, color: '#fbf7ec', type: 'animal', herd: u.herd, col: Q ? Q.c : u.type === 'penguen' ? '#1e1a18' : u.type === 'timsah' ? '#5a6b3a' : u.type === 'akrep' ? '#8a5a2a' : u.type === 'maymun' ? '#7a5233' : null, sz: Q ? Q.L / 9 : 1, stuck: [] }); return; }
     if (u.big || u.fly) { for (let i = 0; i < 3; i++) this.fx.push({ x: u.x + rand(-20, 20), y: u.y - rand(0, 20), smoke: 1, life: 1.2 }); return; }
     if (u.aboard) { const i = u.aboard.deck.indexOf(u); if (i >= 0) u.aboard.deck[i] = null; this.fx.push({ x: u.x + rand(-20, 20), y: u.y + 26, splash: 1, life: 1 }); return; }
     if (u.naval) {
@@ -1769,17 +1846,18 @@ const RTS = {
   spawnRealms() {
     const bases = this.players.map(p => p.base).filter(Boolean), taken = [];
     const dry = (cx, cy, r, sq) => {
-      if (this.compAt(cx, cy) !== this.mainComp) return false;
+      if (!this.bigLand(cx, cy)) return false;
       const n = 8;
       for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { if (!sq && i * i + j * j > n * n) continue; const x = cx + i / n * r, y = cy + j / n * r; if (x < 200 || y < 200 || x > this.MW - 200 || y > this.MH - 200 || this.terr(x, y) >= 4 || this.hiAt(x, y)) return false; }
       return true;
     };
     // Bütün üslerden (ve birbirinden) en uzak, çevresi kuru kara olan yer
     const me = this.players[0].base;
-    const site = (r, sq, far) => {
+    const site = (r, sq, far, bio) => {
       let best = null, bs = -1e12;
-      for (let k = 0; k < 2500; k++) {
+      for (let k = 0; k < (bio === undefined ? 2500 : 9000); k++) {
         const x = rand(r + 300, this.MW - r - 300), y = rand(r + 300, this.MH - r - 300);
+        if (bio !== undefined && this.bio(x, y) !== bio) continue;
         let d = 1e12; for (const b of bases) d = Math.min(d, Math.hypot(b[0] - x, b[1] - y) - r); for (const t of taken) d = Math.min(d, Math.hypot(t[0] - x, t[1] - y) - t[2] - r);
         if (far) d = Math.min(d, 4000) + Math.hypot(me[0] - x, me[1] - y); // kıtanın senden en uzak ucu
         if (d <= bs || !dry(x, y, r, sq)) continue; best = [x, y]; bs = d;
@@ -1793,12 +1871,99 @@ const RTS = {
       const c = pick(['Rum', 'Fars', 'Latin', 'Arap', 'Çin', 'İber']), nm = pick(['Altınkapı', 'Gökhisar', 'Yedikule', 'Akkale', 'Demirkapı', 'Simkent']);
       this.buildCity(mk({ wild: 'city', city: true, name: nm + ' Şehir Devleti', icon: '🏛', color: '#7d3c98', team: 200, age: 3, culture: c, hat: CULTURE_HAT[c] || 'fes', regen: 6 }), cs[0], cs[1], S);
     }
-    REALMS.forEach((Rm, i) => { const st = site(Rm.R * 0.75, false, Rm.far); if (st) this.buildRealm(mk({ wild: Rm.id, name: Rm.name, icon: Rm.icon, color: Rm.color, team: 100 + i, R: Rm.R, regen: Rm.regen }), Rm, st[0], st[1]); });
+    REALMS.forEach((Rm, i) => { const st = site(Rm.R * (Rm.bio === undefined ? 0.75 : 0.5), false, Rm.far, Rm.bio); if (st) this.buildRealm(mk({ wild: Rm.id, name: Rm.name, icon: Rm.icon, color: Rm.color, team: 100 + i, R: Rm.R, regen: Rm.regen }), Rm, st[0], st[1]); });
     // Göçebe kabileler: kıtada dolaşan obalar (kadınlı, çoluk çocuklu, sürüleriyle)
     TRIBES.forEach((Tr, i) => { const st = this.tribeSite(); if (st) this.buildTribe(mk({ wild: 'tribe', tribe: true, name: Tr.name, icon: Tr.icon, color: Tr.color, team: 300 + i, R: 1100, hat: Tr.hat }), Tr, st[0], st[1]); });
     // Şehrin ve yuvaların üstündeki ağaç/kaynakları temizle
     this.res = this.res.filter(r => !this.realms.some(P => P.city ? Math.abs(r.x - P.home[0]) < P.S + 280 && Math.abs(r.y - P.home[1]) < P.S + 280 : Math.hypot(r.x - P.home[0], r.y - P.home[1]) < 520 || (P.blds || []).some(b => Math.hypot(r.x - b.x, r.y - b.y) < 90)));
+    // Korsan adaları: kale, kulübeler, korsanlar ve kara yelkenli gemiler
+    if (KITA_MASK.pir && this.MW > 1e5) KITA_MASK.pir.forEach(([cx, cy, r], i) => this.buildPirate(mk({ wild: 'pirate', pirate: true, name: PIRATES[i % PIRATES.length], icon: '🏴', color: ['#2b2b2b', '#7a1717', '#4a3a2a', '#2a3a5a', '#6a5a1a', '#2e5a3a'][i % 6], team: 150 + i, R: r * this.tc + 700, regen: 8, hat: 'eskiya', culture: 'Latin' }), (cx + 0.5) * this.tc, (cy + 0.5) * this.tc, r * this.tc));
+    this.res = this.res.filter(r => !this.realms.some(P => P.pirate && Math.hypot(r.x - P.home[0], r.y - P.home[1]) < 420));
     this.rebuildResGrid();
+    // Vahşi hayvanlar: her iklimin kendine özgü sürüleri
+    if (this.MW > 1e5) this.spawnFauna(mk({ wild: 'fauna', fauna: true, name: 'Vahşi Hayvanlar', icon: '🐾', color: '#8b6a46', team: 400, hat: 'yok' }));
+  },
+  /* ---------- Vahşi hayvanlar ---------- */
+  spawnFauna(P) {
+    const bases = this.players.filter(p => p.base && !p.wild).map(p => p.base);
+    const W = BEASTS.reduce((a, b) => a + b[4], 0), want = Math.round(this.MW * this.MH / 6.5e7);
+    let groups = 0;
+    for (let k = 0; k < want * 12 && groups < want; k++) {
+      const x = rand(600, this.MW - 600), y = rand(600, this.MH - 600);
+      if (this.wet(x, y, 80) || this.bio(x, y) === 7 || this.hiAt(x, y)) continue;
+      if (bases.some(b => Math.hypot(b[0] - x, b[1] - y) < 2600)) continue;
+      if (this.realms.some(R => R.home && Math.hypot(R.home[0] - x, R.home[1] - y) < (R.city ? R.S * 1.6 : (R.R || 1000) + 300))) continue;
+      const hab = this.terr(x, y) === 3 && this.bio(x, y) === 0 ? 'd' : this.bio(x, y);
+      const opts = BEASTS.filter(b => b[1].includes(hab)); if (!opts.length) continue;
+      let r = Math.random() * opts.reduce((a, b) => a + b[4], 0), B = opts[0];
+      for (const o of opts) { r -= o[4]; if (r <= 0) { B = o; break; } }
+      const n = randi(B[2], B[3]); groups++;
+      for (let i = 0; i < n; i++) {
+        let px = x + rand(-120, 120), py = y + rand(-90, 90); if (this.wet(px, py, 10)) { px = x; py = y; }
+        const u = this.spawnUnit(P.id, B[0], px, py), U = RUT[B[0]];
+        u.home = [x, y]; u.beast = U.beast; if (U.hp >= 150) u.tough = true; if (U.big) u.big = true;
+        u.order = { k: 'idle', w: rand(0, 10) }; u.thinkT = rand(0, 1.5);
+      }
+    }
+    P.groups = groups;
+  },
+  // Hayvan davranışı: otlar/dolaşır; av yaklaşanlardan kaçar; yırtıcı yaklaşana saldırır; iri hayvanlar sadece saldırana karşılık verir
+  updBeast(u, dt, o) {
+    const U = RUT[u.type], K = u.beast, hx = u.home[0], hy = u.home[1];
+    if (o.k === 'attack') {
+      const t = o.t;
+      if (!t.alive || t.aboard || t.naval || Math.hypot(u.x - hx, u.y - hy) > 1100) { u.angry = false; u.order = { k: 'move', x: hx + rand(-150, 150), y: hy + rand(-100, 100) }; return true; }
+      return false;
+    }
+    u.thinkT -= dt;
+    if (u.thinkT <= 0) {
+      u.thinkT = 0.8 + Math.random() * 0.7;
+      if (u.hp < u.maxhp && !u.angry) u.hp = Math.min(u.maxhp, u.hp + u.maxhp * 0.01);
+      const att = u.hurtBy && u.hurtBy.alive && this.t - u.hurtT < 10 ? u.hurtBy : null;
+      if (K === 'pred' || (K === 'def' && att)) {
+        const e = att || this.nearestEnemyUnit(u.x, u.y, u.p, U.aggro || 240, e => !e.naval && !e.aboard && !e.fly && !e.beast, true);
+        if (e && Math.hypot(e.x - hx, e.y - hy) < 1000) { u.angry = true; u.order = { k: 'attack', t: e, isB: false }; return true; }
+      }
+      if (K === 'prey') {
+        const e = att || this.nearestEnemyUnit(u.x, u.y, u.p, 220, e => !e.beast && !e.naval && !e.aboard, true);
+        if (e) { const d = Math.hypot(u.x - e.x, u.y - e.y) || 1; let tx = u.x + (u.x - e.x) / d * 320, ty = u.y + (u.y - e.y) / d * 260; if (this.wet(tx, ty, 10)) { tx = hx; ty = hy; } u.order = { k: 'move', x: tx, y: ty, run: 1 }; return true; }
+      }
+    }
+    if (o.k === 'move') { if (this.moveTo(u, o.x, o.y, dt, o.run ? u.speed * 1.25 : u.speed * 0.4) || (u.blk || 0) > 1.5) u.order = { k: 'idle', w: rand(4, 16) }; return true; }
+    o.w = (o.w === undefined ? rand(0, 8) : o.w) - dt;
+    if (o.w <= 0) {
+      for (let k = 0; k < 4; k++) { const tx = hx + rand(-380, 380), ty = hy + rand(-280, 280); if (!this.wet(tx, ty, 12)) { u.order = { k: 'move', x: tx, y: ty }; return true; } }
+      o.w = 5;
+    }
+    return true;
+  },
+  /* ---------- Korsanlar ---------- */
+  buildPirate(P, cx, cy, r) {
+    P.home = [cx, cy]; P.blds = []; P.ships = []; P.deco = [];
+    const add = (t, x, y) => { if (this.wet(x, y, 40)) return null; const b = this.addBld(P.id, t, x, y, true); P.blds.push(b); return b; };
+    add('korsanKale', cx, cy);
+    for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + 0.4, d = Math.min(r * 0.6, 420); add('korsanEv', cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7); }
+    const spot = (r0, r1) => { for (let k = 0; k < 40; k++) { const a = rand(0, 6.283), d = rand(r0, r1), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.75; if (!this.wet(x, y, 26) && !this.inBld(x, y, 24)) return [x, y]; } return [cx + rand(-60, 60), cy + 110]; };
+    for (const [k, n] of [['barrel', 8], ['chest', 3], ['palm', 10], ['bone', 4]]) for (let i = 0; i < n; i++) { const [x, y] = spot(150, Math.max(260, r * 0.8)); P.deco.push({ k, x, y, s: rand(0.8, 1.2) }); }
+    const role = (type, pos, boss) => { const R = { type, pos, boss }; P.roster.push(R); R.u = this.spawnWild(P, type, pos[0], pos[1], pos); R.u.skin = SKIN[randi(0, 4)]; return R; };
+    role('reis', [cx, cy + 90], true);
+    for (let i = 0; i < 16; i++) role(i % 3 === 2 ? 'korsanTufek' : 'korsan', spot(120, Math.max(240, r * 0.7)));
+    for (let i = 0; i < 3; i++) this.pirateShip(P);
+  },
+  pirateShip(P) {
+    const hx = P.home[0], hy = P.home[1];
+    let sp = null; for (let k = 0; k < 30 && !sp; k++) { const a = rand(0, 6.283); sp = this.nearestSea(hx + Math.cos(a) * 700, hy + Math.sin(a) * 600, 900); }
+    if (!sp) return;
+    const s = this.spawnUnit(P.id, 'gemi', sp[0], sp[1]); s.pirate = true; s.home = sp; s.tough = true; P.ships.push(s);
+    for (let i = 0; i < 8; i++) { const c = this.spawnWild(P, i % 3 === 2 ? 'korsanTufek' : 'korsan', sp[0], sp[1]); c.skin = SKIN[randi(0, 4)]; s.deck[i] = c; c.aboard = s; c.order = { k: 'aboard' }; }
+  },
+  // Korsan gemisi: adasının çevresinde dolaşır, sularına giren gemilere saldırıp çıkarma yapar
+  updPirateShip(u, P) {
+    const hx = P.home[0], hy = P.home[1];
+    const e = this.nearestEnemyUnit(u.x, u.y, u.p, 1700, e => e.naval && !e.pirate && Math.hypot(e.x - hx, e.y - hy) < 4200, true);
+    if (e) { u.order = { k: 'attack', t: e }; return; }
+    if (Math.random() < 0.5) return;
+    for (let k = 0; k < 6; k++) { const a = rand(0, 6.283), d = rand(900, 2600), sp = this.nearestSea(hx + Math.cos(a) * d, hy + Math.sin(a) * d * 0.8, 500, this.shipComp(u)); if (sp) { u.order = { k: 'move', x: sp[0], y: sp[1] }; u.ap = null; return; } }
   },
   /* ---------- Göçebe kabileler ---------- */
   // Obanın kurulacağı kuru, açık yer: üslerden, diyarlardan, şehirden ve öteki obalardan uzak
@@ -1809,7 +1974,7 @@ const RTS = {
       if (from) { const a = rand(0, 6.283), d = rand(d0, d1); x = from[0] + Math.cos(a) * d; y = from[1] + Math.sin(a) * d; }
       else { x = rand(1500, this.MW - 1500); y = rand(1500, this.MH - 1500); }
       if (x < 900 || y < 900 || x > this.MW - 900 || y > this.MH - 900) continue;
-      if (this.compAt(x, y) !== this.mainComp || this.wet(x, y, 300) || this.hiAt(x, y)) continue;
+      if (!this.bigLand(x, y) || this.wet(x, y, 300) || this.hiAt(x, y) || this.bio(x, y) === 6 || this.bio(x, y) === 1) continue;
       if (bases.some(b => Math.hypot(b[0] - x, b[1] - y) < 3200)) continue;
       if (this.realms.some(P => P !== self && P.home && (P.tribe ? Math.hypot((P.dest || P.home)[0] - x, (P.dest || P.home)[1] - y) < 2600 : Math.hypot(P.home[0] - x, P.home[1] - y) < (P.city ? P.S * 1.7 + 1200 : P.R + 1300)))) continue;
       if (this.blds.some(b => b.alive && Math.abs(b.x - x) < 1400 && Math.abs(b.y - y) < 1400)) continue;
@@ -1904,6 +2069,7 @@ const RTS = {
     if (P.city && !U.citizen) { u.maxhp = u.hp = Math.round(u.maxhp * 2.2); u.dmg *= 1.6; u.armorTier = 3; }
     if (!U.citizen) u.tough = true; // tek okla ölmez
     if (U.fly) u.fly = U.fly;
+    if (U.tint) u.tint = U.tint;
     if (type === 'kole' || type === 'koleOk') { u.color = '#7a6a58'; u.hat = 'yok'; }
     if (pos) u.post = { x: pos[0], y: pos[1] };
     return u;
@@ -2029,6 +2195,11 @@ const RTS = {
   updRealm(P) {
     let war = false; for (const k of this.war) if (Math.floor(k / 1000) === P.team || k % 1000 === P.team) { war = true; break; }
     if (P.tribe) return this.updTribe(P, war);
+    if (P.fauna) return;
+    if (P.pirate) {
+      P.ships = P.ships.filter(s => s.alive && s.p === P.id);
+      if (P.ships.length < 3 && P.blds.some(b => b.alive && b.type === 'korsanKale') && (P.shipT = (P.shipT || 0) + 1) > 70) { P.shipT = 0; this.pirateShip(P); }
+    }
     if ((P.regenT -= 1) <= 0) {
       P.regenT = (P.regen || 8) * (war ? 0.5 : 1) * (P.bossDead ? 2 : 1);
       const role = P.roster.find(r => !r.boss && !(r.u && r.u.alive && r.u.p === P.id) && !(P.bossDead && (r.type === 'kole' || r.type === 'koleOk')));
@@ -2066,6 +2237,7 @@ const RTS = {
     }
   },
   realmGround(x, P, v, over) {
+    if (!P.home) return;
     const [vx0, vy0, vx1, vy1] = v, cx = P.home[0], cy = P.home[1], ext = P.S ? P.S + 600 : P.R;
     if (cx + ext < vx0 || cx - ext > vx1 || cy + ext < vy0 || cy - ext > vy1) return;
     if (P.streets) {
@@ -2284,10 +2456,16 @@ const RTS = {
   // Arazi sınıflarının renk alanı (her piksel bir hücre; büyütülünce yumuşak geçer)
   fieldCv(cx0, cy0, nw, nh, jit) {
     const PAL = [[208, 198, 140], [176, 178, 112], [204, 186, 146], [234, 212, 158], [152, 184, 186], [174, 202, 198], [158, 194, 200]];
-    const T = this.T, TW = this.TW, TH = this.TH, m = document.createElement('canvas'); m.width = nw; m.height = nh;
+    // İklim tonları: kar, tayga, tropik, savan, bataklık, volkanik; dünyanın dışı koyu parşömen
+    const BPAL = [null, [236, 238, 232], [168, 176, 140], [120, 158, 86], [214, 196, 120], [142, 150, 104], [118, 104, 92], [70, 56, 44]], ICE = [206, 222, 226];
+    const T = this.T, BI = this.BI, TW = this.TW, TH = this.TH, m = document.createElement('canvas'); m.width = nw; m.height = nh;
     const mx = m.getContext('2d'), id = mx.createImageData(nw, nh), D = id.data;
     for (let b = 0; b < nh; b++) for (let a = 0; a < nw; a++) {
-      const cx = cx0 + a, cy = cy0 + b, v = cx < 0 || cy < 0 || cx >= TW || cy >= TH ? 4 : T[cy * TW + cx], c = PAL[v];
+      const cx = cx0 + a, cy = cy0 + b, out = cx < 0 || cy < 0 || cx >= TW || cy >= TH, v = out ? 4 : T[cy * TW + cx], bv = out ? 7 : BI[cy * TW + cx];
+      let c = PAL[v];
+      if (bv === 7) c = BPAL[7];
+      else if (bv && v < 4) { const q = BPAL[bv], w = v === 2 ? 0.45 : v === 3 ? 0.3 : 0.75; c = [c[0] + (q[0] - c[0]) * w, c[1] + (q[1] - c[1]) * w, c[2] + (q[2] - c[2]) * w]; }
+      else if (bv === 1) c = ICE;
       const j = (((cx * 73856093) ^ (cy * 19349663)) >>> 0) % (2 * jit + 1) - jit, o = (b * nw + a) * 4;
       D[o] = c[0] + j; D[o + 1] = c[1] + j; D[o + 2] = c[2] + j * 0.6; D[o + 3] = 255;
     }
@@ -2309,34 +2487,75 @@ const RTS = {
     x.scale(q, q); // simgeler eski ölçekte (hücre = 40 birim) çizilir
     const hr = (a, b, k) => { let h = (a * 374761393 + b * 668265263 + k * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1103515245); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
     const at = (cx, cy) => cx < 0 || cy < 0 || cx >= TW || cy >= TH ? 4 : T[cy * TW + cx];
-    const trees = [], peaks = [];
+    const trees = [], peaks = [], BI = this.BI;
     x.lineWidth = 6;
-    const tuft = new Path2D(), dune = new Path2D(), wave = new Path2D();
+    const tuft = new Path2D(), dune = new Path2D(), wave = new Path2D(), reed = new Path2D(), crack = new Path2D(), ice = new Path2D();
     for (let cy = 0; cy < TH; cy++) for (let cx = 0; cx < TW; cx++) {
-      const v = T[cy * TW + cx], r = hr(cx, cy, 1), px = (cx + hr(cx, cy, 2)) * 40, py = (cy + hr(cx, cy, 3)) * 40;
-      if (v === 1) { if (r < 0.42) trees.push([px, py]); }
-      else if (v === 2) { const hi = this.HI[cy * TW + cx]; if (hi ? r < 0.22 : r < 0.07) peaks.push([px, py, hi ? 170 + r * 700 : 60 + r * 300, hi, hi]); }
+      const v = T[cy * TW + cx], bv = BI[cy * TW + cx], r = hr(cx, cy, 1), px = (cx + hr(cx, cy, 2)) * 40, py = (cy + hr(cx, cy, 3)) * 40;
+      if (bv === 7) continue;
+      if (v === 1) { if (r < (bv === 3 ? 0.6 : 0.42)) trees.push([px, py, bv]); }
+      else if (v === 2) { const hi = this.HI[cy * TW + cx]; if (hi ? r < 0.22 : r < 0.07) peaks.push([px, py, hi ? 170 + r * 700 : 60 + r * 300, hi || bv === 1 || bv === 2, hi, bv]); }
       else if (v === 3) { if (r < 0.05) { const w = 50 + r * 900; dune.moveTo(px - w, py); dune.quadraticCurveTo(px, py - w * 0.4, px + w, py); } }
-      else if (v === 0) { if (r < 0.05) { tuft.moveTo(px - 12, py - 14); tuft.lineTo(px, py); tuft.lineTo(px + 14, py - 16); } }
+      else if (v === 0) {
+        if (bv === 4) { if (r < 0.03) trees.push([px, py, 4]); else if (r < 0.08) { tuft.moveTo(px - 12, py - 14); tuft.lineTo(px, py); tuft.lineTo(px + 14, py - 16); } }
+        else if (bv === 5) { if (r < 0.12) { reed.moveTo(px, py); reed.lineTo(px - 4, py - 26); reed.moveTo(px + 6, py); reed.lineTo(px + 8, py - 22); } }
+        else if (bv === 6) { if (r < 0.06) { crack.moveTo(px - 20, py); crack.lineTo(px - 4, py - 6); crack.lineTo(px + 10, py + 4); crack.lineTo(px + 26, py - 2); } }
+        else if (bv === 1) { if (r < 0.025) { ice.moveTo(px - 18, py); ice.lineTo(px, py - 10); ice.lineTo(px + 18, py); } }
+        else if (r < 0.05) { tuft.moveTo(px - 12, py - 14); tuft.lineTo(px, py); tuft.lineTo(px + 14, py - 16); }
+      }
       else if (v === 4 && G.dist[cy * TW + cx] > 7 && r < 0.006) { wave.moveTo(px - 50, py); wave.quadraticCurveTo(px - 25, py - 18, px, py); wave.quadraticCurveTo(px + 25, py + 18, px + 50, py); }
     }
     x.strokeStyle = 'rgba(70,86,34,0.45)'; x.stroke(tuft);
+    x.strokeStyle = 'rgba(60,80,40,0.6)'; x.lineWidth = 5; x.stroke(reed);
+    x.strokeStyle = 'rgba(190,60,30,0.65)'; x.lineWidth = 6; x.stroke(crack);
+    x.strokeStyle = 'rgba(90,110,130,0.45)'; x.lineWidth = 5; x.stroke(ice);
     x.strokeStyle = 'rgba(140,100,50,0.5)'; x.lineWidth = 7; x.stroke(dune);
     x.strokeStyle = 'rgba(43,32,24,0.4)'; x.lineWidth = 7; x.stroke(wave);
     trees.sort((a, b) => a[1] - b[1]);
     x.lineWidth = 5; x.strokeStyle = INK;
-    for (const [px, py] of trees) { x.fillStyle = '#93a05e'; x.beginPath(); x.moveTo(px, py); x.lineTo(px, py - 14); x.stroke(); x.beginPath(); x.arc(px, py - 30, 19, 0, 7); x.fill(); x.stroke(); }
+    for (const [px, py, bv] of trees) {
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px, py - 14); x.stroke();
+      if (bv === 1 || bv === 2) { x.fillStyle = bv === 1 ? '#e8ece6' : '#6f8a4a'; x.beginPath(); x.moveTo(px - 16, py - 10); x.lineTo(px, py - 56); x.lineTo(px + 16, py - 10); x.closePath(); x.fill(); x.stroke(); }
+      else if (bv === 4) { x.fillStyle = '#a3a35a'; x.beginPath(); x.ellipse(px, py - 22, 26, 7, 0, 0, 7); x.fill(); x.stroke(); }
+      else { x.fillStyle = bv === 3 ? '#4f7a3a' : bv === 5 ? '#8fa070' : bv === 6 ? '#5a4a3e' : '#93a05e'; x.beginPath(); x.arc(px, py - 30, bv === 3 ? 22 : 19, 0, 7); x.fill(); x.stroke(); }
+    }
     peaks.sort((a, b) => a[1] - b[1]);
-    for (const [px, py, h, snow, hi] of peaks) {
+    for (const [px, py, h, snow, hi, bv] of peaks) {
       const w = h * (hi ? 1.05 : 1.3);
-      x.fillStyle = hi ? '#cdb994' : '#ddcca6'; x.lineWidth = 7; x.beginPath(); x.moveTo(px - w / 2, py); x.lineTo(px - w * 0.08, py - h); x.lineTo(px + w / 2, py); x.closePath(); x.fill();
+      x.fillStyle = bv === 6 ? '#6e5e52' : hi ? '#cdb994' : '#ddcca6';
+      if (bv === 6 && h > 120) { x.save(); x.fillStyle = 'rgba(120,110,100,0.35)'; x.beginPath(); x.arc(px - w * 0.08, py - h - 40, 40, 0, 7); x.arc(px, py - h - 100, 55, 0, 7); x.fill(); x.restore(); } x.lineWidth = 7; x.beginPath(); x.moveTo(px - w / 2, py); x.lineTo(px - w * 0.08, py - h); x.lineTo(px + w / 2, py); x.closePath(); x.fill();
       if (hi) { x.strokeStyle = 'rgba(43,32,24,0.55)'; x.lineWidth = 4; x.beginPath(); for (let k = 1; k < 6; k++) { const t = k / 6; x.moveTo(px - w * 0.08 + (w * 0.58) * t * 0.5, py - h + h * t * 0.5); x.lineTo(px - w * 0.08 + (w * 0.58) * t, py - h * (1 - t) * 0.25); } x.stroke(); x.strokeStyle = INK; x.lineWidth = 7; }
       if (snow) { x.fillStyle = '#f7f2e6'; x.beginPath(); x.moveTo(px - w * 0.08, py - h); x.lineTo(px - w * 0.2, py - h * 0.68); x.lineTo(px - w * 0.08, py - h * 0.76); x.lineTo(px + w * 0.06, py - h * 0.66); x.closePath(); x.fill(); }
+      if (bv === 6) { x.fillStyle = '#d8461e'; x.beginPath(); x.moveTo(px - w * 0.14, py - h * 0.92); x.lineTo(px - w * 0.08, py - h); x.lineTo(px - w * 0.02, py - h * 0.92); x.lineTo(px - w * 0.1, py - h * 0.55); x.closePath(); x.fill(); x.fillStyle = '#6e5e52'; }
       x.beginPath(); x.moveTo(px - w / 2, py); x.lineTo(px - w * 0.08, py - h); x.lineTo(px + w / 2, py); x.stroke();
     }
     x.restore();
-    x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(5, 5, cv.width - 10, cv.height - 10); x.lineWidth = 1; x.strokeRect(12, 12, cv.width - 24, cv.height - 24);
+    if (this.BI.some(v => v === 7)) this.globeFrame(x, S); else { x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(5, 5, cv.width - 10, cv.height - 10); x.lineWidth = 1; x.strokeRect(12, 12, cv.width - 24, cv.height - 24); }
     return cv;
+  },
+  // Yuvarlak dünya: oval kenar, enlem/boylam çizgileri, köşelerde pusula gülleri
+  globeFrame(x, S) {
+    const cx = this.MW / 2 * S, cy = this.MH / 2 * S, rx = (this.TW / 2 - 4) * this.tc * S, ry = (this.TH / 2 - 4) * this.tc * S;
+    x.save();
+    x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.clip();
+    x.strokeStyle = 'rgba(43,32,24,0.16)'; x.lineWidth = 1.2; x.setLineDash([6, 5]);
+    for (let k = -5; k <= 5; k++) { x.beginPath(); x.ellipse(cx, cy, Math.abs(k) / 6 * rx, ry, 0, 0, 7); x.stroke(); }
+    for (let k = -5; k <= 5; k++) { const y = cy + k / 6 * ry; x.beginPath(); x.moveTo(cx - rx, y); x.lineTo(cx + rx, y); x.stroke(); }
+    x.setLineDash([]); x.strokeStyle = 'rgba(160,40,30,0.3)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(cx - rx, cy); x.lineTo(cx + rx, cy); x.stroke();
+    x.restore();
+    x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.stroke();
+    x.lineWidth = 1.5; x.beginPath(); x.ellipse(cx, cy, rx + 9, ry + 9, 0, 0, 7); x.stroke();
+    x.strokeStyle = '#c9a227'; x.lineWidth = 2; x.beginPath(); x.ellipse(cx, cy, rx + 5, ry + 5, 0, 0, 7); x.stroke();
+    const W = x.canvas.width, H = x.canvas.height, rose = (px, py, r) => {
+      x.save(); x.translate(px, py); x.strokeStyle = '#e8dcbc'; x.lineWidth = 1.2;
+      x.beginPath(); x.arc(0, 0, r * 0.62, 0, 7); x.stroke(); x.beginPath(); x.arc(0, 0, r * 0.7, 0, 7); x.stroke();
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, L = i % 2 ? r * 0.55 : r; x.fillStyle = i % 2 ? '#8a7558' : '#e8dcbc'; x.beginPath(); x.moveTo(Math.cos(a) * L, Math.sin(a) * L); x.lineTo(Math.cos(a + 0.4) * r * 0.16, Math.sin(a + 0.4) * r * 0.16); x.lineTo(0, 0); x.lineTo(Math.cos(a - 0.4) * r * 0.16, Math.sin(a - 0.4) * r * 0.16); x.closePath(); x.fill(); x.stroke(); }
+      x.fillStyle = '#e8dcbc'; x.font = `bold ${r * 0.28}px Georgia, serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('K', 0, -r * 1.18);
+      x.restore();
+    };
+    rose(W * 0.07, H * 0.1, W * 0.04); rose(W * 0.93, H * 0.9, W * 0.04);
+    x.fillStyle = '#e8dcbc'; x.font = `italic bold ${W * 0.016}px Georgia, serif`; x.textAlign = 'center'; x.fillText('~ DÜNYA ~', W * 0.93, H * 0.08); x.font = `italic ${W * 0.009}px Georgia, serif`; x.fillText('Bilinen dünyanın sonu', W * 0.07, H * 0.93);
+    x.strokeStyle = '#e8dcbc'; x.lineWidth = 2; x.strokeRect(6, 6, W - 12, H - 12);
   },
   // Ülke toprakları: her binanın çevresi, en yakın binanın sahibine ait
   buildTerritory() {
@@ -2379,6 +2598,7 @@ const RTS = {
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
     const boxes = [], order = this.players.slice().sort((a, b) => (a.team === 0 ? 0 : 1) - (b.team === 0 ? 0 : 1) || a.id - b.id);
     for (const p of order) {
+      if (p.fauna) continue;
       const caps = p.wild && !p.city ? (p.alive ? [{ x: p.home[0], y: p.home[1] }] : []) : this.blds.filter(b => b.alive && b.p === p.id && b.type === 'merkez'); if (!caps.length) continue;
       let cx = 0, cy = 0; for (const b of caps) { cx += b.x; cy += b.y; } const [sx, sy] = this.toScreen(cx / caps.length, cy / caps.length - 500);
       if (sx < -200 || sy < -50 || sx > this.W + 200 || sy > this.H + 50) continue;
@@ -2428,7 +2648,7 @@ const RTS = {
       if (!inV(r.x, r.y)) continue;
       if (r.gone) continue;
       if (r.kind === 'tree' && cheapT) { if (r.amount > 0) ctr.push(r); continue; }
-      if (r.kind === 'tree') { if (r.amount <= 0) { list.push({ y: r.y, d: () => { x.fillStyle = '#9b7a52'; x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.ellipse(r.x, r.y, 4, 2, 0, 0, 7); x.fill(); x.stroke(); } }); continue; } list.push({ y: r.y, d: () => r.pine ? Art.pine(x, r.x, r.y, r.s) : Art.tree(x, r.x, r.y, r.s * 0.8) }); }
+      if (r.kind === 'tree') { if (r.amount <= 0) { list.push({ y: r.y, d: () => { x.fillStyle = '#9b7a52'; x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.ellipse(r.x, r.y, 4, 2, 0, 0, 7); x.fill(); x.stroke(); } }); continue; } list.push({ y: r.y, d: () => r.tt ? Art.treeT(x, r) : r.pine ? Art.pine(x, r.x, r.y, r.s) : Art.tree(x, r.x, r.y, r.s * 0.8) }); }
       else if (r.kind === 'gold' && r.amount > 0) list.push({ y: r.y, d: () => this.drawGold(x, r) });
       else if (r.kind === 'berry' && r.amount > 0) list.push({ y: r.y, d: () => this.drawBerry(x, r) });
       else if (r.kind === 'fish' && r.amount > 0) this.drawFish(x, r);
@@ -2436,7 +2656,8 @@ const RTS = {
     // Uzaktan ağaçlar: tek yolda hızlı çizim
     if (ctr.length) {
       ctr.sort((a, b) => a.y - b.y); x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); for (const r of ctr) { x.moveTo(r.x, r.y); x.lineTo(r.x, r.y - 10); } x.stroke();
-      for (const pine of [false, true]) { x.fillStyle = pine ? '#6f8a4a' : '#93a05e'; x.beginPath(); for (const r of ctr) { if (r.pine !== pine) continue; const k = (r.s || 14) / 14; if (pine) { x.moveTo(r.x - 10 * k, r.y - 8); x.lineTo(r.x, r.y - 34 * k); x.lineTo(r.x + 10 * k, r.y - 8); x.closePath(); } else { x.moveTo(r.x + 12 * k, r.y - 20 * k); x.arc(r.x, r.y - 20 * k, 12 * k, 0, 7); } } x.fill(); x.stroke(); }
+      const CT = ['#93a05e', '#6f8a4a', '#6f9a4a', '#a3a35a', '#5a4a3e', '#e8ece6', '#4f7a3a', '#8fa070'];
+      for (let tt = 0; tt < 8; tt++) { const pine = tt === 1 || tt === 5; x.fillStyle = CT[tt]; x.beginPath(); for (const r of ctr) { if ((r.tt || (r.pine ? 1 : 0)) !== tt) continue; const k = (r.s || 14) / 14; if (pine) { x.moveTo(r.x - 10 * k, r.y - 8); x.lineTo(r.x, r.y - 34 * k); x.lineTo(r.x + 10 * k, r.y - 8); x.closePath(); } else { x.moveTo(r.x + 12 * k, r.y - 20 * k); x.arc(r.x, r.y - 20 * k, 12 * k, 0, 7); } } x.fill(); x.stroke(); }
     }
     for (const c of this.camps) if (c.state === 'built' && !c.dead && inV(c.x, c.y)) this.campItems(x, c, list, inV);
     for (const P of this.realms) if (P.tents) for (const d of P.tents) if (inV(d.x, d.y)) list.push({ y: d.y, d: () => { Myth.tribeItem(x, d, P.color); if (d.k === 'fire' && Math.random() < 0.03) this.fx.push({ x: d.x, y: d.y - 24, smoke: 1, life: 1 }); } });
@@ -2565,7 +2786,7 @@ const RTS = {
     x.strokeStyle = INK; x.lineWidth = 1.8; x.beginPath();
     for (const u of vis) {
       const cav = MOUNT(u) || u.big, w = Math.sin(u.ph) * 3, h = u.big ? 30 : cav ? 20 : 14, s = u.machine ? 2 : 1;
-      if (u.nc && RUT[u.type].animal && !MOUNT(u)) { x.moveTo(u.x - 6, u.y - 6); x.lineTo(u.x + 6, u.y - 6); x.lineTo(u.x + 9, u.y - 8); x.moveTo(u.x - 5, u.y - 6); x.lineTo(u.x - 5, u.y); x.moveTo(u.x + 4, u.y - 6); x.lineTo(u.x + 4, u.y); continue; }
+      if (RUT[u.type].animal && !MOUNT(u) && !u.big) { x.moveTo(u.x - 6, u.y - 6); x.lineTo(u.x + 6, u.y - 6); x.lineTo(u.x + 9, u.y - 8); x.moveTo(u.x - 5, u.y - 6); x.lineTo(u.x - 5, u.y); x.moveTo(u.x + 4, u.y - 6); x.lineTo(u.x + 4, u.y); continue; }
       if (u.big) { x.moveTo(u.x - 16, u.y - 16); x.lineTo(u.x + 16, u.y - 16); x.lineTo(u.x + 20, u.y - 6); x.moveTo(u.x - 14, u.y - 16); x.lineTo(u.x - 14, u.y); x.moveTo(u.x + 12, u.y - 16); x.lineTo(u.x + 12, u.y); }
       else if (cav) { x.moveTo(u.x - 8, u.y - 8); x.lineTo(u.x + 8, u.y - 8); x.moveTo(u.x - 6, u.y - 8); x.lineTo(u.x - 6 + w, u.y); x.moveTo(u.x + 6, u.y - 8); x.lineTo(u.x + 6 - w, u.y); }
       else if (u.machine) { x.moveTo(u.x - 14, u.y - 4); x.lineTo(u.x + 14, u.y - 4); x.moveTo(u.x, u.y - 4); x.lineTo(u.x + 10 * u.dir, u.y - 22); }
@@ -2579,7 +2800,7 @@ const RTS = {
     x.lineWidth = 1;
     for (const [col, l] of byC) {
       x.fillStyle = col; x.beginPath();
-      for (const u of l) { if (u.nc && RUT[u.type].animal) continue; const hy = u.y - (u.big ? 34 : MOUNT(u) ? 24 : 18); x.moveTo(u.x + 4, hy); x.arc(u.x, hy, 4, 0, 7); }
+      for (const u of l) { if (RUT[u.type].animal && !u.big) continue; const hy = u.y - (u.big ? 34 : MOUNT(u) ? 24 : 18); x.moveTo(u.x + 4, hy); x.arc(u.x, hy, 4, 0, 7); }
       x.fill(); x.stroke();
     }
     // Sancaktarlar: uzaktan da bölükler görünsün
@@ -2659,6 +2880,17 @@ const RTS = {
     const peaks = [];
     for (let cy = cb - 3; cy <= cf + 3; cy++) for (let cx = ca; cx <= ce; cx++) {
       const v = at(cx, cy), rnd = seeded((cx * 73856093) ^ (cy * 19349663) ^ 0x5bd1e995), px = cx * tc, py = cy * tc;
+      const bv = cx < 0 || cy < 0 || cx >= TW || cy >= TH ? 7 : this.BI[cy * TW + cx];
+      if (bv === 7) continue;
+      if (bv === 6 && v === 2 && cy >= cb && cy <= cf && rnd() < 0.22) { const gx = px + rnd() * tc, gy = py + rnd() * tc; x.strokeStyle = 'rgba(216,70,30,0.8)'; x.lineWidth = 3; x.beginPath(); x.moveTo(gx, gy - 20); x.quadraticCurveTo(gx - 8, gy - 6, gx + 2, gy + 14); x.stroke(); x.strokeStyle = 'rgba(248,200,60,0.75)'; x.lineWidth = 1; x.stroke(); }
+      if (bv && v < 2 && cy >= cb && cy <= cf) {
+        // İklime özgü doku
+        if (bv === 1) { x.fillStyle = 'rgba(120,140,160,0.35)'; for (let t = 0; t < 3; t++) { x.beginPath(); x.ellipse(px + rnd() * tc, py + rnd() * tc, 6 + rnd() * 8, 2, 0, 0, 7); x.fill(); } x.strokeStyle = 'rgba(90,110,130,0.4)'; x.lineWidth = 1.2; x.beginPath(); const gx = px + rnd() * tc, gy = py + rnd() * tc; x.moveTo(gx - 10, gy); x.lineTo(gx, gy - 4); x.lineTo(gx + 10, gy); x.stroke(); continue; }
+        if (bv === 6) { x.strokeStyle = 'rgba(40,30,24,0.45)'; x.lineWidth = 1.3; x.beginPath(); for (let t = 0; t < 2; t++) { const gx = px + rnd() * tc, gy = py + rnd() * tc; x.moveTo(gx - 6, gy); x.lineTo(gx, gy - 3); x.lineTo(gx + 7, gy + 1); } x.stroke(); if (rnd() < 0.18) { const gx = px + rnd() * tc, gy = py + rnd() * tc; x.strokeStyle = 'rgba(216,70,30,0.75)'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(gx - 22, gy); x.quadraticCurveTo(gx - 6, gy - 8, gx + 4, gy + 2); x.quadraticCurveTo(gx + 14, gy + 8, gx + 26, gy - 2); x.stroke(); x.strokeStyle = 'rgba(248,200,60,0.7)'; x.lineWidth = 0.9; x.stroke(); } continue; }
+        if (bv === 5) { x.strokeStyle = 'rgba(60,80,40,0.55)'; x.lineWidth = 1.2; x.beginPath(); for (let t = 0; t < 4; t++) { const gx = px + rnd() * tc, gy = py + rnd() * tc; x.moveTo(gx, gy); x.lineTo(gx - 2, gy - 12); x.moveTo(gx + 3, gy); x.lineTo(gx + 4, gy - 10); } x.stroke(); if (rnd() < 0.3) { x.fillStyle = 'rgba(110,130,110,0.5)'; x.beginPath(); x.ellipse(px + rnd() * tc, py + rnd() * tc, 10 + rnd() * 10, 3 + rnd() * 2, 0, 0, 7); x.fill(); } continue; }
+        if (bv === 4) { x.strokeStyle = 'rgba(150,120,50,0.5)'; x.lineWidth = 1.4; x.beginPath(); for (let t = 0; t < 3; t++) { const gx = px + rnd() * tc, gy = py + rnd() * tc; x.moveTo(gx, gy); x.lineTo(gx - 4, gy - 8); x.moveTo(gx, gy); x.lineTo(gx + 4, gy - 9); } x.stroke(); continue; }
+        if (bv === 3) { x.strokeStyle = 'rgba(30,70,24,0.55)'; x.lineWidth = 1.6; x.beginPath(); for (let t = 0; t < 6; t++) { const gx = px + rnd() * tc, gy = py + rnd() * tc; x.moveTo(gx, gy); x.lineTo(gx - 4, gy - 8); x.moveTo(gx, gy); x.lineTo(gx + 1, gy - 10); x.moveTo(gx, gy); x.lineTo(gx + 5, gy - 7); } x.stroke(); continue; }
+      }
       if (v === 2) { const hi = this.HI[cy * TW + cx] && cx >= 0 && cy >= 0 && cx < TW && cy < TH;
         if (hi) { for (let t = 0; t < 2; t++) if (rnd() < 0.62) peaks.push([px + rnd() * tc, py + rnd() * tc, rand2(rnd, 110, 200), rnd() < 0.85, 1]); }
         else if (rnd() < 0.28) peaks.push([px + rnd() * tc, py + rnd() * tc, rand2(rnd, 24, 46), false, 0]);
@@ -2680,6 +2912,7 @@ const RTS = {
     for (const [px, py, h, snow, hi] of peaks) {
       const w = h * (hi ? 1.1 : 1.35);
       x.fillStyle = hi ? '#cbb790' : '#ddcca6'; x.strokeStyle = INK; x.lineWidth = 2;
+      if (this.bio(px, py) === 6) x.fillStyle = '#7a6a5c'; else if (this.bio(px, py) === 1) x.fillStyle = '#eef0ea';
       x.beginPath(); x.moveTo(px - w / 2, py); x.lineTo(px - w * 0.08, py - h); x.lineTo(px + w / 2, py); x.closePath(); x.fill();
       if (hi) {
         // Sarp kaya: sağ yamaçta tarama, kayalık sırtlar
@@ -2690,6 +2923,9 @@ const RTS = {
       if (snow) { x.fillStyle = '#f4f0e6'; x.strokeStyle = INK; x.lineWidth = 1.4; x.beginPath(); x.moveTo(px - w * 0.08, py - h); x.lineTo(px - w * 0.2, py - h * 0.7); x.lineTo(px - w * 0.1, py - h * 0.76); x.lineTo(px, py - h * 0.68); x.lineTo(px + w * 0.1, py - h * 0.72); x.closePath(); x.fill(); }
       x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.moveTo(px - w / 2, py); x.lineTo(px - w * 0.08, py - h); x.lineTo(px + w / 2, py); x.stroke();
     }
+    // Dünyanın kenarı
+    const ex = this.MW / 2, ey = this.MH / 2, rx = (TW / 2 - 4) * tc, ry = (TH / 2 - 4) * tc;
+    if (this.BI.length > 1e6 && (Math.abs((X - ex) / rx) > 0.6 || Math.abs((Y - ey) / ry) > 0.6)) { x.strokeStyle = INK; x.lineWidth = 9; x.beginPath(); x.ellipse(ex, ey, rx, ry, 0, 0, 7); x.stroke(); x.strokeStyle = '#c9a227'; x.lineWidth = 3; x.beginPath(); x.ellipse(ex, ey, rx + 12, ry + 12, 0, 0, 7); x.stroke(); }
     x.restore();
     return cv;
   },
@@ -2721,8 +2957,9 @@ const RTS = {
       if (s.moving) { x.strokeStyle = 'rgba(255,255,255,0.7)'; x.lineWidth = 1.5; for (let i = 0; i < 3; i++) { const o = ((this.t * 40 + i * 30) % 90); x.beginPath(); x.moveTo(-70 - o, 14 + i * 3); x.lineTo(-90 - o, 16 + i * 3); x.stroke(); } x.strokeStyle = INK; x.lineWidth = 2; }
       x.fillStyle = '#c9a877'; x.beginPath(); x.moveTo(-60, -10); x.lineTo(62, -14); x.lineTo(56, 2); x.lineTo(-56, 2); x.closePath(); x.fill(); x.stroke();
       x.beginPath(); x.moveTo(6, -10); x.lineTo(6, -104); x.moveTo(-24, -92); x.lineTo(36, -92); x.stroke();
-      x.fillStyle = '#efe2c4'; x.beginPath(); x.moveTo(-24, -92); x.lineTo(36, -92); x.quadraticCurveTo(44, -62, 34, -34); x.lineTo(-22, -34); x.quadraticCurveTo(-14, -62, -24, -92); x.closePath(); x.fill(); x.stroke();
-      x.fillStyle = s.color; x.beginPath(); x.moveTo(-20, -72); x.lineTo(39, -72); x.lineTo(39, -56); x.lineTo(-18, -56); x.closePath(); x.fill();
+      x.fillStyle = s.pirate ? '#2b2622' : '#efe2c4'; x.beginPath(); x.moveTo(-24, -92); x.lineTo(36, -92); x.quadraticCurveTo(44, -62, 34, -34); x.lineTo(-22, -34); x.quadraticCurveTo(-14, -62, -24, -92); x.closePath(); x.fill(); x.stroke();
+      if (s.pirate) { Myth.skull(x, 6, -70, 2); x.strokeStyle = '#f2ede0'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(-6, -56); x.lineTo(18, -46); x.moveTo(18, -56); x.lineTo(-6, -46); x.stroke(); x.strokeStyle = INK; x.lineWidth = 2; }
+      if (!s.pirate) x.fillStyle = s.color; else x.fillStyle = 'rgba(0,0,0,0)'; x.beginPath(); x.moveTo(-20, -72); x.lineTo(39, -72); x.lineTo(39, -56); x.lineTo(-18, -56); x.closePath(); x.fill();
       x.beginPath(); x.moveTo(6, -104); x.lineTo(28, -100); x.lineTo(6, -95); x.closePath(); x.fill(); x.stroke();
     } else {
       x.fillStyle = '#9b7a52'; x.beginPath(); x.moveTo(-66, -12); x.lineTo(-58, -2); x.lineTo(66, -6); x.lineTo(74, -22); x.lineTo(58, 16); x.lineTo(-50, 16); x.closePath(); x.fill(); x.stroke();
@@ -2796,7 +3033,7 @@ const RTS = {
     const x = m.getContext('2d'), sx = m.width / this.MW, sy = m.height / this.MH;
     x.drawImage(this.mmBase, 0, 0);
     if (!this.kita) { x.fillStyle = '#4f6b3a'; for (const r of this.res) if (r.kind === 'tree' && r.amount > 0 && r.id % 3 === 0) x.fillRect(r.x * sx, r.y * sy, 1.2, 1.2); }
-    x.fillStyle = '#e8b923'; for (const r of this.res) if (r.kind === 'gold' && r.amount > 0) x.fillRect(r.x * sx - 1.5, r.y * sy - 1.5, 3, 3);
+    const gs = this.kita && this.MW > 1e5 ? 1.4 : 3; x.fillStyle = '#e8b923'; for (const r of this.res) if (r.kind === 'gold' && r.amount > 0 && (gs > 2 || r.id % 3 === 0)) x.fillRect(r.x * sx - gs / 2, r.y * sy - gs / 2, gs, gs);
     for (const b of this.blds) { if (!b.alive || !this.seenB(b)) continue; x.fillStyle = this.players[b.p].color; x.fillRect((b.x - b.w / 2) * sx, (b.y - b.h / 2) * sy, Math.max(3, b.w * sx), Math.max(3, b.h * sy)); }
     for (const u of this.units) { if (!u.alive || !this.seenU(u)) continue; x.fillStyle = this.players[u.p].color; x.fillRect(u.x * sx - 0.8, u.y * sy - 0.8, 1.6, 1.6); }
     const c = this.cam, vw = this.W / c.z, vh = this.H / c.z;
