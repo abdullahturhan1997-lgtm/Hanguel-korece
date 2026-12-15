@@ -64,6 +64,16 @@ OX, OY = 40, 300
 T[OY:OY + oh, OX:OX + ow] = old
 oldLand = np.zeros((H, W), bool); oldLand[OY:OY + oh, OX:OX + ow] = old != 4
 lost = int((oldLand & (ell > 0.97)).sum())
+# ---------- boğaz: eski kıta ile kuzeydoğusundaki ada arasında, iki yakası kara, ortası gemilerin geçtiği dar su ----------
+SX0, SX1, SY0, SY1 = 587, 592, 452, 518          # boğazın suyu (hücre)
+BY0, BY1 = 483, 486                               # köprü satırları
+_nz = noise(14, 777) * 0.6 + noise(5, 778) * 0.4
+for (a, b) in ((570, SX0), (SX1, 609)):
+    # şehrin kuracağı dikdörtgen tamamen kara; çevresi dalgalı kıyıyla eski karaya kaynaşır
+    ddx = np.maximum(np.maximum(a - xx, xx - (b - 1)), 0); ddy = np.maximum(np.maximum(472 - yy, yy - 495), 0)
+    m = (np.hypot(ddx, ddy) < 3 + _nz * 7) & ((xx < SX0 - 0) | (xx >= SX1))
+    T[m & (T >= 4)] = 0; oldLand[m] = True
+T[SY0:SY1, SX0:SX1] = 4; oldLand[SY0:SY1, SX0:SX1] = False
 
 # ---------- yeni büyük ada ----------
 ICX, ICY, IRX, IRY = 1120, 590, 320, 390
@@ -164,6 +174,19 @@ for (x, y, r) in cent:
 rng.shuffle(pir); pir = pir[:6]
 for (x, y, r) in pir:
     m = (np.hypot(xx - x, yy - y) < r * 0.55) & (T != 4); T[m] = 0
+# ---------- geniş maden bölgeleri ----------
+wat = (T >= 4)
+dist = bfs_dist(wat, 80)
+mines = []
+for msk in (oldLand & (B == 0), newLand & ((B == 0) | (B == 4))):
+    sc = np.where(msk & (T != 4) & (np.hypot(xx - 589, yy - 484) > 90), dist, -1).astype(float)
+    sc += noise(40) * 6
+    y, x = np.unravel_index(np.argmax(sc), sc.shape)
+    r = 26
+    m = (np.hypot(xx - x, yy - y) + (noise(9) - 0.5) * 10 < r) & (T != 4) & (T != 6)
+    T[m] = 3; B[m] = 0
+    rid = m & (noise(7) > 0.68); T[rid] = 2
+    mines.append((int(x), int(y), r))
 # ---------- kutup buzulları ----------
 for top in (True, False):
     band = (yy < 70 + noise(30) * 50) if top else (yy > H - 70 - noise(30) * 50)
@@ -192,11 +215,13 @@ def enc(a):
     return ''.join(out)
 rT, rB = enc(T), enc(B)
 pirs = ','.join('[%d,%d,%d]' % (x, y, r) for x, y, r in pir)
+mins = ','.join('[%d,%d,%d]' % m for m in mines)
+strait = '[%d,%d,%d,%d,%d,%d]' % (SX0, SX1, SY0, SY1, BY0, BY1)
 open(sys.argv[2], 'w').write(
     "/* Yuvarlak dünya haritası (%dx%d hücre): T arazi 0 çayır, 1 orman, 2 dağ, 3 çöl, 4 derin su, 5 sığ su, 6 nehir; "
     "B iklim 0 ılıman, 1 kar, 2 tayga, 3 tropik, 4 savan, 5 bataklık, 6 volkanik, 7 dünyanın dışı. tools/build_world.py ile üretildi. */\n"
-    "'use strict';\nconst KITA_MASK = { w: %d, h: %d, ox: %d, oy: %d, pir: [%s], rle: '%s', bio: '%s' };\n" % (W, H, W, H, OX, OY, pirs, rT, rB))
-print('lost old land', lost, 'rivers', nr, 'islands', len(cent), 'pirates', len(pir), 'rle', len(rT), len(rB))
+    "'use strict';\nconst KITA_MASK = { w: %d, h: %d, ox: %d, oy: %d, pir: [%s], mines: [%s], strait: %s, rle: '%s', bio: '%s' };\n" % (W, H, W, H, OX, OY, pirs, mins, strait, rT, rB))
+print('mines', mines, 'lost old land', lost, 'rivers', nr, 'islands', len(cent), 'pirates', len(pir), 'rle', len(rT), len(rB))
 print({k: int((T == k).sum()) for k in range(7)}, {k: int((B == k).sum()) for k in range(8)})
 if len(sys.argv) > 3:
     pal = np.array([[200, 190, 130], [110, 140, 80], [150, 130, 110], [230, 205, 140], [70, 110, 160], [130, 175, 200], [90, 150, 210]], np.uint8)
