@@ -213,7 +213,7 @@ const RTS = {
       if (i && many) { const h = (i * 137.508 + 20) % 360, l = 0.36 + (i % 3) * 0.08, a = 0.62 * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; p.color = '#' + f(0) + f(8) + f(4); }
       else if (i && this.players.slice(0, i).some(q => this.colorDist(q.color, p.color) < 90)) p.color = ['#2f5d9e', '#2e8b57', '#6a4c93', '#d4ac0d', '#3d3d3d', '#16a085', '#a0522d'][i % 7];
       // Çok devlet varsa her yapay zekâ küçük kalır (oyun akıcı olsun)
-      p.aiCap = clamp(Math.floor(4000 / this.players.length), 50, 1300); // dünya zaten kalabalık (devletler, diyarlar): rakip göçebeler en çok 1300 kişi
+      p.aiCap = clamp(Math.floor(3000 / this.players.length), 50, 900); // dünya zaten kalabalık (devletler, köyler, diyarlar): rakip göçebeler en çok 900 kişi
       if (this.players.length > 20 && Math.random() < 0.8) p.navy = false;
     });
     Art.flagColor = this.players[0].color;
@@ -259,7 +259,7 @@ const RTS = {
     if (B.city) B.sortieT = Math.min(B.sortieT === undefined ? 30 : B.sortieT, 30);
     if (B.tribe) B.foe = a; if (A.tribe) A.foe = b;
     if (A.team === 0 && B.tribe) toast(`${B.icon} ${B.name} saldırıya uğradı: savaşçıları silaha sarıldı!`, 'bad');
-    else if (A.team === 0) toast(B.wild && !B.city ? `${B.icon} ${B.name} yaratıkları öfkelendi!` : `⚔️ ${B.name} ile savaş başladı! Artık o da sana saldıracak.`, 'bad');
+    else if (A.team === 0) toast(B.wild && !B.city && !B.state ? `${B.icon} ${B.name} yaratıkları öfkelendi!` : `⚔️ ${B.name} ile savaş başladı! Artık o da sana saldıracak.`, 'bad');
     else if (B.team === 0 && A.tribe) toast(`${A.icon} ${A.name} sana karşı savaşa girdi!`, 'bad');
     else if (B.team === 0) toast(A.wild && !A.city ? `${A.icon} ${A.name} topraklarına girdin: yaratıklar saldırıyor!` : `⚔️ ${A.name} sana savaş açtı!`, 'bad');
     if (A.team === 0 || B.team === 0) SFX.horn();
@@ -2854,7 +2854,7 @@ const RTS = {
     // Ülke toprakları (renkli bölge, sınırı koyu)
     if (!this.terrCv || this.t - this.terrT > 2 || this.t < this.terrT) this.buildTerritory();
     const c = this.cam, hw = this.W / c.z / 2, hh = this.H / c.z / 2;
-    for (const P of this.realms) if (P.city) this.realmGround(x, P, [c.x - hw, c.y - hh, c.x + hw, c.y + hh], s);
+    for (const P of this.realms) if (P.city || P.mineGuild) this.realmGround(x, P, [c.x - hw, c.y - hh, c.x + hw, c.y + hh], s);
     x.imageSmoothingEnabled = true; x.drawImage(this.terrCv, 0, 0, this.terrCv.width * this.terrG, this.terrCv.height * this.terrG);
     x.setLineDash([7 * s, 4 * s]); x.lineWidth = 2.2 * s;
     for (const B of this.terrB) { x.strokeStyle = this.players[B.p].color; x.beginPath(); const A = B.segs; for (let q = 0; q < A.length; q += 4) { x.moveTo(A[q], A[q + 1]); x.lineTo(A[q + 2], A[q + 3]); } x.stroke(); }
