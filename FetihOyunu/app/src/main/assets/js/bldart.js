@@ -209,7 +209,7 @@ const BA = {
   rack(x, rx, ry) { this.lw(x, 1.2); x.beginPath(); x.moveTo(rx - 10, ry); x.lineTo(rx - 10, ry - 12); x.moveTo(rx + 10, ry); x.lineTo(rx + 10, ry - 12); x.moveTo(rx - 12, ry - 10); x.lineTo(rx + 12, ry - 10); x.stroke(); for (let i = -8; i <= 8; i += 4) { x.beginPath(); x.moveTo(rx + i, ry); x.lineTo(rx + i + 2, ry - 30); x.stroke(); x.fillStyle = INK; x.beginPath(); x.moveTo(rx + i + 0.5, ry - 30); x.lineTo(rx + i + 2.6, ry - 36); x.lineTo(rx + i + 3.5, ry - 29.5); x.fill(); } },
   goldPile(x, gx, gy) { this.lw(x, 1); for (const [a, b, r] of [[-8, 0, 6], [6, 1, 5], [-1, -6, 5]]) { x.beginPath(); x.ellipse(gx + a, gy + b, r, r * 0.7, 0, 0, 7); this.fl(x, '#e8b923'); } x.fillStyle = '#fff6c8'; for (const [a, b] of [[-9, -1], [5, 0], [-2, -7]]) x.fillRect(gx + a, gy + b, 1.6, 1.6); },
   sack(x, sx, sy) { this.lw(x, 1.1); x.beginPath(); x.moveTo(sx - 5, sy); x.quadraticCurveTo(sx - 7, sy - 9, sx - 2, sy - 11); x.lineTo(sx + 2, sy - 11); x.quadraticCurveTo(sx + 7, sy - 9, sx + 5, sy); x.closePath(); this.fl(x, '#d9c49a'); x.fillStyle = '#b8860b'; x.font = 'bold 6px Georgia'; x.textAlign = 'center'; x.fillText('◈', sx, sy - 3); },
-  // Değirmen: yel kanatları işçi varken döner
+  // Değirmen: yel kanatları köylü varken döner
   mill(x, cx, by, age, ang, col) {
     let hubY;
     if (age <= 1) {

@@ -20,15 +20,15 @@ const RUT = {
   archer:   { name: 'Okçu', cost: { wood: 30, gold: 20 }, hp: 70, dmg: 12, range: 900, cd: 1.8, speed: 55, t: 0.45, from: 'okcu', ranged: 1 },
   xbow:     { name: 'Arbaletli', cost: { wood: 40, gold: 35 }, hp: 85, dmg: 30, range: 650, cd: 3.0, speed: 48, t: 0.55, from: 'okcu', ranged: 1, bolt: 1, age: 2 },
   cav:      { name: 'Atlı', cost: { food: 70, gold: 50 }, hp: 175, dmg: 22, range: 26, cd: 1.1, speed: 120, t: 0.62, from: 'ahir' },
-  catapult: { name: 'Mancınık', cost: { wood: 200, gold: 100 }, hp: 320, dmg: 70, range: 1100, cd: 5, speed: 24, t: 1.25, from: 'tophane', siege: 1, age: 2 },
+  catapult: { name: 'Mancınık', cost: { wood: 200, gold: 100 }, hp: 320, dmg: 70, range: 1100, cd: 5, speed: 24, t: 1.25, from: 'tophane', siege: 1, age: 3 },
   elci:     { name: 'Elçi', cost: { food: 20, gold: 30 }, hp: 60, dmg: 0, range: 0, cd: 9, speed: 150, t: 0.4, from: 'merkez', civil: 1 },
   gocer:    { name: 'Göç Kervanı', cost: {}, hp: 1500, dmg: 0, range: 0, cd: 9, speed: 42, t: 1, from: null, civil: 1 },
-  cannon:   { name: 'Top', cost: { wood: 150, gold: 250 }, hp: 380, dmg: 120, range: 1300, cd: 4.5, speed: 22, t: 1.5, from: 'tophane', siege: 1, age: 3 },
+  cannon:   { name: 'Top', cost: { wood: 150, gold: 250 }, hp: 380, dmg: 120, range: 1300, cd: 4.5, speed: 22, t: 1.5, from: 'tophane', siege: 1, age: 4 },
   gemi:     { name: 'Kadırga', cost: { wood: 160, gold: 40 }, hp: 1100, dmg: 0, range: 0, cd: 9, speed: 95, t: 1.2, from: 'tersane', naval: 1 },
   // Hükümdar: her milletin tek kralı. Yanındaki askerlere +%25 vuruş verir.
   kral:     { name: 'Kral', cost: { food: 400, gold: 400 }, hp: 1600, dmg: 48, range: 28, cd: 1.0, speed: 112, t: 4, from: 'merkez', king: 1, mount: 1 },
   // Millete özel birlikler (cul: hangi kültürler basabilir)
-  sahi:     { name: 'Şahi Topu', cost: { wood: 300, gold: 450 }, hp: 700, dmg: 300, range: 1700, cd: 7.5, speed: 15, t: 2.6, from: 'tophane', siege: 1, cul: ['Türk'], age: 3, splash: 70 },
+  sahi:     { name: 'Şahi Topu', cost: { wood: 300, gold: 450 }, hp: 700, dmg: 300, range: 1700, cd: 7.5, speed: 15, t: 2.6, from: 'tophane', siege: 1, cul: ['Türk'], age: 5, splash: 70 },
   fil:      { name: 'Savaş Fili', cost: { food: 260, gold: 200 }, hp: 1100, dmg: 60, range: 36, cd: 1.7, speed: 50, t: 2, from: 'ahir', cul: ['Hint'], age: 2, big: 1, splash: 46, art: { body: 'elephant' } },
   atliOkcu: { name: 'Atlı Okçu', cost: { food: 60, wood: 40, gold: 50 }, hp: 140, dmg: 13, range: 720, cd: 1.5, speed: 128, t: 0.7, from: 'ahir', ranged: 1, mount: 1, cul: ['Moğol'], age: 2, art: { body: 'cav', tool: 'yay' } },
   sovalye:  { name: 'Şövalye', cost: { food: 90, gold: 90 }, hp: 290, dmg: 32, range: 26, cd: 1.1, speed: 104, t: 0.9, from: 'ahir', mount: 1, cul: ['Frank', 'Latin', 'İber'], age: 2, art: { body: 'cav', tool: 'kilic', hat: 'kask', armor: 3 } },
@@ -85,11 +85,14 @@ const RUT = {
   korsanTufek: { name: 'Korsan Tüfekçi', cost: {}, hp: 110, dmg: 26, range: 650, cd: 2.6, speed: 56, t: 1, from: null, wild: 1, ranged: 1, bolt: 1, art: { type: 'xbow', hat: 'eskiya' } },
   reis:     { name: 'Korsan Reisi', cost: {}, hp: 3200, dmg: 60, range: 28, cd: 0.9, speed: 66, t: 1, from: null, wild: 1, boss: 1, art: { tool: 'pala', hat: 'kask', armor: 2 } }
 };
-// Dönemler: Göçebe → Yerleşik → Taş
+// Çağlar: Göçebe → Köy → Kale → Barut → İmparatorluk (need: elde tutulan köy/şehir sayısı)
 const AGES = [null,
-  { name: 'Göçebe Dönemi', icon: '⛺', desc: 'Çadır ve keçe otağlar' },
-  { name: 'Yerleşik Dönem', icon: '🛖', desc: 'Kütük evler, ahşap kuleler, çit sur', cost: { food: 800, wood: 400, gold: 300 }, t: 35 },
-  { name: 'Taş Dönemi', icon: '🏰', desc: 'Taş saraylar, burçlar, kubbeler', cost: { food: 1600, wood: 800, gold: 1000 }, t: 50 }];
+  { name: 'Göçebe Çağı', icon: '⛺', desc: 'Çadırlar ve keçe otağlar' },
+  { name: 'Köy Çağı', icon: '🛖', desc: 'Kütük evler, ahşap kuleler, çit sur; kervansaray, pazar, ibadethane', cost: { food: 500, wood: 400, gold: 150 }, t: 30 },
+  { name: 'Kale Çağı', icon: '🏰', desc: 'Taş saraylar, burçlar, taş sur; mancınık, arbalet, demirci', cost: { food: 1200, wood: 800, gold: 600 }, t: 45 },
+  { name: 'Barut Çağı', icon: '💥', desc: 'Toplar ve tophaneler; binalar daha sağlam', cost: { food: 2200, wood: 1200, gold: 1500 }, t: 60, need: 1 },
+  { name: 'İmparatorluk Çağı', icon: '👑', desc: 'Altın kubbeler, Şahi topu; bütün askerlerin canı ve vuruşu %15 artar', cost: { food: 3500, wood: 2000, gold: 3000 }, t: 80, need: 3 }];
+const AGE_MAX = AGES.length - 1;
 // Kültüre göre kral unvanı ve adları
 const KTITLE = { 'Türk': 'Sultan', 'Arap': 'Halife', 'Fars': 'Şah', 'Rum': 'İmparator', 'Frank': 'Kral', 'İber': 'Kral', 'Slav': 'Knez', 'Moğol': 'Han', 'Çin': 'İmparator', 'Hint': 'Raca', 'Japon': 'Şogun', 'Afrika': 'Mansa', 'Aztek': 'Tlatoani', 'İnka': 'Sapa İnka', 'Viking': 'Jarl', 'Latin': 'Dük' };
 const KNAMES = { 'Türk': ['Alp Arslan', 'Osman', 'Orhan', 'Tuğrul', 'Kılıç Arslan', 'Mete', 'Bumin'], 'Arap': ['Harun', 'Mansur', 'Velid', 'Ömer'], 'Fars': ['Abbas', 'İsmail', 'Kubad', 'Nadir'], 'Rum': ['Basil', 'Aleksios', 'Konstantin', 'İoannis'], 'Frank': ['Şarl', 'Lui', 'Filip', 'Pepin'], 'İber': ['Fernando', 'Alfonso', 'Sancho'], 'Slav': ['Vladimir', 'Yaroslav', 'Dimitri', 'Boris'], 'Moğol': ['Temuçin', 'Ögeday', 'Kubilay', 'Batu'], 'Çin': ['Taizong', 'Yongle', 'Kangxi'], 'Hint': ['Aşoka', 'Raçendra', 'Prithviraj'], 'Japon': ['Nobunaga', 'Hideyoşi', 'Tokugava'], 'Afrika': ['Musa', 'Sundiata', 'Sonni Ali'], 'Aztek': ['Montezuma', 'İtzkoatl', 'Ahuitzotl'], 'İnka': ['Paçakuti', 'Tupak', 'Huayna'], 'Viking': ['Ragnar', 'Harald', 'Olaf', 'Knut'], 'Latin': ['Enrico', 'Lorenzo', 'Cosimo'] };
@@ -100,7 +103,7 @@ const RBT = {
   kisla:   { name: 'Kışla', cost: { wood: 150 }, hp: 1400, w: 112, h: 80, pop: 100, trains: ['inf', 'spear', 'pike', 'axe', 'guard', 'samuray', 'berserk', 'jaguar', 'druzina'], bt: 12 },
   okcu:    { name: 'Okçu Talimhanesi', cost: { wood: 150 }, hp: 1200, w: 104, h: 76, pop: 100, trains: ['archer', 'xbow', 'cokonu'], bt: 12 },
   ahir:    { name: 'Ahır', cost: { wood: 175 }, hp: 1200, w: 112, h: 80, pop: 100, trains: ['cav', 'fil', 'atliOkcu', 'sovalye', 'katafrakt', 'deveci'], bt: 12 },
-  tophane: { name: 'Tophane', cost: { wood: 200, gold: 100 }, hp: 1500, w: 112, h: 80, pop: 100, trains: ['catapult', 'cannon', 'sahi'], bt: 16, age: 2 },
+  tophane: { name: 'Tophane', cost: { wood: 200, gold: 100 }, hp: 1500, w: 112, h: 80, pop: 100, trains: ['catapult', 'cannon', 'sahi'], bt: 16, age: 3 },
   oduncu:  { name: 'Kereste Deposu', cost: { wood: 80 }, hp: 600, w: 70, h: 50, drop: ['wood'], bt: 7 },
   madenci: { name: 'Maden Deposu', cost: { wood: 80 }, hp: 600, w: 70, h: 50, drop: ['gold'], bt: 7 },
   iskele:  { name: 'Balıkçı İskelesi', cost: { wood: 100 }, hp: 600, w: 80, h: 50, drop: ['food'], bt: 7 },
@@ -202,7 +205,8 @@ const RTS = {
     const KIND = ['Beyliği', 'Hanlığı', 'Krallığı', 'Prensliği', 'Sultanlığı', 'Cumhuriyeti', 'Dükalığı', 'Kağanlığı', 'İmparatorluğu', 'Emirliği'];
     const used = new Set(nat.map(n => n.name).concat([o.name])), CUL = Object.keys(CULTURE_HAT);
     while (nat.length < o.enemies + o.allies) { const nm = pick(ROOT) + ' ' + pick(KIND); if (used.has(nm)) continue; used.add(nm); nat.push({ id: 'g' + nat.length, name: nm, color: '#888888', culture: pick(CUL) }); }
-    this.players = [{ id: 0, name: o.name || 'Sen', team: 0, color: o.color || '#c0392b', ai: false, hat: CULTURE_HAT[o.culture] || 'fes', culture: o.culture || 'Türk' }];
+    const pf = o.profile;
+    this.players = [Object.assign({ id: 0, name: o.name || 'Sen', team: 0, color: o.color || '#c0392b', ai: false, hat: CULTURE_HAT[o.culture] || 'fes', culture: o.culture || 'Türk' }, pf ? { hat: pf.hat || CULTURE_HAT[o.culture] || 'fes', religion: pf.religion, flag: pf.flag, skin: pf.skin, kingName: (KTITLE[o.culture] || 'Kral') + ' ' + pf.ruler, kingOutfit: { helmet: pf.crown, robe: pf.robe, beard: pf.beard, cape: pf.cape } } : {})];
     const pick2 = (i) => (o.nations && o.nations[i]) ? NATIONS.find(n => n.id === o.nations[i]) : nat[i];
     for (let i = 0; i < o.allies; i++) { const n = pick2(i); this.players.push({ id: this.players.length, name: n.name, team: 0, color: n.color, ai: true, hat: CULTURE_HAT[n.culture] || 'fes', nat: n.id, culture: n.culture || 'Türk', kingName: n.ruler }); }
     for (let i = 0; i < o.enemies; i++) { const n = pick2(o.allies + i); this.players.push({ id: this.players.length, name: n.name, team: 1 + i, color: n.color, ai: true, hat: CULTURE_HAT[n.culture] || 'fes', nat: n.id, culture: n.culture || 'Türk', kingName: n.ruler }); }
@@ -622,7 +626,9 @@ const RTS = {
       if (!P.kingName || P.kingDead) { const c = P.culture || 'Türk'; P.kingName = (KTITLE[c] || 'Kral') + ' ' + pick(KNAMES[c] || KNAMES['Türk']); }
       P.kingDead = false; u.king = true; u.name = P.kingName; P.kingU = u;
       u.outfit = { helmet: KCROWN[P.culture] || (P.culture === 'Viking' ? 'tacSivri' : 'tacMucevher'), armor: 'zincir', robe: ag >= 3 ? 'altin' : 'padisah', cape: P.color, body: P.color, shield: 'yok', weapon: P.culture === 'Japon' ? 'katana' : 'pala', beard: 'uzun' };
+      if (P.kingOutfit) Object.assign(u.outfit, P.kingOutfit);
     }
+    if (P.skin && !U.citizen && !U.myth) u.skin = P.skin;
     this.units.push(u); P.pop++;
     return u;
   },
@@ -772,7 +778,11 @@ const RTS = {
       const b = this.addBld(0, this.tool, wx, wy, false);
       const own = this.sel.filter(u => u.type === 'koylu' && u.alive && !u.aboard);
       if (own.length) for (const u of own) u.order = { k: 'build', b };
-      else { const w = this.pickWorker(wx, wy); if (w) { w.resume = ['gather', 'farm'].includes(w.order.k) ? w.order : null; w.order = { k: 'build', b }; w.ap = null; toast(`👷 Bir köylü ${RBT[b.type].name} kurmaya gidiyor; bitince işine döner.`); } else toast('Köylü yok: bina temeli atıldı, köylü gönderince yapılır.', 'bad'); }
+      else {
+        const want = b.type === 'ev' || b.type === 'tarla' ? 2 : 3, ws = [];
+        for (let i = 0; i < want; i++) { const w = this.pickWorker(wx, wy); if (!w) break; w.resume = ['gather', 'farm'].includes(w.order.k) ? w.order : null; w.order = { k: 'build', b }; w.ap = null; w.herding = false; ws.push(w); }
+        if (ws.length) toast(`🧑‍🌾 ${ws.length} köylü el birliğiyle ${RBT[b.type].name} kurmaya gidiyor; bitince işlerine dönerler.`); else toast('Köylü yok: bina temeli atıldı, köylü gönderince yapılır.', 'bad');
+      }
       SFX.drum(); this.marker = { x: wx, y: wy, t: 1 };
       if (!this.keepTool) this.tool = null;
       this.panel(); return;
@@ -916,12 +926,12 @@ const RTS = {
     if (c === 'kill') { for (const u of this.sel) this.killUnit(u); this.sel = []; this.panel(); }
     if (c === 'box') { this.boxMode = !this.boxMode; document.getElementById('r-box').classList.toggle('on', this.boxMode); toast(this.boxMode ? '▭ Kutu seçimi açık: parmakla kutu çiz.' : 'Kutu seçimi kapalı.'); }
   },
-  // En yakın işçi: önce boştakiler, sonra çalışanlar (inşaattakiler hariç)
+  // En yakın köylü: önce boştakiler, sonra çalışanlar (inşaattakiler hariç)
   pickWorker(x, y, not) {
     let best = null, bd = 1e12;
     for (const u of this.units) {
       if (!u.alive || u.p !== 0 || u.type !== 'koylu' || u.aboard || u.order.k === 'build' || (not && not(u))) continue;
-      const d = Math.hypot(u.x - x, u.y - y) * (u.order.k === 'idle' ? 0.25 : 1);
+      const d = Math.hypot(u.x - x, u.y - y) * (u.herding ? 3 : u.order.k === 'idle' ? 0.25 : 1);
       if (d < bd) { bd = d; best = u; }
     }
     return best;
@@ -930,7 +940,7 @@ const RTS = {
   sendVills(kind) {
     const hq = this.selB; if (!hq) return;
     let vills = this.units.filter(u => u.p === 0 && u.alive && u.type === 'koylu' && !u.aboard && u.order.k !== 'build');
-    if (!this.sendAll) vills = vills.filter(u => u.order.k === 'idle');
+    if (!this.sendAll) vills = vills.filter(u => u.order.k === 'idle' && !u.herding);
     if (!vills.length) { toast(this.sendAll ? 'Köylü yok.' : 'Boşta köylü yok. "Hepsi" seçeneğini aç.', 'bad'); return; }
     const kinds = kind === 'esit' ? ['wood', 'food', 'gold'] : [kind], groups = { wood: [], food: [], gold: [] };
     vills.sort((a, b) => Math.hypot(a.x - hq.x, a.y - hq.y) - Math.hypot(b.x - hq.x, b.y - hq.y)).forEach((u, i) => groups[kinds[i % kinds.length]].push(u));
@@ -949,10 +959,10 @@ const RTS = {
       l.forEach((u, i) => { const t = tg[i % tg.length]; u.order = Object.assign({}, t); u.ap = null; u.resume = null; });
       msg.push(`${RICON[k]} ${l.length}`);
     }
-    if (msg.length) { toast('👷 Gönderildi: ' + msg.join(' · ')); SFX.click(); }
+    if (msg.length) { toast('🧑‍🌾 Gönderildi: ' + msg.join(' · ')); SFX.click(); }
   },
   farmOf(u) { const o = u.order; return o.k === 'farm' ? o.b : o.k === 'drop' && o.back && o.back.k === 'farm' ? o.back.b : null; },
-  // Tarlaya işçi ekle / çıkar
+  // Tarlaya köylü ekle / çıkar
   farmers(b, n) {
     const cur = this.units.filter(u => u.alive && u.p === 0 && this.farmOf(u) === b);
     if (n < 0) { for (const u of cur.slice(0, -n)) u.order = u.order.k === 'drop' ? Object.assign(u.order, { back: null }) : { k: 'idle' }; }
@@ -1017,24 +1027,27 @@ const RTS = {
   lockOf(p, t) {
     const U = RUT[t], P = this.players[p];
     if (U.cul && !U.cul.includes(P.culture)) return 'culture';
+    if ((U.age || 1) > (P.age || 1)) return `🔒 ${AGES[U.age].icon} ${AGES[U.age].name}`;
     if (U.king && ((P.kingU && P.kingU.alive) || this.blds.some(b => b.p === p && b.queue.includes('kral')))) return '👑 Kral yaşıyor';
     return '';
   },
-  bLock(p, t) { return ''; },
+  bLock(p, t) { const B = RBT[t] || RWALL[t]; return (B.age || 1) > (this.players[p].age || 1) ? `🔒 ${AGES[B.age].icon} ${AGES[B.age].name}` : ''; },
   // Dönem atla: merkezde araştırma
   advance(b) {
-    const P = this.players[b.p], A = null; // dönem atlama kapalı: göçebe kalınır, şehirler ele geçirilerek büyünür
+    const P = this.players[b.p], A = AGES[(P.age || 1) + 1];
     if (!A || b.research || this.blds.some(q => q.p === b.p && q.research)) return false;
+    if (A.need && this.seatsOf && this.seatsOf(b.p) < A.need) { if (b.p === 0) toast(`${A.name} için en az ${A.need} köy ya da şehri elinde tutmalısın (şu an ${this.seatsOf(b.p)}).`, 'bad'); return false; }
     if (!this.afford(b.p, A.cost)) { if (b.p === 0) toast('Yeterli kaynak yok.', 'bad'); return false; }
     this.pay(b.p, A.cost); b.research = { t: 0, d: A.t };
     if (b.p === 0) { toast(`📜 ${A.name} için hazırlık başladı (${A.t} sn).`); SFX.drum(); this.panel(); }
     return true;
   },
   ageUp(P) {
-    P.age = Math.min(3, (P.age || 1) + 1);
+    P.age = Math.min(AGE_MAX, (P.age || 1) + 1);
+    if (P.age === 5) for (const u of this.byP[P.id] || []) if (u.alive && !u.citizen && u.type !== 'koylu' && !civil(u)) { u.maxhp = Math.round(u.maxhp * 1.15); u.hp *= 1.15; u.dmg *= 1.15; }
     for (const b of this.blds) if (b.alive && b.p === P.id) { const k = b.hp / b.maxhp; b.maxhp = Math.round(RBT[b.type].hp * (1 + (P.age - 1) * 0.4)); b.hp = b.maxhp * k; }
-    if (P.id === 0) { toast(`${AGES[P.age].icon} ${AGES[P.age].name}ne geçtin! ${AGES[P.age].desc}. Yeni birlikler açıldı.`, 'good'); SFX.horn(); }
-    else if (this.players.length <= 12) toast(`${AGES[P.age].icon} ${P.name} ${AGES[P.age].name}ne geçti.`);
+    if (P.id === 0) { toast(`${AGES[P.age].icon} ${AGES[P.age].name}na geçtin! ${AGES[P.age].desc}.`, 'good'); SFX.horn(); }
+    else if (this.players.length <= 12) toast(`${AGES[P.age].icon} ${P.name} ${AGES[P.age].name}na geçti.`);
   },
   train(b, type, n) {
     const U = RUT[type], P = this.players[b.p];
@@ -1226,6 +1239,7 @@ const RTS = {
     if (o.k === 'post') return this.updPost(u, dt, o);
     if (o.k === 'drill') return this.updDrill(u, dt, o);
     if (u.elev) u.elev = 0;
+    if (u.type === 'koylu' && u.herding) { if (o.k === 'idle' || o.k === 'graze' || o.k === 'move' || o.k === 'amove' || o.k === 'attack') return this.updCoban(u, dt, o); u.herding = false; u.tool = null; }
     if (u.type === 'koylu') return this.updVillager(u, dt, o);
     if (u.type === 'kervan') return this.updKervan(u, dt, o);
     if (u.type === 'coban') return this.updCoban(u, dt, o);
@@ -1344,8 +1358,9 @@ const RTS = {
       if (!b.alive) { u.order = { k: 'idle' }; return; }
       if (b.prog >= 1) { this.afterBuild(u, b); return; }
       u.ignoreB = b;
-      if (this.bldDist(u, b) > 8) { this.moveTo(u, b.x, b.y, dt); return; }
-      u.tool = 'balta'; u.atkT = u.atkT > 0 ? u.atkT : 0.3; u.dir = Math.sign(b.x - u.x) || 1;
+      if (!o.at) { const a = (u.id * 2.39996) % 6.2832; o.at = [b.x + Math.cos(a) * (b.w / 2 + 10), b.y + Math.sin(a) * (b.h / 2 + 8)]; }
+      if (!o.here) { if (Math.hypot(u.x - o.at[0], u.y - o.at[1]) > 14 && !((u.blk || 0) > 1 && this.bldDist(u, b) < 30)) { this.moveTo(u, o.at[0], o.at[1], dt); return; } o.here = true; }
+      u.tool = 'cekic'; u.atkT = u.atkT > 0 ? u.atkT : 0.3; u.dir = Math.sign(b.x - u.x) || 1;
       b.prog = Math.min(1, b.prog + dt / RBT[b.type].bt);
       b.hp = Math.min(b.maxhp, b.hp + b.maxhp * 0.9 * dt / RBT[b.type].bt);
       if (b.prog >= 1) { this.players[b.p].cap = Math.min(MAXPOP, this.players[b.p].cap + (RBT[b.type].pop || 0)); if (b.p === 0) toast(`🏗️ ${RBT[b.type].name} tamamlandı.`, 'good'); this.onBuilt(b); this.afterBuild(u, b); }
@@ -2319,7 +2334,7 @@ const RTS = {
     const pos = this.aiPlace(P, type); if (!pos) return false;
     this.pay(P.id, RBT[type].cost);
     const b = this.addBld(P.id, type, pos[0], pos[1], false);
-    const vills = this.byP[P.id].filter(x => x.type === 'koylu').sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y)).slice(0, type === 'ev' ? 1 : 3);
+    const vills = this.byP[P.id].filter(x => x.type === 'koylu' && !x.herding).sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y)).slice(0, type === 'ev' || type === 'tarla' ? 2 : 3);
     for (const v of vills) v.order = { k: 'build', b };
     return true;
   },
@@ -2332,7 +2347,7 @@ const RTS = {
     // Ekonomi
     if (hq && vills.length < Math.min(45, P.aiCap * 0.45) && hq.queue.length < 2 && !full) this.train(hq, 'koylu', 1);
     // Dönem atla, kral öldüyse yenisini taç giydir
-    P.saving = false && !!(hq && P.age < 3 && !this.blds.some(q => q.p === P.id && q.research) && this.t > (P.age === 1 ? 200 : 600) && vills.length >= (P.age === 1 ? 14 : 26));
+    P.saving = !!(hq && P.age < AGE_MAX && !this.blds.some(q => q.p === P.id && q.research) && this.t > [0, 200, 500, 900, 1300][P.age] && vills.length >= [0, 14, 22, 28, 32][P.age] && (!AGES[P.age + 1].need || (this.seatsOf && this.seatsOf(P.id) >= AGES[P.age + 1].need)));
     if (P.saving && this.advance(hq)) P.saving = false;
     if (hq && !(P.kingU && P.kingU.alive) && this.t > 90 && !this.lockOf(P.id, 'kral') && this.afford(P.id, RUT.kral.cost)) this.train(hq, 'kral', 1);
     if (P.pop >= P.cap - 6 && P.cap < Math.min(MAXPOP, P.aiCap) && !my.some(b => b.type === 'ev' && b.prog < 1)) this.aiBuild(P, 'ev');
@@ -3031,7 +3046,7 @@ const RTS = {
     if (b.prog < 1) x.globalAlpha *= 0.55 + b.prog * 0.45;
     const bx = b.x, by = b.y + b.h / 2;
     if (RBT[b.type].myth) { Myth.bld(x, b, P.color); b = Object.assign({}, b, { drawn: 1 }); }
-    else if (this.drawNew(x, b, P) || BA.draw(x, b, P, b.age || (P ? P.age || 1 : 1))) b = Object.assign({}, b, { drawn: 1 });
+    else if (this.drawNew(x, b, P) || BA.draw(x, b, P, Math.min(3, b.age || (P ? P.age || 1 : 1)))) b = Object.assign({}, b, { drawn: 1 });
     else switch (b.type) {
       case 'merkez': Town.draw(x, 'saray', bx, by, 3.4, 0, 'islam'); break;
       case 'ev': Art.drawTent(x, bx, by - 4, 54, 36); break;
@@ -3076,8 +3091,8 @@ const RTS = {
   /* ================== ARAYÜZ ================== */
   hud() {
     const P = this.players[0];
-    const idle = this.units.filter(u => u.p === 0 && u.type === 'koylu' && u.order.k === 'idle').length;
-    document.getElementById('rres').innerHTML = `<i class="flag" style="--c:${P.color}">☪</i><span>🪵<b>${fmt(P.wood)}</b></span><span>🍖<b>${fmt(P.food)}</b></span><span>💰<b>${fmt(P.gold)}</b></span><span>👥<b>${fmt(P.pop)}/${fmt(P.cap)}</b></span><span>👷<b>${idle}</b></span><span title="Göçebe · yerleşimler">⛺<b>${this.seatsOf(0)}</b></span>`;
+    const idle = this.units.filter(u => u.p === 0 && u.type === 'koylu' && u.order.k === 'idle' && !u.herding).length;
+    document.getElementById('rres').innerHTML = (P.flagURL ? `<img class="pflag" src="${P.flagURL}">` : `<i class="flag" style="--c:${P.color}">☪</i>`) + `<span>🪵<b>${fmt(P.wood)}</b></span><span>🍖<b>${fmt(P.food)}</b></span><span>💰<b>${fmt(P.gold)}</b></span><span>👥<b>${fmt(P.pop)}/${fmt(P.cap)}</b></span><span>🧑‍🌾<b>${idle}</b></span><span title="Göçebe · yerleşimler">⛺<b>${this.seatsOf(0)}</b></span>`;
     const al = this.players.filter(p => p.id && p.team === 0), en = this.players.filter(p => p.team !== 0 && !p.wild);
     document.getElementById('rtime').innerHTML = `⏱ ${Math.floor(this.t / 60)}:${String(Math.floor(this.t % 60)).padStart(2, '0')} ` + (this.players.length - this.realms.length <= 9 ? this.players.slice(1).filter(p => !p.wild).map(p => `<i class="pdot" style="background:${p.color};opacity:${p.alive ? 1 : 0.3}" title="${esc(p.name)}">${p.team === 0 ? '🤝' : this.hostile(0, p.id) ? '⚔' : '🕊'}</i>`).join('') : `<span>🤝${al.filter(p => p.alive).length}</span> <span>⚔${en.filter(p => p.alive).length}/${en.length}</span>`);
     if (this.selB || this.sel.length) this.panelRefresh();
@@ -3097,8 +3112,8 @@ const RTS = {
       h += `<div class="rp-h"><b>${B.name}</b> <small>❤${Math.round(b.hp)}/${b.maxhp}${b.prog < 1 ? ` · 🏗️ %${Math.round(b.prog * 100)}` : ''}</small></div>`;
       if (b.type === 'merkez' && b.p === 0 && b.prog >= 1) {
         const P = this.players[0], NA = AGES[P.age + 1];
-        h += `<div class="rp-row"><small>⛺ <b>Göçebe</b> · köy ve şehir ele geçirdikçe sınırların genişler (${this.seatsOf(0)} yerleşim)</small>` + (P.kingU && P.kingU.alive ? `<small>👑 ${esc(P.kingU.name)}</small>` : '') + `</div>`;
-        h += `<div class="rp-row"><small>👷 Köylüleri gönder (${this.sendAll ? 'hepsi' : 'boştakiler'}):</small><button onclick="RTS.sendVills('wood')">🪵 Ağaçlara</button><button onclick="RTS.sendVills('gold')">💰 Madenlere</button><button onclick="RTS.sendVills('food')">🍖 Yiyeceğe</button><button onclick="RTS.sendVills('esit')">⚖ Eşit böl</button><button onclick="RTS.sendAll=!RTS.sendAll;RTS.panel()">${this.sendAll ? '☑ Hepsi' : '☐ Hepsi'}</button></div>`;
+        h += `<div class="rp-row"><small>${AGES[P.age].icon} <b>${AGES[P.age].name}</b> (${P.age}/${AGE_MAX}) · ${this.seatsOf(0)} köy/şehir</small>` + (NA ? (b.research ? `<small id="rq2">⏳ ${NA.name}: %${Math.round(b.research.t / b.research.d * 100)}</small>` : `<button onclick="RTS.advance(RTS.selB)">${NA.icon} ${NA.name}na geç<br><small>${this.costTxt(NA.cost)}${NA.need ? ' · ' + NA.need + ' köy/şehir' : ''}</small></button><small>${NA.desc}</small>`) : '<small>En yüksek çağdasın.</small>') + (P.kingU && P.kingU.alive ? `<small>👑 ${esc(P.kingU.name)}</small>` : '') + `</div>`;
+        h += `<div class="rp-row"><small>🧑‍🌾 Köylüleri gönder (${this.sendAll ? 'hepsi' : 'boştakiler'}):</small><button onclick="RTS.sendVills('wood')">🪵 Ağaçlara</button><button onclick="RTS.sendVills('gold')">💰 Madenlere</button><button onclick="RTS.sendVills('food')">🍖 Yiyeceğe</button><button onclick="RTS.sendVills('esit')">⚖ Eşit böl</button><button onclick="RTS.sendAll=!RTS.sendAll;RTS.panel()">${this.sendAll ? '☑ Hepsi' : '☐ Hepsi'}</button></div>`;
         h += `<div class="rp-row scroll">` + this.bldBtns() + `</div><small>Binaya dokun, yerini seç: en yakın köylü gidip kurar, sonra işine döner.</small>`;
       }
       if (B.trains && b.prog >= 1) {
@@ -3106,7 +3121,7 @@ const RTS = {
         h += `<div class="rp-row"><small id="rq">${this.queueTxt(b)}</small><button onclick="RTS.cancelTrain(RTS.selB)">↩ İptal</button><button onclick="RTS.rallyMode=true;toast('🚩 Toplanma noktası için haritaya dokun.')">🚩 Toplanma</button></div>`;
       }
       if (b.type === 'merkez' && b.p === 0 && b.prog >= 1) h += `<div class="rp-row"><button onclick="RTS.migrateB=RTS.selB;toast('🐪 Göç: yeni yurt için haritada bir yere dokun.')">🐪 Göç et</button><small>Merkez kervana dönüşür, gittiği yerde yeniden kurulur.</small></div>`;
-      if (B.work && b.p === 0 && b.prog >= 1) { const n = this.units.filter(u => u.alive && u.p === 0 && this.farmOf(u) === b).length; h += `<div class="rp-row"><small>${B.farm ? '👨‍🌾' : '⚙'} Çalışan: <b>${n}</b> (${B.farm ? 'her çiftçi buğday biçer; tarlaları yan yana koy, tek tarla olur' : 'her işçi altın üretir, kanatlar döner'})</small><button onclick="RTS.farmers(RTS.selB,1)">+1</button><button onclick="RTS.farmers(RTS.selB,5)">+5</button><button onclick="RTS.farmers(RTS.selB,-1)">−1</button><button onclick="RTS.farmers(RTS.selB,-999)">Boşalt</button></div>`; }
+      if (B.work && b.p === 0 && b.prog >= 1) { const n = this.units.filter(u => u.alive && u.p === 0 && this.farmOf(u) === b).length; h += `<div class="rp-row"><small>${B.farm ? '👨‍🌾' : '⚙'} Çalışan köylü: <b>${n}</b> (${B.farm ? 'her köylü buğday biçer; tarlaları yan yana koy, tek tarla olur' : 'her köylü altın üretir, kanatlar döner'})</small><button onclick="RTS.farmers(RTS.selB,1)">+1</button><button onclick="RTS.farmers(RTS.selB,5)">+5</button><button onclick="RTS.farmers(RTS.selB,-1)">−1</button><button onclick="RTS.farmers(RTS.selB,-999)">Boşalt</button></div>`; }
       if (B.drop && !B.work) h += `<small>Köylüler ${B.drop.map(k => RICON[k]).join(' ')} buraya taşır.</small>`;
       if (b.p === 0 && b.type !== 'merkez') h += `<div class="rp-row"><button onclick="RTS.razeBld(RTS.selB)">${this.razeAsk === b ? '⚠ Evet, yık' : '🔨 Binayı yık'}</button>${this.razeAsk === b ? '<small>Emin misin? Bir daha bas.</small>' : ''}</div>`;
     } else if (this.sel.length) {

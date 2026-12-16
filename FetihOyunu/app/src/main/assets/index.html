@@ -183,6 +183,20 @@ label{display:block;font-size:13px;font-weight:600;margin:7px 0}
 /* Başlangıç */
 #start{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#f1e3c0,#bfa673);padding:10px;overflow:auto}
 #start.show{display:flex}
+#prof{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(43,32,24,.55);padding:10px;overflow:auto}
+#prof.show{display:flex}
+.pf-box{background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:12px 16px;box-shadow:var(--shadow);width:min(600px,100%);max-height:100%;overflow:auto;touch-action:pan-y}
+.pf-box h2{margin:2px 0 8px;text-align:center}
+.pf-box label{display:block;font-weight:700;font-size:13px;margin:6px 0}
+.pf-box input,.pf-box select{width:100%;box-sizing:border-box;padding:7px;border:2px solid var(--ink);border-radius:10px;background:#fbf3df;font-family:inherit;font-size:14px}
+.pf-tabs{display:flex;gap:5px;margin-bottom:8px}.pf-tabs button{flex:1;background:#fbf3df;border:2px solid var(--ink);border-radius:10px;padding:7px;font-weight:800;font-family:inherit}.pf-tabs button.on{background:#ffd56b}
+.pf-prev{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;background:#f3e6c6;border:2px solid var(--line);border-radius:14px;padding:6px;margin-bottom:6px}
+.pf-prev canvas{max-width:42%;height:auto}#pf-sum{font-size:13px;min-width:120px}
+.sw.sm button{width:24px;height:24px}
+.pf-card{display:flex;align-items:center;gap:10px;background:#f3e6c6;border:2px solid var(--ink);border-radius:14px;padding:8px;margin:6px 0}
+.pf-card img{width:66px;height:44px;border:2px solid var(--ink);border-radius:3px}.pf-card div{flex:1;font-size:13px}.pf-card button{background:#ffd56b;border:2px solid var(--ink);border-radius:10px;padding:7px 10px;font-weight:800;font-family:inherit}
+.pflag{width:30px;height:20px;border:1.5px solid #2b2018;border-radius:2px;vertical-align:middle;margin-right:2px}
+
 .st-box{background:var(--paper);border:3px solid var(--ink);border-radius:26px;padding:14px 18px;box-shadow:var(--shadow);width:min(560px,100%);max-height:100%;overflow:auto;touch-action:pan-y}
 .logo{font-size:44px;text-align:center;margin:0;letter-spacing:4px;color:#c0392b;text-shadow:3px 3px 0 #f0cf8a,5px 5px 0 var(--ink)}
 .sub{text-align:center;margin:2px 0 8px;color:#7a6550}
@@ -271,7 +285,7 @@ label{display:block;font-size:13px;font-weight:600;margin:7px 0}
 <div id="bover"></div>
 <canvas id="rts"></canvas>
 <div id="rts-ui"><div id="rtop"><div id="rres"></div><button onclick="RTS.speed=RTS.speed===1?2:RTS.speed===2?4:RTS.speed===4?0:1;this.textContent=RTS.speed?('⏩'+RTS.speed+'x'):'⏸'">⏩1x</button><div id="rtime"></div><button onclick="if(confirm('Oyundan çıkılsın mı?'))RTS.quit()">✖</button></div>
-<div id="rside"><button id="r-box" title="Kutu seçimi (basılı tut: öbür elle seç)">▭</button><button onclick="RTS.idleVillager()" title="Boştaki köylü">👷</button><button onclick="RTS.allArmy()" title="Tüm ordu">⚔️</button><button onclick="RTS.focusHQ()" title="Merkez">🏰</button><button onclick="RTS.cam.z*=1.25;RTS.clampCam()">＋</button><button onclick="RTS.cam.z/=1.25;RTS.clampCam()">－</button></div>
+<div id="rside"><button id="r-box" title="Kutu seçimi (basılı tut: öbür elle seç)">▭</button><button onclick="RTS.idleVillager()" title="Boştaki köylü">🧑‍🌾</button><button onclick="RTS.allArmy()" title="Tüm ordu">⚔️</button><button onclick="RTS.focusHQ()" title="Merkez">🏰</button><button onclick="RTS.cam.z*=1.25;RTS.clampCam()">＋</button><button onclick="RTS.cam.z/=1.25;RTS.clampCam()">－</button></div>
 <div id="rpanel"></div><canvas id="rmm"></canvas></div>
 <div id="start"></div>
 <div id="toasts"></div>
@@ -286,6 +300,7 @@ label{display:block;font-size:13px;font-weight:600;margin:7px 0}
 <script src="js/kita_mask.js"></script>
 <script src="js/rts.js"></script>
 <script src="js/devlet.js"></script>
+<script src="js/profil.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
 </body>

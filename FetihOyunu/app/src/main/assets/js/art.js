@@ -242,6 +242,7 @@ const Art = {
       const len = w === 'katana' ? 22 : w === 'pala' ? 17 : 15;
       x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.moveTo(-3, 0); x.lineTo(3, 0); x.stroke();
       if (w === 'balta') { x.beginPath(); x.moveTo(0, 2); x.lineTo(0, -18); x.stroke(); x.fillStyle = '#c9c9c9'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, -18); x.quadraticCurveTo(10, -16, 8, -8); x.lineTo(0, -11); x.closePath(); x.fill(); x.stroke(); }
+      else if (w === 'cekic') { x.lineWidth = 1.6; x.strokeStyle = '#6b4a2b'; x.beginPath(); x.moveTo(0, 2); x.lineTo(0, -13); x.stroke(); x.fillStyle = '#7d8288'; x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.rect(-4.5, -17, 9, 5); x.fill(); x.stroke(); }
       else if (w === 'gurz') { x.beginPath(); x.moveTo(0, 2); x.lineTo(0, -15); x.stroke(); x.fillStyle = '#8a8f96'; x.lineWidth = 1; x.beginPath(); x.arc(0, -18, 4.5, 0, 7); x.fill(); x.stroke(); }
       else { x.lineWidth = 1.8; x.beginPath(); x.moveTo(0, -1); if (w === 'pala') x.quadraticCurveTo(5, -len * 0.6, 1, -len); else x.lineTo(0, -len); x.stroke(); }
       if (swing > 0.3) { x.strokeStyle = 'rgba(43,32,24,0.4)'; x.lineWidth = 1.2; x.beginPath(); x.arc(0, 0, len, -2.2, -0.6); x.stroke(); }

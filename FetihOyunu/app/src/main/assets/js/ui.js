@@ -14,9 +14,7 @@ const UI = {
     el.innerHTML = `<div class="st-box">
       <h1 class="logo">⚔️ FETİH</h1><p class="sub">Köyünü kur, ordunu bas, düşmanı yık</p>
       <div class="form">
-        <label>Adın <input id="rs-name" value="Kayı Beyliği" maxlength="24"></label>
-        <label>Kültür <select id="rs-cul">${CULTURES.map(c => `<option>${c}</option>`).join('')}</select></label>
-        <div class="lbl">🎨 Renk</div><div class="sw" id="rs-col">${colors.map((c, i) => `<button data-c="${c}" class="${i === 0 ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>
+        <div class="pf-card" id="rs-prof" style="grid-column:1/-1"></div>
         <div class="lbl">⚔ Düşman devlet sayısı <small>(kıta haritasında 99'a kadar; toplam 100 devlet)</small></div>${lOpt('rs-en', [1, 2, 3, 4, 8, 15, 30, 60, 99], 4)}
         <div class="lbl">🤝 Müttefik sayısı</div>${lOpt('rs-al', [0, 1, 2, 3, 5, 10], 1)}
         <div class="lbl">🗺 Harita</div><div class="seg" id="rs-size"><button data-n="kita" class="on">Kıta Haritası</button><button data-n="orta">Orta</button><button data-n="buyuk">Büyük</button><button data-n="dev">Dev</button></div>
@@ -29,8 +27,16 @@ const UI = {
       <button class="big" id="rs-go">⚔️ Savaşa Başla</button>
       <p class="hint">Odun kes, altın kaz, balık tut, istediğin yere bina kur, binlerce asker bas.</p></div>`;
     el.classList.add('show');
-    let color = colors[0];
-    el.querySelectorAll('#rs-col button').forEach(b => b.onclick = () => { color = b.dataset.c; el.querySelectorAll('#rs-col button').forEach(x => x.classList.toggle('on', x === b)); });
+    // Oyuncu profili: ilk açılışta oluşturulur, sonra her zaman düzenlenebilir
+    let prof = Profile.load();
+    const showProf = () => {
+      const R = RELIGIONS[prof.religion] || RELIGIONS['İslam'];
+      $('#rs-prof').innerHTML = `<img src="${Flag.url(prof.flag, 90, 60)}"><div><b>${esc(prof.country)}</b><br>${esc((KTITLE[prof.culture] || 'Kral') + ' ' + prof.ruler)}<br><small>${esc(prof.culture)} · ${R.icon} ${esc(prof.religion)} · <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${prof.color};border:1px solid #2b2018;vertical-align:middle"></span> ordu rengi</small></div><button id="rs-edit">✏ Profili düzenle</button>`;
+      $('#rs-edit').onclick = () => Profile.editor(prof, p => { prof = p; color = p.color; showProf(); drawMap(); });
+    };
+    if (!prof) { prof = Profile.def(); setTimeout(() => Profile.editor(prof, p => { prof = p; color = p.color; showProf(); drawMap(); }), 50); }
+    showProf();
+    let color = prof.color;
     el.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b))));
     const val = id => el.querySelector(`#${id} .on`).dataset.n;
     // Başlangıç yeri seçici: kıta haritasının küçük bir çizimi; dokunulan yer üssün olur
@@ -74,10 +80,10 @@ const UI = {
     $('#rs-rand').classList.add('on');
     const showPick = () => { $('#rs-pickbox').style.display = val('rs-size') === 'kita' ? '' : 'none'; };
     el.querySelectorAll('#rs-size button').forEach(b => { const f = b.onclick; b.onclick = () => { f(); showPick(); }; });
-    el.querySelectorAll('#rs-col button').forEach(b => { const f = b.onclick; b.onclick = () => { f(); drawMap(); }; });
-    $('#rs-go').onclick = () => {
+        $('#rs-go').onclick = () => {
       el.classList.remove('show');
-      RTS.start({ name: $('#rs-name').value.trim() || 'Sen', culture: $('#rs-cul').value, color, enemies: +val('rs-en'), allies: +val('rs-al'), size: val('rs-size'), start: +val('rs-res'), fog: val('rs-fog') === '1', home: val('rs-size') === 'kita' ? home : null });
+      color = prof.color;
+      RTS.start({ name: prof.country, culture: prof.culture, color, profile: prof, enemies: +val('rs-en'), allies: +val('rs-al'), size: val('rs-size'), start: +val('rs-res'), fog: val('rs-fog') === '1', home: val('rs-size') === 'kita' ? home : null });
     };
   }
 };

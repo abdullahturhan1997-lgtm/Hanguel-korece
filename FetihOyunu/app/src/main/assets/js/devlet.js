@@ -14,17 +14,18 @@ Object.assign(RUT, {
   eskiyaBasi: { name: 'Eşkıya Başı', cost: {}, hp: 900, dmg: 40, range: 26, cd: 1.0, speed: 112, t: 1, from: null, wild: 1, mount: 1, art: { body: 'cav', tool: 'kilic', hat: 'kask', armor: 2 } }
 });
 Object.assign(RBT, {
-  cami:        { name: 'Cami', cost: { wood: 200, gold: 150 }, hp: 1800, w: 100, h: 74, bt: 14 },
-  pazar:       { name: 'Pazar', cost: { wood: 150, gold: 50 }, hp: 900, w: 104, h: 66, bt: 10 },
-  kervansaray: { name: 'Kervansaray', cost: { wood: 220, gold: 80 }, hp: 1600, w: 124, h: 86, bt: 14, trains: ['kervan'], civ: 1, pop: 20 },
-  demirci:     { name: 'Demirci', cost: { wood: 140, gold: 60 }, hp: 900, w: 86, h: 62, bt: 10 },
-  agil:        { name: 'Ağıl', cost: { wood: 90 }, hp: 600, w: 112, h: 72, bt: 7, trains: ['koyun', 'coban'], civ: 1 },
+  cami:        { name: 'İbadethane', cost: { wood: 200, gold: 150 }, hp: 1800, w: 100, h: 74, bt: 14, age: 2 },
+  pazar:       { name: 'Pazar', cost: { wood: 150, gold: 50 }, hp: 900, w: 104, h: 66, bt: 10, age: 2 },
+  kervansaray: { name: 'Kervansaray', cost: { wood: 220, gold: 80 }, hp: 1600, w: 124, h: 86, bt: 14, trains: ['kervan'], civ: 1, pop: 20, age: 2 },
+  demirci:     { name: 'Demirci', cost: { wood: 140, gold: 60 }, hp: 900, w: 86, h: 62, bt: 10, age: 3 },
+  agil:        { name: 'Ağıl', cost: { wood: 90 }, hp: 600, w: 112, h: 72, bt: 7, trains: ['koyun'], civ: 1 },
   koy:         { name: 'Köy Meydanı', cost: {}, hp: 3200, w: 110, h: 78, pop: 60, drop: ['wood', 'gold', 'food'], trains: ['koylu'], civ: 1, nobuild: 1 },
   ocak:        { name: 'Maden Ocağı', cost: {}, hp: 5200, w: 280, h: 170, pop: 40, drop: ['gold', 'wood', 'food'], trains: ['koylu'], civ: 1, nobuild: 1 },
   kuyu:        { name: 'Maden Kuyusu', cost: {}, hp: 2200, w: 150, h: 130, drop: ['gold'], nobuild: 1 },
   izabe:       { name: 'Ergitme Ocağı', cost: {}, hp: 2600, w: 170, h: 130, nobuild: 1 },
   eskiyaIn:    { name: 'Eşkıya İni', cost: {}, hp: 2600, w: 130, h: 80, myth: 1, spawn: 1 }
 });
+Object.defineProperty(RBT.cami, 'name', { get() { const P = typeof RTS !== 'undefined' && RTS.players && (RTS.selB && RTS.selB.type === 'cami' ? RTS.players[RTS.selB.p] : RTS.players[0]); return typeof RELIGIONS !== 'undefined' ? RELIGIONS[relOf(P)].bld : 'İbadethane'; } });
 // Kıtayı paylaşan on büyük devlet
 const STATES = [
   { name: 'Akhisar Sultanlığı', cap: 'Akhisar', culture: 'Türk', color: '#c71585', icon: '☪' },
@@ -714,13 +715,19 @@ Object.assign(RTS, {
 
   /* ================== KOYUN, ÇOBAN, AİLELER ================== */
   nearestOwn(u, type, R) { let best = null, bd = R; for (const e of this.unitsNear(u.x, u.y, R)) if (e.alive && e.p === u.p && e.type === type) { const d = Math.hypot(e.x - u.x, e.y - u.y); if (d < bd) { bd = d; best = e; } } return best; },
+  nearestShep(u, R) { let best = null, bd = R; for (const e of this.unitsNear(u.x, u.y, R)) if (e.alive && e.p === u.p && (e.herding || e.type === 'coban')) { const d = Math.hypot(e.x - u.x, e.y - u.y); if (d < bd) { bd = d; best = e; } } return best; },
+  // Köylüyü çoban yap: sürüyü otlatır (çoban ayrı birim değil, köylüdür)
+  makeShep(u, fold) { u.herding = true; u.tool = 'asa'; u.resume = null; u.ap = null; u.fold = fold || u.fold; u.pas = fold ? [fold.x + rand(-160, 160), fold.y + fold.h / 2 + rand(150, 260)] : [u.x, u.y]; u.order = { k: 'idle', w: 1 }; },
+  shepNear(p, x, y, fold) { let best = null, bd = 1e12; for (const u of this.byP[p] || []) { if (!u.alive || u.type !== 'koylu' || u.herding || u.aboard || u.order.k === 'build') continue; const d = Math.hypot(u.x - x, u.y - y) * (u.order.k === 'idle' ? 0.3 : 1); if (d < bd) { bd = d; best = u; } } if (best) this.makeShep(best, fold); return best; },
+  shepSel() { const v = this.sel.filter(u => u.type === 'koylu' && u.p === 0); if (!v.length) return; const f = this.nearestOwnB(v[0], ['agil'], 8000); for (const u of v) this.makeShep(u, f); toast(`🐑 ${v.length} köylü çoban oldu: sürüyü otlatır. Onu bir yere götürürsen koyunlar peşinden gelir.`); this.panel(); },
+  shepStop() { for (const u of this.sel) if (u.herding) { u.herding = false; u.tool = null; u.order = { k: 'idle' }; } toast('Çobanlık bırakıldı.'); this.panel(); },
   nearestOwnB(u, types, R) { let best = null, bd = R; for (const b of this.blds) if (b.alive && b.p === u.p && types.includes(b.type)) { const d = Math.hypot(b.x - u.x, b.y - u.y); if (d < bd) { bd = d; best = b; } } return best; },
   updSheep(u, dt, o) {
     if (!u.herd) { u.herd = 'koyun'; u.nc = true; u.off = rand(0, 6.283); u.offR = rand(40, 110); }
     u.thinkT -= dt;
     if (u.thinkT <= 0) {
       u.thinkT = 1 + Math.random() * 0.5;
-      if (!u.shep || !u.shep.alive || u.shep.p !== u.p || Math.hypot(u.shep.x - u.x, u.shep.y - u.y) > 700) u.shep = this.nearestOwn(u, 'coban', 650);
+      if (!u.shep || !u.shep.alive || u.shep.p !== u.p || Math.hypot(u.shep.x - u.x, u.shep.y - u.y) > 700) u.shep = this.nearestShep(u, 650);
       if (u.shep) this.players[u.p].food += 0.3; // otlayan koyun süt, yün, yiyecek verir
       else if (!u.fold || !u.fold.alive || u.fold.p !== u.p) u.fold = this.nearestOwnB(u, ['agil', 'merkez', 'koy'], 6000);
     }
@@ -733,6 +740,7 @@ Object.assign(RTS, {
   },
   updCoban(u, dt, o) {
     if (o.k === 'attack') o = u.order = { k: 'move', x: o.t.x, y: o.t.y };
+    if (u.type === 'koylu') u.tool = 'asa';
     if (o.k === 'move' || o.k === 'amove') { if (this.moveTo(u, o.x, o.y, dt, u.speed * 0.8) || (u.blk || 0) > 2) { u.pas = [u.x, u.y]; u.order = { k: 'idle', w: rand(20, 40) }; } return; }
     if (o.k === 'graze') { if (this.moveTo(u, o.x, o.y, dt, u.speed * 0.45) || (u.blk || 0) > 2) u.order = { k: 'idle', w: rand(12, 26) }; return; }
     if (!u.pas && (!u.fold || !u.fold.alive || u.fold.p !== u.p)) u.fold = this.nearestOwnB(u, ['agil', 'merkez', 'koy'], 8000);
@@ -759,18 +767,18 @@ Object.assign(RTS, {
       for (const b of this.blds) if (b.alive && b.p === P.id && b.type === 'ev') this.spawnFamily(b);
       if (P.id !== 0 && this.players.length > 40) continue;
       const [bx, by] = P.base;
-      const c = this.spawnUnit(P.id, 'coban', bx - 220, by + 170); c.pas = [bx - 260, by + 230];
+      const c = this.spawnUnit(P.id, 'koylu', bx - 220, by + 170); this.makeShep(c, null); c.pas = [bx - 260, by + 230];
       for (let i = 0; i < 4; i++) this.spawnUnit(P.id, 'koyun', bx - 220 + rand(-50, 50), by + 200 + rand(-30, 30));
     }
   },
   onBuilt(b) {
     const P = this.players[b.p]; if (!P || P.wild) return;
     if (b.type === 'ev') this.spawnFamily(b);
-    if (b.type === 'agil' && !(this.byP[b.p] || []).some(u => u.type === 'coban')) { const c = this.spawnUnit(b.p, 'coban', b.x + 40, b.y + b.h / 2 + 20); c.fold = b; }
+    if (b.type === 'agil' && !(this.byP[b.p] || []).some(u => u.herding)) this.shepNear(b.p, b.x, b.y, b);
     if (b.p !== 0) return;
-    if (b.type === 'agil') toast('🐑 Ağıl kuruldu: koyun ve çoban yetiştir. Çoban sürüyü otlatır, çobanın yanındaki koyunlar yiyecek verir. Çobanı bir yere götürürsen sürü peşinden gelir.', 'good');
+    if (b.type === 'agil') toast('🐑 Ağıl kuruldu: koyun yetiştir. Bir köylü çobanlığa geçti; sürüyü o otlatır, çobanın yanındaki koyunlar yiyecek verir. Köylüleri seçip koyuna ya da ağıla dokunursan onlar da çoban olur.', 'good');
     if (b.type === 'kervansaray') toast('🐫 Kervansaray kuruldu: kervanlar kendiliğinden köy ve şehirlere sefere çıkar, dönünce altın getirir. Askerleri seçip kervana dokun: muhafız olurlar.', 'good');
-    if (b.type === 'cami') toast('🕌 Cami kuruldu: çevresindeki askerlerinin yarası sarılır.', 'good');
+    if (b.type === 'cami') { const R = RELIGIONS[relOf(P)]; toast(`${R.icon} ${R.bld} kuruldu: çevresindeki askerlerinin yarası sarılır.`, 'good'); }
     if (b.type === 'pazar') toast('⚖ Pazar kuruldu: altın getirir, kaynak takası yapılır, kervan kazancı %25 artar.', 'good');
     if (b.type === 'demirci') toast('⚒ Demirci kuruldu: askerlerinin kılıcını ve zırhını güçlendir.', 'good');
   },
@@ -824,7 +832,7 @@ Object.assign(RTS, {
         }
       } else if (t === 'agil' && P.ai && !b.queue.length) {
         const mine = this.byP[b.p] || [];
-        if (!mine.some(u => u.type === 'coban')) this.train(b, 'coban', 1);
+        if (!mine.some(u => u.herding)) this.shepNear(b.p, b.x, b.y, b);
         else if (mine.filter(u => u.type === 'koyun').length < 6 && P.food > 250) this.train(b, 'koyun', 1);
       } else if (t === 'demirci' && P.ai && P.gold > 800 && Math.random() < 0.03) this.upgrade(pick(['dmg', 'hp', 'arm']), b.p);
     }
@@ -887,15 +895,7 @@ Object.assign(RTS, {
     if ((b.type === 'ocak' || b.type === 'kuyu' || b.type === 'izabe') && !b.big) { const by = b.y + b.h / 2; x.save(); x.translate(b.x, by); x.scale(1.65, 1.65); x.translate(-b.x, -by); const r = this.drawNew(x, Object.assign({}, b, { big: 1, h: 0, y: by }), P); x.restore(); return r; }
     const bx = b.x, by = b.y + b.h / 2, col = P ? P.color : '#c0392b';
     switch (b.type) {
-      case 'cami':
-        BA.wall(x, bx - 44, by - 34, 74, 34);
-        BA.cap(x, bx - 7, by - 34, 66, 'dome', col, true);
-        BA.arch(x, bx - 7, by, 14, 22, '#6b4a2b');
-        BA.lw(x, 1.3); x.beginPath(); x.rect(bx + 34, by - 100, 10, 100); BA.fl(x, '#efe2c4');
-        x.beginPath(); x.rect(bx + 31, by - 74, 16, 4); BA.fl(x, '#d8c79c');
-        x.beginPath(); x.moveTo(bx + 33, by - 100); x.lineTo(bx + 39, by - 122); x.lineTo(bx + 45, by - 100); x.closePath(); BA.fl(x, '#9fb8a0');
-        x.beginPath(); x.moveTo(bx + 39, by - 122); x.lineTo(bx + 39, by - 128); x.stroke();
-        return true;
+      case 'cami': Mabet.draw(x, bx, by, relOf(P), col); return true;
       case 'pazar':
         Town.draw(x, 'pazar', bx - 28, by - 6, 1.9); Town.draw(x, 'pazar', bx + 26, by + 2, 1.9, 0, 'islam', 3);
         BA.sack(x, bx - 50, by + 2); BA.sack(x, bx + 52, by - 2); BA.goldPile(x, bx, by - 2);
@@ -1032,8 +1032,8 @@ Object.assign(RTS, {
       } else if (b.type === 'demirci') {
         P.up = P.up || { dmg: 0, hp: 0, arm: 0 };
         h += `<div class="rp-row">` + Object.keys(UPG).map(k => P.up[k] >= UPG[k].max ? `<small>${UPG[k].name}: en üst seviye</small>` : `<button onclick="RTS.upgrade('${k}')">${UPG[k].name} ${P.up[k] + 1}. sv<br><small>${UPG[k].desc} · ${this.costTxt(this.upCost(P, k))}</small></button>`).join('') + `</div>`;
-      } else if (b.type === 'cami') h += `<div class="rp-row"><small>🕌 Çevresindeki (600 adım) askerlerinin yarası her saniye sarılır.</small></div>`;
-      else if (b.type === 'agil') { const m = this.byP[0] || []; h += `<div class="rp-row"><small>🐑 Koyun: <b>${m.filter(u => u.type === 'koyun').length}</b> · Çoban: <b>${m.filter(u => u.type === 'coban').length}</b>. Çobanın yanındaki her koyun yiyecek verir; çobanı otlağa götür, sürü peşinden gelir.</small></div>`; }
+      } else if (b.type === 'cami') h += `<div class="rp-row"><small>${RELIGIONS[relOf(P)].icon} ${RELIGIONS[relOf(P)].bld} (${relOf(P)}): çevresindeki (600 adım) askerlerinin yarası her saniye sarılır.</small></div>`;
+      else if (b.type === 'agil') { const m = this.byP[0] || []; h += `<div class="rp-row"><small>🐑 Koyun: <b>${m.filter(u => u.type === 'koyun').length}</b> · Çoban köylü: <b>${m.filter(u => u.herding).length}</b>. Çobanın yanındaki her koyun yiyecek verir; çobanı otlağa götür, sürü peşinden gelir.</small><button onclick="RTS.shepNear(0,RTS.selB.x,RTS.selB.y,RTS.selB);RTS.panel()">🧑‍🌾 Bir köylüyü çoban yap</button></div>`; }
       return h;
     }
     if (!b && this.sel.length) {
@@ -1044,7 +1044,8 @@ Object.assign(RTS, {
         const ph = { out: `${esc(kv.dest ? kv.dest.name : '')} yolunda`, trade: 'ticaret yapıyor', back: 'eve dönüyor', idle: 'bekliyor' }[kv.ph] || 'bekliyor';
         h += `<div class="rp-row"><small>🐫 Kervan ${ph} · yük ${Math.round(kv.cargo || 0)} 💰 · muhafız ${esc2}</small><button onclick="RTS.escortNear(RTS.sel.find(u=>u.type==='kervan'),6)">🛡 Yakındaki 6 askeri ver</button>${esc2 ? `<button onclick="RTS.escortClear(RTS.sel.find(u=>u.type==='kervan'))">Muhafızları çek</button>` : ''}</div>`;
       }
-      if (this.sel.some(u => u.type === 'coban')) h += `<div class="rp-row"><small>🐑 Çobanı otlağa götür: koyunlar peşinden gelir, otladıkça yiyecek verir.</small></div>`;
+      if (this.sel.some(u => u.herding)) h += `<div class="rp-row"><small>🐑 Çobanı otlağa götür: koyunlar peşinden gelir, otladıkça yiyecek verir.</small><button onclick="RTS.shepStop()">Çobanlığı bırak</button></div>`;
+      else if (this.sel.some(u => u.type === 'koylu') && (this.byP[0] || []).some(u => u.type === 'koyun')) h += `<div class="rp-row"><button onclick="RTS.shepSel()">🐑 Seçili köylüleri çoban yap</button></div>`;
       if (this.sel.some(isMil) && (this.byP[0] || []).some(u => u.type === 'kervan')) h += `<div class="rp-row"><small>🛡 Kervanına dokun: seçili askerler ona muhafız olur.</small></div>`;
       return h;
     }
@@ -1058,6 +1059,8 @@ Object.assign(RTS, {
   RTS.start = function (o) {
     this.seats = null; this.seatTG = null; this.straitP = null; this.mineZ = null; this.exZ = null; this.exT = 0; this.tollSum = 0; this.kvTold = false;
     _start.call(this, o);
+    const P0 = this.players[0]; P0.flagURL = P0.flag && typeof Flag !== 'undefined' ? Flag.url(P0.flag, 60, 40) : null;
+    for (const p of this.players) if (!p.religion && !p.fauna) p.religion = CUL_REL[p.culture] || 'İslam';
     if (this.kita && this.seats) {
       const me = this.players[0].base, near = me && this.seats.filter(s => !s.cap && !s.mine).sort((a, b) => Math.hypot(a.x - me[0], a.y - me[1]) - Math.hypot(b.x - me[0], b.y - me[1]))[0];
       if (near) { const dx = near.x - me[0], dy = near.y - me[1], DIR = ['doğusunda', 'güneydoğusunda', 'güneyinde', 'güneybatısında', 'batısında', 'kuzeybatısında', 'kuzeyinde', 'kuzeydoğusunda'], k = ((Math.round(Math.atan2(dy, dx) / 0.785) % 8) + 8) % 8;
@@ -1069,6 +1072,8 @@ Object.assign(RTS, {
   RTS.tap = function (wx, wy, right) {
     if (!this.tool && !right && this.sel.length && !this.rallyMode && !this.migrateB) {
       const h = this.pickAt(wx, wy);
+      const sv = this.sel.filter(u => u.type === 'koylu' && u.p === 0);
+      if (sv.length && sv.length === this.sel.length && ((h.u && h.u.type === 'koyun' && h.u.p === 0) || (h.b && h.b.type === 'agil' && h.b.p === 0 && h.b.prog >= 1))) { const f = h.b || this.nearestOwnB(h.u, ['agil'], 8000); for (const u of sv) this.makeShep(u, f); if (h.u) for (const u of sv) u.pas = [h.u.x, h.u.y]; toast(`🐑 ${sv.length} köylü çoban oldu.`); SFX.click(); this.panel(); return; }
       if (h.u && h.u.type === 'kervan' && h.u.p === 0) {
         const army = this.sel.filter(u => isMil(u) && u.p === 0);
         if (army.length) { this.assignEscort(army, h.u); toast(`🛡 ${army.length} asker kervana muhafız oldu.`); SFX.click(); this.panel(); return; }
@@ -1112,6 +1117,43 @@ Object.assign(RTS, {
       u.lod = 0;
     }
     return _uu.call(this, u, dt);
+  };
+  // Oyuncunun tasarladığı bayrak: binalarda, bayraktarlarda ve üst çubukta
+  const _bf = BA.flag, _of = RTS.drawOfficer, _db = RTS.drawBld;
+  BA.flag = function (x, px, py, h, col, big) {
+    const P0 = RTS.players && RTS.players[0];
+    if (!P0 || !P0.flag || col !== P0.color || typeof Flag === 'undefined') return _bf.call(this, x, px, py, h, col, big);
+    const w = big ? 30 : 20;
+    this.lw(x, big ? 1.8 : 1.4); x.beginPath(); x.moveTo(px, py); x.lineTo(px, py - h); x.stroke();
+    Flag.cloth(x, px, py - h, w, w * 0.66, P0.flag, Art.t || 0);
+    x.beginPath(); x.arc(px, py - h - 2, big ? 2.6 : 1.8, 0, 7); this.fl(x, '#e8b923');
+  };
+  RTS.drawOfficer = function (x, u) {
+    const P = this.players[u.p];
+    if (u.rank !== 'flag' || !P.flag || typeof Flag === 'undefined') return _of.call(this, x, u);
+    x.save(); x.scale(u.dir || 1, 1);
+    x.strokeStyle = '#5a3d22'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(-7, 2); x.lineTo(-7, -104); x.stroke();
+    Flag.cloth(x, -7, -102, 36, 24, P.flag, this.t + u.id * 0.3);
+    x.fillStyle = '#e8b923'; x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.arc(-7, -106, 2.6, 0, 7); x.fill(); x.stroke();
+    x.restore();
+  };
+  // Barut ve İmparatorluk çağı süsleri: toplar, altın alemler ve sancaklar
+  RTS.drawBld = function (x, b) {
+    _db.call(this, x, b);
+    const P = this.players[b.p];
+    if (!P || P.wild || (P.age || 1) < 4 || b.prog < 1 || !b.alive) return;
+    const bx = b.x, by = b.y + b.h / 2;
+    if (b.type === 'merkez' || b.type === 'kule' || b.type === 'kisla') {
+      x.save(); x.translate(bx + b.w * 0.42, by - 2); x.scale(0.8, 0.8); Art.drawMachineShape(x, { type: 'cannon', dir: 1, atkT: 0, color: P.color }); x.restore();
+    }
+    if (P.age >= 5 && (b.type === 'merkez' || b.type === 'cami')) {
+      const ty = by - b.h * (b.type === 'merkez' ? 1.25 : 1.3);
+      x.save(); x.strokeStyle = INK; x.lineWidth = 1.2; x.fillStyle = '#e8b923';
+      x.beginPath(); x.moveTo(bx, ty + 14); x.lineTo(bx, ty - 6); x.stroke();
+      x.beginPath(); x.arc(bx, ty - 9, 4, 0, 7); x.fill(); x.stroke();
+      x.restore();
+      if (b.type === 'merkez') { BA.flag(x, bx - b.w * 0.45, by - 6, 60, P.color, true); BA.flag(x, bx + b.w * 0.45, by - 6, 60, P.color, true); }
+    }
   };
   Myth.bld = function (x, b, col) { if (b.type === 'eskiyaIn') return RTS.drawHideout(x, b, col); return _mb.call(this, x, b, col); };
 })();
